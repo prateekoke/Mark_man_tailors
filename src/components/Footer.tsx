@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, Check, MapPin } from 'lucide-react';
+import { ArrowUpRight, Check, Loader2, MapPin } from 'lucide-react';
 import { RoyalLogo } from './RoyalLogo';
 import { SHOP_INFO } from '../data/atelierData';
+
+const WEBHOOK_URL = (import.meta.env.VITE_ATELIER_WEBHOOK_URL || '').trim();
 
 interface FooterProps {
   onOpenModal: (mode: 'booking' | 'call' | 'custom' | 'swatches', prefill?: string) => void;
@@ -15,7 +17,9 @@ interface FooterProps {
  */
 export const Footer: React.FC<FooterProps> = ({ onOpenModal, onNavigate }) => {
   const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [subscribing, setSubscribing] = useState(false);
   const [subscribed, setSubscribed] = useState(false);
+  const [subscribeError, setSubscribeError] = useState('');
 
   const handleAnchor = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (!onNavigate) return;
@@ -23,11 +27,37 @@ export const Footer: React.FC<FooterProps> = ({ onOpenModal, onNavigate }) => {
     onNavigate(href);
   };
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newsletterEmail.trim()) return;
-    setSubscribed(true);
-    setNewsletterEmail('');
+    const cleaned = newsletterEmail.trim();
+    if (!cleaned) return;
+
+    setSubscribeError('');
+    if (!WEBHOOK_URL) {
+      setSubscribed(true);
+      setNewsletterEmail('');
+      return;
+    }
+
+    setSubscribing(true);
+    try {
+      const res = await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ mode: 'dispatch', email: cleaned }),
+      });
+      const json = await res.json();
+      if (!json.ok) {
+        setSubscribeError(json.error || 'Could not save your email. Please try again.');
+        return;
+      }
+      setSubscribed(true);
+      setNewsletterEmail('');
+    } catch {
+      setSubscribeError('Network issue saving your subscription. Please try again.');
+    } finally {
+      setSubscribing(false);
+    }
   };
 
   return (
@@ -69,24 +99,34 @@ export const Footer: React.FC<FooterProps> = ({ onOpenModal, onNavigate }) => {
             ) : (
               <form
                 onSubmit={handleSubscribe}
-                className="flex flex-col sm:flex-row gap-3 max-w-[520px]"
+                className="space-y-2 max-w-[520px]"
               >
-                <input
-                  type="email"
-                  required
-                  value={newsletterEmail}
-                  onChange={(e) => setNewsletterEmail(e.target.value)}
-                  placeholder="Enter your email address"
-                  aria-label="Email address for new collections"
-                  className="flex-1 rounded-full border border-[#1A1714]/15 bg-[#FAF8F3] px-5 py-3 font-sans-ui text-[13px] text-[#1A1714] placeholder:text-[#7B7368] focus:border-[#9B7843] focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#1A1714] px-6 py-3 font-sans-ui text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FAF8F3] hover:bg-[#9B7843] transition-colors cursor-pointer shrink-0"
-                >
-                  <span>Join List</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </button>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <input
+                    type="email"
+                    required
+                    value={newsletterEmail}
+                    onChange={(e) => setNewsletterEmail(e.target.value)}
+                    placeholder="Enter your email address"
+                    aria-label="Email address for new collections"
+                    className="flex-1 rounded-full border border-[#1A1714]/15 bg-[#FAF8F3] px-5 py-3 font-sans-ui text-[13px] text-[#1A1714] placeholder:text-[#7B7368] focus:border-[#9B7843] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={subscribing}
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#1A1714] px-6 py-3 font-sans-ui text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FAF8F3] hover:bg-[#9B7843] transition-colors cursor-pointer shrink-0 disabled:opacity-60"
+                  >
+                    {subscribing ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    )}
+                    <span>{subscribing ? 'Joining...' : 'Join List'}</span>
+                  </button>
+                </div>
+                {subscribeError && (
+                  <p className="font-sans-ui text-[12px] text-[#8A2C2C] pl-2">{subscribeError}</p>
+                )}
               </form>
             )}
           </div>

@@ -1,22 +1,54 @@
 /**
- * Mark Man Tailors — Booking, Custom Stitch & Two-Way Calendar Sync
+ * Mark Man Tailors — Booking, Custom Stitch, Seasonal Dispatch & Two-Way Calendar Sync
  * Deploy inside a Google Sheet (Extensions -> Apps Script -> Deploy -> Web app).
  *
  * - Execute as: Me
  * - Who has access: Anyone
  *
- * Optional: In Apps Script left sidebar, click "Services +" -> "Google Calendar API" -> Add
- * to automatically attach a real Google Meet link to Video Consultation bookings.
+ * Tabs managed automatically inside your Google Spreadsheet:
+ *   1) "All Requests"            -> Fittings, Callbacks, Custom Stitch Briefs, Swatch Advisories
+ *   2) "Seasonal Cloth Dispatch" -> Footer invitation email subscribers
+ *
+ * Tip: Run "beautifyExistingSheets" once from the Apps Script toolbar to restyle any older rows.
  */
 
 const TIMEZONE = 'Asia/Kolkata';
 const FOLDER_NAME = 'Mark Man Tailors — Design References';
 const SHEET_NAME = 'All Requests';
+const DISPATCH_SHEET_NAME = 'Seasonal Cloth Dispatch';
 const SLOT_LABELS = ['11:00 AM', '12:30 PM', '02:30 PM', '04:30 PM', '06:30 PM', '07:30 PM'];
 const SLOT_DURATION_MINUTES = 60;
 const ATELIER_LOCATION =
   'Mark Man Tailors, 119/195, Gumti No. 5, Shop No. 7, Darshan Purwa, Kanpur - 208012';
 const ATELIER_MAP_URL = 'https://maps.app.goo.gl/Pei7Nrmv9ooZg5pW7';
+
+const REQUESTS_HEADERS = [
+  'Timestamp (IST)',
+  'Ref ID',
+  'Request Type',
+  'Client Name',
+  'Phone / WhatsApp',
+  'Email',
+  'Client Status',
+  'Schedule / Summary',
+  'Occasion',
+  'Cloth Preference',
+  'Design Notes',
+  'Reference Image (Drive)',
+  'Calendar Status',
+];
+
+const REQUESTS_WIDTHS = [155, 95, 160, 165, 145, 195, 130, 225, 160, 180, 290, 210, 220];
+
+const DISPATCH_HEADERS = [
+  'Subscribed At (IST)',
+  'Subscriber Email',
+  'Invitation Scope',
+  'Source',
+  'Status',
+];
+
+const DISPATCH_WIDTHS = [170, 270, 240, 220, 120];
 
 /**
  * GET ?date=YYYY-MM-DD
@@ -43,9 +75,9 @@ function doGet(e) {
 
 /**
  * POST (sent as text/plain JSON to avoid CORS preflight)
- * Validates calendar availability with LockService, logs to Google Sheet,
- * uploads optional Custom Stitch image to Google Drive, creates Google Calendar event
- * on BOTH owner and client calendars (when email provided), and emails both parties.
+ * Handles both:
+ *  - mode === 'dispatch' -> stores email in separate "Seasonal Cloth Dispatch" tab
+ *  - mode === 'booking' | 'call' | 'custom' | 'swatches' -> stores in "All Requests" + Calendar
  */
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -54,8 +86,46 @@ function doPost(e) {
 
     const raw = (e && e.postData && e.postData.contents) || '{}';
     const data = JSON.parse(raw);
-
     const mode = data.mode || 'booking';
+
+    /* ---------- Branch A: Seasonal Cloth Dispatch Subscription ---------- */
+    if (mode === 'dispatch') {
+      const subEmail = String(data.email || '').trim().toLowerCase();
+      if (!subEmail || !isValidEmail_(subEmail)) {
+        return jsonResponse({ ok: false, error: 'Please enter a valid email address.' });
+      }
+
+      const dispatchSheet = getOrCreateDispatchSheet_();
+      const existingValues =
+        dispatchSheet.getLastRow() > 1
+          ? dispatchSheet.getRange(2, 2, dispatchSheet.getLastRow() - 1, 1).getValues()
+          : [];
+      const alreadyExists = existingValues.some(function (row) {
+        return String(row[0] || '').trim().toLowerCase() === subEmail;
+      });
+
+      const timestamp = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm:ss');
+      if (!alreadyExists) {
+        const newRow = [
+          timestamp,
+          subEmail,
+          'Seasonal Mill Arrivals & Trunk Shows',
+          'Website Footer',
+          'Active',
+        ];
+        dispatchSheet.appendRow(newRow);
+        styleDataRow_(dispatchSheet, dispatchSheet.getLastRow(), DISPATCH_HEADERS.length, 'dispatch');
+        sendDispatchEmails_(subEmail, timestamp);
+      }
+
+      return jsonResponse({
+        ok: true,
+        alreadySubscribed: alreadyExists,
+        sheet: DISPATCH_SHEET_NAME,
+      });
+    }
+
+    /* ---------- Branch B: Booking / Callback / Custom Stitch / Swatches ---------- */
     const fullName = String(data.fullName || '').trim();
     const phone = String(data.phone || '').trim();
     const clientEmail = String(data.email || '').trim();
@@ -107,7 +177,6 @@ function doPost(e) {
         .filter(Boolean)
         .join('\n');
 
-      // Try creating with Google Meet link for Video Consultation if Advanced Calendar service is enabled
       let createdWithAdvancedApi = false;
       if (isVideo && typeof Calendar !== 'undefined' && Calendar.Events) {
         try {
@@ -171,7 +240,7 @@ function doPost(e) {
       );
     }
 
-    // 3. Log request into Google Sheet
+    // 3. Log request into beautified "All Requests" sheet
     const sheet = getOrCreateSheet_();
     const timestamp = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm:ss');
     sheet.appendRow([
@@ -189,6 +258,7 @@ function doPost(e) {
       driveFileUrl,
       calendarStatus,
     ]);
+    styleDataRow_(sheet, sheet.getLastRow(), REQUESTS_HEADERS.length, 'requests');
 
     // 4. Send email alerts to owner and (if provided) confirmation email to client
     const info = {
@@ -231,7 +301,122 @@ function doPost(e) {
   }
 }
 
-/* ---------- Helper Functions ---------- */
+/**
+ * Manual helper: run once from Apps Script toolbar to beautify existing
+ * "All Requests" rows and ensure "Seasonal Cloth Dispatch" tab exists & is styled.
+ */
+function beautifyExistingSheets() {
+  const reqSheet = getOrCreateSheet_();
+  styleHeaderAndColumns_(reqSheet, REQUESTS_HEADERS, REQUESTS_WIDTHS);
+  const reqRows = reqSheet.getLastRow();
+  for (var r = 2; r <= reqRows; r++) {
+    styleDataRow_(reqSheet, r, REQUESTS_HEADERS.length, 'requests');
+  }
+
+  const dispSheet = getOrCreateDispatchSheet_();
+  styleHeaderAndColumns_(dispSheet, DISPATCH_HEADERS, DISPATCH_WIDTHS);
+  const dispRows = dispSheet.getLastRow();
+  for (var d = 2; d <= dispRows; d++) {
+    styleDataRow_(dispSheet, d, DISPATCH_HEADERS.length, 'dispatch');
+  }
+}
+
+/* ---------- Sheet Formatting Helpers ---------- */
+
+function getOrCreateSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME);
+    sheet.appendRow(REQUESTS_HEADERS);
+    styleHeaderAndColumns_(sheet, REQUESTS_HEADERS, REQUESTS_WIDTHS);
+  } else if (sheet.getLastRow() === 0) {
+    sheet.appendRow(REQUESTS_HEADERS);
+    styleHeaderAndColumns_(sheet, REQUESTS_HEADERS, REQUESTS_WIDTHS);
+  }
+  return sheet;
+}
+
+function getOrCreateDispatchSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(DISPATCH_SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(DISPATCH_SHEET_NAME);
+    sheet.appendRow(DISPATCH_HEADERS);
+    styleHeaderAndColumns_(sheet, DISPATCH_HEADERS, DISPATCH_WIDTHS);
+  } else if (sheet.getLastRow() === 0) {
+    sheet.appendRow(DISPATCH_HEADERS);
+    styleHeaderAndColumns_(sheet, DISPATCH_HEADERS, DISPATCH_WIDTHS);
+  }
+  return sheet;
+}
+
+function styleHeaderAndColumns_(sheet, headers, widths) {
+  const cols = headers.length;
+  const headerRange = sheet.getRange(1, 1, 1, cols);
+  headerRange
+    .setBackground('#1A1714')
+    .setFontColor('#FAF8F3')
+    .setFontFamily('Plus Jakarta Sans')
+    .setFontSize(10)
+    .setFontWeight('bold')
+    .setVerticalAlignment('middle')
+    .setHorizontalAlignment('left')
+    .setBorder(false, false, true, false, false, false, '#9B7843', SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
+
+  sheet.setRowHeight(1, 36);
+  sheet.setFrozenRows(1);
+
+  for (var c = 0; c < widths.length; c++) {
+    sheet.setColumnWidth(c + 1, widths[c]);
+  }
+
+  if (!sheet.getFilter()) {
+    sheet.getRange(1, 1, Math.max(sheet.getLastRow(), 1), cols).createFilter();
+  }
+}
+
+function styleDataRow_(sheet, rowIdx, colCount, kind) {
+  const rowRange = sheet.getRange(rowIdx, 1, 1, colCount);
+  const bg = rowIdx % 2 === 0 ? '#FAF8F3' : '#F3EFE6';
+  rowRange
+    .setBackground(bg)
+    .setFontColor('#1A1714')
+    .setFontFamily('Plus Jakarta Sans')
+    .setFontSize(10)
+    .setVerticalAlignment('middle')
+    .setWrap(true)
+    .setBorder(true, true, true, true, true, true, '#E2DACB', SpreadsheetApp.BorderStyle.SOLID);
+
+  sheet.setRowHeight(rowIdx, 30);
+
+  if (kind === 'requests') {
+    // Highlight Ref ID in antique gold
+    sheet.getRange(rowIdx, 2).setFontWeight('bold').setFontColor('#9B7843');
+
+    // Subtle badge tint for Request Type (col 3)
+    const reqType = String(sheet.getRange(rowIdx, 3).getValue() || '');
+    const typeCell = sheet.getRange(rowIdx, 3).setFontWeight('bold');
+    if (reqType.indexOf('Fitting') !== -1) {
+      typeCell.setBackground('#EFE4CE');
+    } else if (reqType.indexOf('Custom Stitch') !== -1) {
+      typeCell.setBackground('#EAE0D2');
+    } else if (reqType.indexOf('Callback') !== -1) {
+      typeCell.setBackground('#E8ECE6');
+    }
+
+    // Subtle status tint for Calendar Status (col 13)
+    const calStatus = String(sheet.getRange(rowIdx, 13).getValue() || '');
+    if (calStatus.indexOf('Booked') !== -1) {
+      sheet.getRange(rowIdx, 13).setBackground('#E6EFE7').setFontColor('#22543D').setFontWeight('bold');
+    }
+  } else if (kind === 'dispatch') {
+    sheet.getRange(rowIdx, 2).setFontWeight('bold');
+    sheet.getRange(rowIdx, 5).setBackground('#E6EFE7').setFontColor('#22543D').setFontWeight('bold');
+  }
+}
+
+/* ---------- Calendar & Utility Helpers ---------- */
 
 function isValidEmail_(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -279,33 +464,6 @@ function buildSlotRange_(dateStr, timeLabel) {
 
 function parseIstDateTime_(dateStr, hhmm) {
   return new Date(dateStr + 'T' + hhmm + ':00+05:30');
-}
-
-function getOrCreateSheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(SHEET_NAME);
-  if (!sheet) {
-    sheet = ss.insertSheet(SHEET_NAME);
-    const headers = [
-      'Timestamp (IST)',
-      'Ref ID',
-      'Request Type',
-      'Client Name',
-      'Phone / WhatsApp',
-      'Email',
-      'Client Status',
-      'Schedule / Summary',
-      'Occasion',
-      'Cloth Preference',
-      'Design Notes',
-      'Reference Image (Drive)',
-      'Calendar Status',
-    ];
-    sheet.appendRow(headers);
-    sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#F3EFE6');
-    sheet.setFrozenRows(1);
-  }
-  return sheet;
 }
 
 function saveReferenceImage_(fileName, dataUrl) {
@@ -378,6 +536,41 @@ function sendClientConfirmation_(info) {
     .join('\n');
 
   MailApp.sendEmail(info.email, subject, body);
+}
+
+function sendDispatchEmails_(subscriberEmail, timestamp) {
+  const ownerEmail = Session.getEffectiveUser().getEmail();
+  if (ownerEmail) {
+    MailApp.sendEmail(
+      ownerEmail,
+      '[Mark Man Tailors] New Seasonal Cloth Dispatch Subscriber',
+      [
+        'A visitor joined your Seasonal Mill Arrivals & Trunk Shows invitation list:',
+        '',
+        'Email: ' + subscriberEmail,
+        'Subscribed At: ' + timestamp + ' IST',
+        'Saved in Google Sheet tab: ' + DISPATCH_SHEET_NAME,
+      ].join('\n')
+    );
+  }
+
+  MailApp.sendEmail(
+    subscriberEmail,
+    'Welcome to Mark Man Tailors — Seasonal Cloth Dispatch',
+    [
+      'Namaste,',
+      '',
+      'Thank you for joining the Mark Man Tailors seasonal cloth & trunk show list.',
+      'You will receive private invitations when new imported European, British, Irish, and Japanese fabric bolts arrive at our Kanpur atelier.',
+      '',
+      'Visit Us:',
+      ATELIER_LOCATION,
+      'Directions: ' + ATELIER_MAP_URL,
+      '',
+      'Warm regards,',
+      'Mahesh Gupta · Mark Man Tailors, Kanpur',
+    ].join('\n')
+  );
 }
 
 function modeLabel_(mode) {
