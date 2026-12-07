@@ -306,9 +306,8 @@ export const CONFIGURATOR_SILHOUETTES = [
     fittings: 2,
     tag: 'SIGNATURE',
     nativeShade: 'midnight',
-    baseLum: 0.24,
+    nativeLapel: 'mandarin',
     photo: assetUrl('images/hero-gentleman.jpg'),
-    mask: assetUrl('images/mask-bandhgala.png'),
     fitNote: 'High-armhole structured shoulder with hand-padded mandarin collar.',
   },
   {
@@ -318,9 +317,8 @@ export const CONFIGURATOR_SILHOUETTES = [
     fittings: 2,
     tag: 'EXECUTIVE',
     nativeShade: 'charcoal',
-    baseLum: 0.25,
+    nativeLapel: 'peak',
     photo: assetUrl('images/occasion-office.jpg'),
-    mask: assetUrl('images/mask-double-breasted.png'),
     fitNote: '6×2 Savile button stance with sweeping peak lapels & twin vents.',
   },
   {
@@ -330,10 +328,20 @@ export const CONFIGURATOR_SILHOUETTES = [
     fittings: 3,
     tag: 'WEDDING',
     nativeShade: 'ivory',
-    baseLum: 0.85,
+    nativeLapel: 'mandarin',
     photo: assetUrl('images/occasion-wedding.jpg'),
-    mask: assetUrl('images/mask-sherwani.png'),
     fitNote: 'Full architectural block cut to carry intricate hand-embroidery effortlessly.',
+  },
+  {
+    id: 'velvet-dinner',
+    name: 'Midnight Velvet Dinner Jacket',
+    baseDays: 10,
+    fittings: 2,
+    tag: 'PARTY',
+    nativeShade: 'velvet',
+    nativeLapel: 'shawl',
+    photo: assetUrl('images/occasion-party.jpg'),
+    fitNote: 'Italian silk-pile velvet with continuous silk satin shawl facing.',
   },
   {
     id: 'three-piece',
@@ -342,9 +350,8 @@ export const CONFIGURATOR_SILHOUETTES = [
     fittings: 2,
     tag: 'FAREWELL',
     nativeShade: 'sand',
-    baseLum: 0.56,
+    nativeLapel: 'notch',
     photo: assetUrl('images/occasion-farewell.jpg'),
-    mask: assetUrl('images/mask-three-piece.png'),
     fitNote: 'Lapelled horseshoe waistcoat beneath a lightly roped tailored jacket.',
   },
   {
@@ -354,9 +361,8 @@ export const CONFIGURATOR_SILHOUETTES = [
     fittings: 1,
     tag: 'FESTIVE',
     nativeShade: 'oxblood',
-    baseLum: 0.34,
+    nativeLapel: 'mandarin',
     photo: assetUrl('images/occasion-festive.jpg'),
-    mask: assetUrl('images/mask-nehru-kurta.png'),
     fitNote: 'Contoured waist suppression with antique brass buttons & crisp cuff pitch.',
   },
 ];
@@ -430,12 +436,12 @@ export const CONFIGURATOR_CLOTHS = [
 ];
 
 export const CONFIGURATOR_SHADES = [
-  { id: 'midnight', name: 'Midnight Indigo', hex: '#1B2432', tintHex: '#22334D', brightMul: 0.72 },
-  { id: 'ivory', name: 'Champagne Ivory', hex: '#EDE6D6', tintHex: '#EFE6D5', brightMul: 0.96 },
-  { id: 'charcoal', name: 'Savile Charcoal', hex: '#373634', tintHex: '#3B3A39', brightMul: 0.72 },
-  { id: 'oxblood', name: 'Heritage Oxblood', hex: '#5E2128', tintHex: '#6F222C', brightMul: 0.78 },
-  { id: 'espresso', name: 'Warm Walnut', hex: '#4B382C', tintHex: '#5F4432', brightMul: 0.78 },
-  { id: 'sand', name: 'Travertine Sand', hex: '#C7B89E', tintHex: '#CEBEA3', brightMul: 0.90 },
+  { id: 'midnight', name: 'Midnight Indigo', hex: '#1B2432', tintHex: '#22334D', silhouetteId: 'bandhgala' },
+  { id: 'velvet', name: 'Midnight Sapphire', hex: '#0F1B2E', tintHex: '#152540', silhouetteId: 'velvet-dinner' },
+  { id: 'charcoal', name: 'Savile Charcoal', hex: '#373634', tintHex: '#3B3A39', silhouetteId: 'double-breasted' },
+  { id: 'ivory', name: 'Champagne Ivory', hex: '#EDE6D6', tintHex: '#EFE6D5', silhouetteId: 'sherwani' },
+  { id: 'sand', name: 'Travertine Sand', hex: '#C7B89E', tintHex: '#CEBEA3', silhouetteId: 'three-piece' },
+  { id: 'oxblood', name: 'Heritage Oxblood', hex: '#5E2128', tintHex: '#6F222C', silhouetteId: 'nehru-kurta' },
 ];
 
 export const CONFIGURATOR_LAPELS = [
@@ -445,6 +451,7 @@ export const CONFIGURATOR_LAPELS = [
     note: 'Broad commanding shoulder line',
     width: '9.5 cm Peak Gorge',
     stitch: 'Hand Pick-Stitched Edge',
+    silhouetteId: 'double-breasted',
   },
   {
     id: 'mandarin',
@@ -452,6 +459,7 @@ export const CONFIGURATOR_LAPELS = [
     note: 'Clean regal neck collar',
     width: '3.8 cm Contoured Stand',
     stitch: 'Floating Collar Interlining',
+    silhouetteId: 'bandhgala',
   },
   {
     id: 'shawl',
@@ -459,6 +467,7 @@ export const CONFIGURATOR_LAPELS = [
     note: 'Continuous evening curve',
     width: '8.2 cm Rolled Curve',
     stitch: 'Mitered Silk Facing',
+    silhouetteId: 'velvet-dinner',
   },
   {
     id: 'notch',
@@ -466,6 +475,7 @@ export const CONFIGURATOR_LAPELS = [
     note: 'Timeless everyday versatility',
     width: '8.5 cm Balanced Notch',
     stitch: '340+ Pad Stitches',
+    silhouetteId: 'three-piece',
   },
 ];
 

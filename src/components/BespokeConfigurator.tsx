@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import {
+  assetUrl,
   CONFIGURATOR_CLOTHS,
   CONFIGURATOR_LAPELS,
   CONFIGURATOR_SHADES,
@@ -20,7 +21,7 @@ interface BespokeConfiguratorProps {
   onSendConfigBrief: (summary: string) => void;
 }
 
-type StudioAngleId = 'front' | 'stance' | 'lapel' | 'seam' | 'macro';
+type StudioAngleId = 'front' | 'stance' | 'lapel' | 'craft' | 'macro';
 
 const STUDIO_ANGLES: {
   id: StudioAngleId;
@@ -39,29 +40,29 @@ const STUDIO_ANGLES: {
   {
     id: 'stance',
     code: '02',
-    label: 'Chest & Shoulder',
+    label: 'Shoulder & Stance',
     caption: 'Upper chest drape, armhole pitch & collar hug',
-    transformClass: 'scale-[1.42] origin-[50%_26%]',
+    transformClass: 'scale-[1.22] origin-[50%_18%]',
   },
   {
     id: 'lapel',
     code: '03',
     label: 'Collar & Lapel',
-    caption: 'Rolled lapel/collar architecture & button stance',
-    transformClass: 'scale-[1.85] origin-[51%_36%]',
+    caption: 'Neck-down focus on collar/lapel roll & button stance',
+    transformClass: 'scale-[1.72] origin-[50%_74%]',
   },
   {
-    id: 'seam',
+    id: 'craft',
     code: '04',
-    label: 'Waist & Drape',
-    caption: 'Button stance, pocket welting & lower garment drape',
-    transformClass: 'scale-[1.85] origin-[50%_72%]',
+    label: 'Tailoring Craft',
+    caption: 'Hand-felled lapel edge, pick-stitching & brass shears',
+    transformClass: 'scale-100 object-center',
   },
   {
     id: 'macro',
     code: '05',
     label: 'Cloth Macro & Spec',
-    caption: 'High-definition textile weave & technical mill specification',
+    caption: '12× woven textile close-up & full mill specification',
     transformClass: 'scale-100 object-center',
   },
 ];
@@ -72,98 +73,95 @@ const STUDIO_ANGLES: {
 const LapelSchematic: React.FC<{ lapelId: string; shadeHex: string }> = ({
   lapelId,
   shadeHex,
-}) => {
-  return (
-    <svg
-      width="56"
-      height="56"
-      viewBox="0 0 64 64"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <rect
-        x="1"
-        y="1"
-        width="62"
-        height="62"
-        rx="12"
-        fill="#FAF8F3"
-        stroke="rgba(26,23,20,0.12)"
-      />
-      {/* Shirt V */}
-      <path d="M24 14L32 34L40 14" stroke="#9B7843" strokeWidth="1.2" />
-      {lapelId === 'peak' && (
-        <>
-          <path
-            d="M15 18L24 14L32 38L16 30L21 23L15 18Z"
-            fill={shadeHex}
-            fillOpacity="0.22"
-            stroke="#1A1714"
-            strokeWidth="1.4"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M49 18L40 14L32 38L48 30L43 23L49 18Z"
-            fill={shadeHex}
-            fillOpacity="0.22"
-            stroke="#1A1714"
-            strokeWidth="1.4"
-            strokeLinejoin="round"
-          />
-        </>
-      )}
-      {lapelId === 'mandarin' && (
-        <>
-          <path
-            d="M21 15C21 12 43 12 43 15V22C43 24 21 24 21 22V15Z"
-            fill={shadeHex}
-            fillOpacity="0.22"
-            stroke="#1A1714"
-            strokeWidth="1.4"
-          />
-          <line x1="32" y1="23" x2="32" y2="50" stroke="#1A1714" strokeWidth="1.4" />
-          <circle cx="32" cy="30" r="1.4" fill="#9B7843" />
-          <circle cx="32" cy="39" r="1.4" fill="#9B7843" />
-        </>
-      )}
-      {lapelId === 'shawl' && (
-        <>
-          <path
-            d="M23 14C17 20 18 32 32 42C46 32 47 20 41 14"
-            fill={shadeHex}
-            fillOpacity="0.22"
-            stroke="#1A1714"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-          <line x1="32" y1="42" x2="32" y2="52" stroke="#1A1714" strokeWidth="1.4" />
-        </>
-      )}
-      {lapelId === 'notch' && (
-        <>
-          <path
-            d="M17 17L24 14L32 38L19 32L22 26L17 23V17Z"
-            fill={shadeHex}
-            fillOpacity="0.22"
-            stroke="#1A1714"
-            strokeWidth="1.4"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M47 17L40 14L32 38L45 32L42 26L47 23V17Z"
-            fill={shadeHex}
-            fillOpacity="0.22"
-            stroke="#1A1714"
-            strokeWidth="1.4"
-            strokeLinejoin="round"
-          />
-        </>
-      )}
-    </svg>
-  );
-};
+}) => (
+  <svg
+    width="56"
+    height="56"
+    viewBox="0 0 64 64"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+    className="shrink-0"
+  >
+    <rect
+      x="1"
+      y="1"
+      width="62"
+      height="62"
+      rx="12"
+      fill="#FAF8F3"
+      stroke="rgba(26,23,20,0.12)"
+    />
+    <path d="M24 14L32 34L40 14" stroke="#9B7843" strokeWidth="1.2" />
+    {lapelId === 'peak' && (
+      <>
+        <path
+          d="M15 18L24 14L32 38L16 30L21 23L15 18Z"
+          fill={shadeHex}
+          fillOpacity="0.22"
+          stroke="#1A1714"
+          strokeWidth="1.4"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M49 18L40 14L32 38L48 30L43 23L49 18Z"
+          fill={shadeHex}
+          fillOpacity="0.22"
+          stroke="#1A1714"
+          strokeWidth="1.4"
+          strokeLinejoin="round"
+        />
+      </>
+    )}
+    {lapelId === 'mandarin' && (
+      <>
+        <path
+          d="M21 15C21 12 43 12 43 15V22C43 24 21 24 21 22V15Z"
+          fill={shadeHex}
+          fillOpacity="0.22"
+          stroke="#1A1714"
+          strokeWidth="1.4"
+        />
+        <line x1="32" y1="23" x2="32" y2="50" stroke="#1A1714" strokeWidth="1.4" />
+        <circle cx="32" cy="30" r="1.4" fill="#9B7843" />
+        <circle cx="32" cy="39" r="1.4" fill="#9B7843" />
+      </>
+    )}
+    {lapelId === 'shawl' && (
+      <>
+        <path
+          d="M23 14C17 20 18 32 32 42C46 32 47 20 41 14"
+          fill={shadeHex}
+          fillOpacity="0.22"
+          stroke="#1A1714"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+        <line x1="32" y1="42" x2="32" y2="52" stroke="#1A1714" strokeWidth="1.4" />
+      </>
+    )}
+    {lapelId === 'notch' && (
+      <>
+        <path
+          d="M17 17L24 14L32 38L19 32L22 26L17 23V17Z"
+          fill={shadeHex}
+          fillOpacity="0.22"
+          stroke="#1A1714"
+          strokeWidth="1.4"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M47 17L40 14L32 38L45 32L42 26L47 23V17Z"
+          fill={shadeHex}
+          fillOpacity="0.22"
+          stroke="#1A1714"
+          strokeWidth="1.4"
+          strokeLinejoin="round"
+        />
+      </>
+    )}
+  </svg>
+);
 
 export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSendConfigBrief }) => {
   const [silhouetteIdx, setSilhouetteIdx] = useState(0);
@@ -178,19 +176,45 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
   const activeLapel = CONFIGURATOR_LAPELS.find((l) => l.id === lapelId) ?? CONFIGURATOR_LAPELS[0];
   const activeAngle = STUDIO_ANGLES[angleIdx];
 
-  const isNativeShade = activeSilhouette.nativeShade === activeShade.id;
-  // Normalize grayscale fold map brightness relative to base garment luminance so both
-  // dark-to-light (e.g. Navy -> Ivory) and light-to-dark (Ivory -> Indigo) retain crisp folds
-  const normBrightness = Math.min(
-    2.9,
-    Math.max(0.88, activeShade.brightMul / activeSilhouette.baseLum)
-  );
   const isSilkOrVelvet = clothId === 'como-velvet' || clothId === 'banarasi-silk';
 
+  const selectSilhouetteByIdx = (nextIdx: number) => {
+    const next = CONFIGURATOR_SILHOUETTES[nextIdx];
+    setSilhouetteIdx(nextIdx);
+    setShadeId(next.nativeShade);
+    setLapelId(next.nativeLapel);
+  };
+
   const cycleSilhouette = (dir: -1 | 1) => {
-    setSilhouetteIdx(
-      (prev) => (prev + dir + CONFIGURATOR_SILHOUETTES.length) % CONFIGURATOR_SILHOUETTES.length
-    );
+    const nextIdx =
+      (silhouetteIdx + dir + CONFIGURATOR_SILHOUETTES.length) % CONFIGURATOR_SILHOUETTES.length;
+    selectSilhouetteByIdx(nextIdx);
+  };
+
+  const handleSelectShade = (nextShadeId: string) => {
+    setShadeId(nextShadeId);
+    const shade = CONFIGURATOR_SHADES.find((s) => s.id === nextShadeId);
+    if (shade) {
+      const targetIdx = CONFIGURATOR_SILHOUETTES.findIndex((s) => s.id === shade.silhouetteId);
+      if (targetIdx !== -1) {
+        setSilhouetteIdx(targetIdx);
+        setLapelId(CONFIGURATOR_SILHOUETTES[targetIdx].nativeLapel);
+      }
+    }
+    if (angleIdx === 3) setAngleIdx(0);
+  };
+
+  const handleSelectLapel = (nextLapelId: string) => {
+    setLapelId(nextLapelId);
+    const lapel = CONFIGURATOR_LAPELS.find((l) => l.id === nextLapelId);
+    if (lapel) {
+      const targetIdx = CONFIGURATOR_SILHOUETTES.findIndex((s) => s.id === lapel.silhouetteId);
+      if (targetIdx !== -1) {
+        setSilhouetteIdx(targetIdx);
+        setShadeId(CONFIGURATOR_SILHOUETTES[targetIdx].nativeShade);
+      }
+    }
+    setAngleIdx(2); // Smoothly showcase Collar & Lapel angle
   };
 
   const cycleAngle = (dir: -1 | 1) => {
@@ -198,72 +222,9 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
   };
 
   const handleCommission = () => {
-    const brief = `Custom Configuration: ${activeSilhouette.name} in ${activeCloth.name} (${activeCloth.origin}, ${activeCloth.gsm}, ${activeCloth.weave}), Shade: ${activeShade.name}, Collar/Lapel: ${activeLapel.name} (${activeLapel.width}). Estimated ${activeSilhouette.fittings} fittings / ${activeSilhouette.baseDays} days.`;
+    const brief = `Custom Configuration: ${activeSilhouette.name} in ${activeCloth.name} (${activeCloth.origin}, ${activeCloth.gsm}, ${activeCloth.weave}), Colour: ${activeShade.name}, Collar/Lapel: ${activeLapel.name} (${activeLapel.width}). Estimated ${activeSilhouette.fittings} fittings / ${activeSilhouette.baseDays} days.`;
     onSendConfigBrief(brief);
   };
-
-  // Renders either the garment-masked recolored portrait OR the macro/craft view
-  const renderRecoloredGarment = (
-    photoSrc: string,
-    maskSrc: string,
-    imgClassName: string,
-    altText: string
-  ) => (
-    <div className="relative w-full h-full overflow-hidden">
-      {/* Untouched natural portrait (skin, hands, buttons, pocket square & sunlit studio preserved) */}
-      <img
-        src={photoSrc}
-        alt={altText}
-        className={`w-full h-full object-cover transition-transform duration-700 ease-out ${imgClassName}`}
-      />
-
-      {/* Precision Alpha-Masked Garment Recolor Layer */}
-      {!isNativeShade && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 isolate transition-opacity duration-300"
-          style={{
-            maskImage: `url(${maskSrc})`,
-            WebkitMaskImage: `url(${maskSrc})`,
-            maskSize: 'cover',
-            WebkitMaskSize: 'cover',
-            maskPosition: 'top center',
-            WebkitMaskPosition: 'top center',
-            maskRepeat: 'no-repeat',
-            WebkitMaskRepeat: 'no-repeat',
-          }}
-        >
-          <img
-            src={photoSrc}
-            alt=""
-            className={`w-full h-full object-cover transition-transform duration-700 ease-out ${imgClassName}`}
-            style={{
-              filter: `grayscale(1) brightness(${normBrightness.toFixed(2)}) contrast(${
-                activeSilhouette.baseLum < 0.35 ? '0.94' : '1.08'
-              })`,
-            }}
-          />
-          <div
-            className="absolute inset-0 transition-colors duration-300"
-            style={{
-              backgroundColor: activeShade.tintHex,
-              mixBlendMode: 'multiply',
-            }}
-          />
-          {isSilkOrVelvet && (
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  'linear-gradient(125deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 50%, rgba(255,255,255,0.12) 100%)',
-                mixBlendMode: 'screen',
-              }}
-            />
-          )}
-        </div>
-      )}
-    </div>
-  );
 
   return (
     <section
@@ -274,14 +235,14 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
         {/* Centered Header */}
         <div className="text-center max-w-[780px] mx-auto mb-12 sm:mb-14">
           <p className="font-sans-ui text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#9B7843] mb-3">
-            Interactive Bespoke Studio · Live Color, Cut & Weave Inspection
+            Interactive Bespoke Studio · Authentic Lookbook & Cloth Spec
           </p>
           <h2 className="font-serif-editorial text-[2.6rem] sm:text-[3.75rem] leading-[1.03] tracking-[-0.02em] text-[#1A1714]">
             Cloth leads.{' '}
             <span className="italic font-light text-[#9B7843]">Cut completes it.</span>
           </h2>
           <p className="mt-4 font-sans-ui text-[12px] sm:text-[13px] font-semibold uppercase tracking-[0.18em] text-[#7B7368]">
-            Switch Color Tone · Inspect 5 Studio Angles · Zoom Into Macro Cloth Spec
+            Choose Garment Colour · Inspect 5 Studio Angles · Explore Macro Cloth Texture & Specs
           </p>
         </div>
 
@@ -289,8 +250,7 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Left 5-Angle Multi-View Studio Preview Card */}
           <div className="lg:col-span-5 flex flex-col rounded-[2rem] bg-[#FAF8F3] border border-[#1A1714]/10 p-4 sm:p-5 shadow-[0_24px_60px_-24px_rgba(26,23,20,0.12)]">
-            {/* Main Visual Stage */}
-            <div className="relative flex-1 min-h-[430px] rounded-[1.5rem] overflow-hidden bg-[#EAE3D5]">
+            <div className="relative flex-1 min-h-[450px] rounded-[1.5rem] overflow-hidden bg-[#EAE3D5]">
               {activeAngle.id === 'macro' ? (
                 /* ANGLE 05: HIGH-QUALITY MACRO CLOTH CLOSE-UP WITH EMBEDDED SPEC SHEET */
                 <div className="relative w-full h-full isolate overflow-hidden">
@@ -301,11 +261,10 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                     style={{
                       filter:
                         activeShade.id === 'ivory' || activeShade.id === 'sand'
-                          ? 'brightness(1.08) contrast(1.06)'
+                          ? 'brightness(1.06) contrast(1.06)'
                           : 'brightness(0.95) contrast(1.12)',
                     }}
                   />
-                  {/* Live Color Dye Multiply Layer */}
                   <div
                     className="absolute inset-0 transition-colors duration-300"
                     style={{
@@ -329,13 +288,13 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                     aria-hidden="true"
                     className="pointer-events-none absolute top-14 right-5 w-16 h-16 rounded-full border border-[#FAF8F3]/60 flex items-center justify-center"
                   >
-                    <span className="text-[8px] font-sans-ui font-semibold uppercase tracking-[0.16em] text-[#FAF8F3]/90 bg-[#1A1714]/45 px-1.5 py-0.5 rounded">
+                    <span className="text-[8px] font-sans-ui font-semibold uppercase tracking-[0.16em] text-[#FAF8F3]/95 bg-[#1A1714]/55 px-1.5 py-0.5 rounded">
                       12× Macro
                     </span>
                   </div>
 
-                  {/* Embedded Architectural Cloth Spec Stamp Written Directly Inside Close-Up */}
-                  <div className="absolute inset-x-3.5 bottom-3.5 rounded-2xl bg-[#FAF8F3]/94 backdrop-blur-xl border border-[#1A1714]/15 p-4 shadow-2xl">
+                  {/* Embedded Mill Specification Card Inside Close-Up */}
+                  <div className="absolute inset-x-3.5 bottom-3.5 rounded-2xl bg-[#FAF8F3]/95 backdrop-blur-xl border border-[#1A1714]/15 p-4 shadow-2xl">
                     <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#1A1714]/10">
                       <div className="flex items-center gap-2">
                         <span
@@ -383,17 +342,36 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                     </div>
                   </div>
                 </div>
+              ) : activeAngle.id === 'craft' ? (
+                /* ANGLE 04: HAND-FELLED TAILORING DETAIL (100% NATURAL STUDIO SHOT) */
+                <div className="relative w-full h-full overflow-hidden">
+                  <img
+                    src={assetUrl('images/craft-atelier.jpg')}
+                    alt={`Hand-felled lapel and seam finish for ${activeSilhouette.name}`}
+                    className="w-full h-full object-cover transition-transform duration-700"
+                  />
+                  <div className="absolute inset-x-3.5 bottom-3.5 rounded-2xl bg-[#FAF8F3]/94 backdrop-blur-md border border-[#1A1714]/12 p-4">
+                    <p className="font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#9B7843]">
+                      04 · Hand-Felled Construction & Seam Finish
+                    </p>
+                    <p className="font-serif-editorial text-[1.35rem] font-medium text-[#1A1714] mt-0.5">
+                      {activeLapel.stitch} · {activeCloth.name}
+                    </p>
+                    <p className="font-sans-ui text-[11.5px] text-[#575048] mt-0.5">
+                      {activeSilhouette.fitNote}
+                    </p>
+                  </div>
+                </div>
               ) : (
-                /* ANGLES 01–04: FULL LOOK, CHEST & SHOULDER, COLLAR & LAPEL, WAIST & DRAPE */
+                /* ANGLES 01–03: 100% NATURAL UNTOUCHED EDITORIAL STUDIO PHOTOGRAPHY */
                 <>
-                  {renderRecoloredGarment(
-                    activeSilhouette.photo,
-                    activeSilhouette.mask,
-                    activeAngle.transformClass,
-                    `${activeSilhouette.name} in ${activeShade.name} (${activeAngle.label})`
-                  )}
+                  <img
+                    src={activeSilhouette.photo}
+                    alt={`${activeSilhouette.name} in ${activeShade.name} — ${activeAngle.label}`}
+                    className={`w-full h-full object-cover transition-all duration-700 ease-out ${activeAngle.transformClass}`}
+                  />
 
-                  {/* Floating Mini Macro Cloth Lens Pill (Click to jump straight to Close-up Cloth Shot!) */}
+                  {/* Floating Mini Macro Cloth Lens Pill */}
                   <button
                     type="button"
                     onClick={() => setAngleIdx(4)}
@@ -525,13 +503,18 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                               }}
                             />
                           </>
+                        ) : ang.id === 'craft' ? (
+                          <img
+                            src={assetUrl('images/craft-atelier.jpg')}
+                            alt={ang.label}
+                            className="w-full h-full object-cover"
+                          />
                         ) : (
-                          renderRecoloredGarment(
-                            activeSilhouette.photo,
-                            activeSilhouette.mask,
-                            ang.transformClass,
-                            ang.label
-                          )
+                          <img
+                            src={activeSilhouette.photo}
+                            alt={ang.label}
+                            className={`w-full h-full object-cover ${ang.transformClass}`}
+                          />
                         )}
                       </div>
                       <div className="bg-[#FAF8F3] px-1.5 py-1 text-center border-t border-[#1A1714]/8">
@@ -552,7 +535,7 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
 
           {/* Right Modular Bento Pill Controls */}
           <div className="lg:col-span-7 flex flex-col justify-between gap-5">
-            {/* Group 1: Silhouette Stepper + Live Color Swatches */}
+            {/* Group 1: Silhouette Stepper + Live Colour Swatches */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div className="rounded-[1.5rem] bg-[#FAF8F3] border border-[#1A1714]/10 p-5">
                 <p className="font-sans-ui text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7B7368] mb-3">
@@ -603,7 +586,7 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                       <button
                         key={shade.id}
                         type="button"
-                        onClick={() => setShadeId(shade.id)}
+                        onClick={() => handleSelectShade(shade.id)}
                         aria-label={`Select colour ${shade.name}`}
                         title={shade.name}
                         className={`relative w-9 h-9 rounded-full transition-transform duration-200 cursor-pointer flex items-center justify-center ${
@@ -629,7 +612,7 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
               </div>
             </div>
 
-            {/* Group 2: Imported Mill Cloth Category (Click switches weave & opens or updates Macro Close-Up) */}
+            {/* Group 2: Imported Mill Cloth Category */}
             <div className="rounded-[1.5rem] bg-[#FAF8F3] border border-[#1A1714]/10 p-5">
               <div className="flex items-center justify-between gap-2 mb-3.5">
                 <p className="font-sans-ui text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7B7368]">
@@ -679,7 +662,7 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
               </div>
             </div>
 
-            {/* Group 3: Collar & Lapel Architecture (Updates schematic + lapel close-up angle) */}
+            {/* Group 3: Collar & Lapel Architecture */}
             <div className="rounded-[1.5rem] bg-[#FAF8F3] border border-[#1A1714]/10 p-5">
               <div className="flex items-center justify-between gap-2 mb-3.5">
                 <p className="font-sans-ui text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7B7368]">
@@ -697,10 +680,7 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                     <button
                       key={lapel.id}
                       type="button"
-                      onClick={() => {
-                        setLapelId(lapel.id);
-                        if (angleIdx === 4) setAngleIdx(2);
-                      }}
+                      onClick={() => handleSelectLapel(lapel.id)}
                       className={`text-left rounded-xl p-3 border transition-all cursor-pointer ${
                         selected
                           ? 'bg-[#1A1714] text-[#FAF8F3] border-[#1A1714]'
