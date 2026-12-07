@@ -130,11 +130,11 @@ export const ScrollStatement: React.FC<ScrollStatementProps> = ({ onOpenModal })
                 >
                   {word}
                   {hoveredChip === 'cloth' && (
-                    <span className="hidden sm:flex absolute left-1/2 -translate-x-1/2 -top-16 z-30 items-center gap-2 rounded-full bg-[#FAF8F3] border border-[#1A1714]/12 px-4 py-2 shadow-xl whitespace-nowrap">
-                      <span className="w-4 h-4 rounded-full bg-[#1B2432] border border-white/60" />
-                      <span className="w-4 h-4 rounded-full bg-[#DFD7C8] border border-[#1A1714]/20" />
-                      <span className="w-4 h-4 rounded-full bg-[#5E2128] border border-white/60" />
-                      <span className="font-sans-ui text-[10px] font-semibold uppercase tracking-[0.14em] text-[#1A1714] ml-1">
+                    <span className="flex absolute left-1/2 -translate-x-1/2 -top-14 sm:-top-16 z-30 items-center gap-2 rounded-full bg-[#FAF8F3] border border-[#1A1714]/12 px-3.5 sm:px-4 py-1.5 sm:py-2 shadow-xl whitespace-nowrap">
+                      <span className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#1B2432] border border-white/60" />
+                      <span className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#DFD7C8] border border-[#1A1714]/20" />
+                      <span className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#5E2128] border border-white/60" />
+                      <span className="font-sans-ui text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] text-[#1A1714] ml-1">
                         Biella · Huddersfield · Como
                       </span>
                     </span>
@@ -152,13 +152,16 @@ export const ScrollStatement: React.FC<ScrollStatementProps> = ({ onOpenModal })
                   }}
                   onMouseEnter={() => setHoveredChip('stitches')}
                   onMouseLeave={() => setHoveredChip(null)}
+                  onClick={() =>
+                    setHoveredChip((prev) => (prev === 'stitches' ? null : 'stitches'))
+                  }
                   className={`statement-word ${keepBright ? 'statement-active' : ''} relative inline-block mx-[0.14em] italic text-[#1A1714] border-b border-[#1A1714]/40 cursor-pointer transition-opacity duration-150`}
                 >
                   {word}
                   {hoveredChip === 'stitches' && (
-                    <span className="hidden sm:flex absolute left-1/2 -translate-x-1/2 -top-16 z-30 items-center gap-2 rounded-full bg-[#FAF8F3] border border-[#1A1714]/12 px-4 py-2 shadow-xl whitespace-nowrap">
+                    <span className="flex absolute left-1/2 -translate-x-1/2 -top-14 sm:-top-16 z-30 items-center gap-2 rounded-full bg-[#FAF8F3] border border-[#1A1714]/12 px-3.5 sm:px-4 py-1.5 sm:py-2 shadow-xl whitespace-nowrap">
                       <Scissors className="w-3.5 h-3.5 text-[#9B7843]" />
-                      <span className="font-sans-ui text-[10px] font-semibold uppercase tracking-[0.14em] text-[#1A1714]">
+                      <span className="font-sans-ui text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] text-[#1A1714]">
                         Hand-Felled Lapels & Floating Canvas
                       </span>
                     </span>
@@ -182,7 +185,7 @@ export const ScrollStatement: React.FC<ScrollStatementProps> = ({ onOpenModal })
         </p>
 
         <p className="mt-8 font-sans-ui text-[12px] tracking-[0.14em] uppercase text-[#7B7368]">
-          Hover highlighted words above to inspect mill origins & stitchwork ·{' '}
+          Tap or hover highlighted words above to inspect mill origins & stitchwork ·{' '}
           <button
             type="button"
             onClick={() => onOpenModal('swatches')}

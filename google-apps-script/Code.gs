@@ -312,12 +312,18 @@ function beautifyExistingSheets() {
   for (var r = 2; r <= reqRows; r++) {
     styleDataRow_(reqSheet, r, REQUESTS_HEADERS.length, 'requests');
   }
+  if (reqRows > 1) {
+    reqSheet.autoResizeRows(2, reqRows - 1);
+  }
 
   const dispSheet = getOrCreateDispatchSheet_();
   styleHeaderAndColumns_(dispSheet, DISPATCH_HEADERS, DISPATCH_WIDTHS);
   const dispRows = dispSheet.getLastRow();
   for (var d = 2; d <= dispRows; d++) {
     styleDataRow_(dispSheet, d, DISPATCH_HEADERS.length, 'dispatch');
+  }
+  if (dispRows > 1) {
+    dispSheet.autoResizeRows(2, dispRows - 1);
   }
 }
 
@@ -388,7 +394,10 @@ function styleDataRow_(sheet, rowIdx, colCount, kind) {
     .setWrap(true)
     .setBorder(true, true, true, true, true, true, '#E2DACB', SpreadsheetApp.BorderStyle.SOLID);
 
-  sheet.setRowHeight(rowIdx, 30);
+  sheet.autoResizeRows(rowIdx, 1);
+  if (sheet.getRowHeight(rowIdx) < 32) {
+    sheet.setRowHeight(rowIdx, 32);
+  }
 
   if (kind === 'requests') {
     // Highlight Ref ID in antique gold

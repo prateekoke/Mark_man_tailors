@@ -21,17 +21,72 @@ interface AtelierBookingWidgetProps {
   mode: BookingMode;
   onModeChange: (mode: BookingMode) => void;
   prefillNote?: string;
+  calendarVersion?: number;
+  onBookingConfirmed?: () => void;
 }
 
 const WEBHOOK_URL = (import.meta.env.VITE_ATELIER_WEBHOOK_URL || '').trim();
 
-const MONTHS = [
-  { name: 'December 2026', year: 2026, month: 12, days: 31, startOffset: 1 }, // Tue Dec 1 2026
-  { name: 'January 2027', year: 2027, month: 1, days: 31, startOffset: 4 }, // Fri Jan 1 2027
-  { name: 'February 2027', year: 2027, month: 2, days: 28, startOffset: 0 }, // Mon Feb 1 2027
-];
+interface CalendarMonth {
+  name: string;
+  year: number;
+  month: number;
+  days: number;
+  startOffset: number;
+}
 
 const TIME_SLOTS = ['11:00 AM', '12:30 PM', '02:30 PM', '04:30 PM', '06:30 PM', '07:30 PM'];
+
+function parseSlotMinutes(timeLabel: string): number {
+  const match = timeLabel.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (!match) return 0;
+  let hour = parseInt(match[1], 10);
+  const minute = parseInt(match[2], 10);
+  const ampm = match[3].toUpperCase();
+  if (ampm === 'PM' && hour !== 12) hour += 12;
+  if (ampm === 'AM' && hour === 12) hour = 0;
+  return hour * 60 + minute;
+}
+
+function getNowInIst(): { year: number; month: number; day: number; minutesOfDay: number } {
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(now);
+
+  const getNum = (type: string) =>
+    parseInt(parts.find((p) => p.type === type)?.value || '0', 10);
+  return {
+    year: getNum('year'),
+    month: getNum('month'),
+    day: getNum('day'),
+    minutesOfDay: (getNum('hour') % 24) * 60 + getNum('minute'),
+  };
+}
+
+function getUpcomingMonths(startYear: number, startMonth: number, count = 4): CalendarMonth[] {
+  const result: CalendarMonth[] = [];
+  for (let i = 0; i < count; i++) {
+    const d = new Date(Date.UTC(startYear, startMonth - 1 + i, 1));
+    const y = d.getUTCFullYear();
+    const m = d.getUTCMonth() + 1;
+    const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const startOffset = (d.getUTCDay() + 6) % 7; // Mon=0 .. Sun=6
+    const name = new Intl.DateTimeFormat('en-US', {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(d);
+    result.push({ name, year: y, month: m, days, startOffset });
+  }
+  return result;
+}
 
 const OCCASION_OPTIONS = [
   'Wedding / Sherwani',
@@ -125,10 +180,23 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
   mode,
   onModeChange,
   prefillNote = '',
+  calendarVersion = 0,
+  onBookingConfirmed,
 }) => {
+  const [nowIst] = useState(() => getNowInIst());
+  const [months] = useState(() => getUpcomingMonths(nowIst.year, nowIst.month, 4));
+
+  const hasOpenSlotToday = TIME_SLOTS.some(
+    (s) => parseSlotMinutes(s) > nowIst.minutesOfDay + 30
+  );
+  const rollsToNextMonth = !hasOpenSlotToday && nowIst.day >= months[0].days;
+
   const [visitType, setVisitType] = useState<'studio' | 'design' | 'video'>('studio');
-  const [monthIdx, setMonthIdx] = useState(0);
-  const [selectedDay, setSelectedDay] = useState<number>(12);
+  const [monthIdx, setMonthIdx] = useState(() => (rollsToNextMonth ? 1 : 0));
+  const [selectedDay, setSelectedDay] = useState<number>(() => {
+    if (hasOpenSlotToday) return nowIst.day;
+    return rollsToNextMonth ? 1 : nowIst.day + 1;
+  });
   const [selectedTime, setSelectedTime] = useState<string>('04:30 PM');
 
   const [bookedSlots, setBookedSlots] = useState<string[]>([]);
@@ -162,13 +230,31 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
     }
   }, [prefillNote]);
 
-  const activeMonth = MONTHS[monthIdx];
+  const activeMonth = months[monthIdx];
+  const todayIso = toIsoDate(nowIst.year, nowIst.month, nowIst.day);
   const selectedIsoDate = toIsoDate(activeMonth.year, activeMonth.month, selectedDay);
+
+  const isSlotPassed = useCallback(
+    (slot: string) =>
+      selectedIsoDate === todayIso && parseSlotMinutes(slot) <= nowIst.minutesOfDay + 30,
+    [selectedIsoDate, todayIso, nowIst.minutesOfDay]
+  );
 
   const fetchBookedSlots = useCallback(
     async (isoDate: string, signal?: AbortSignal) => {
       if (!WEBHOOK_URL) {
         setBookedSlots([]);
+        setSelectedTime((curr) => {
+          const isToday = isoDate === todayIso;
+          const validCurr =
+            curr && (!isToday || parseSlotMinutes(curr) > nowIst.minutesOfDay + 30);
+          if (validCurr) return curr;
+          return (
+            TIME_SLOTS.find(
+              (s) => !isToday || parseSlotMinutes(s) > nowIst.minutesOfDay + 30
+            ) || ''
+          );
+        });
         return;
       }
       setLoadingSlots(true);
@@ -181,9 +267,20 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
         if (json && json.ok && Array.isArray(json.bookedSlots)) {
           const busy: string[] = json.bookedSlots;
           setBookedSlots(busy);
+          const isToday = isoDate === todayIso;
           setSelectedTime((curr) => {
-            if (curr && !busy.includes(curr)) return curr;
-            return TIME_SLOTS.find((s) => !busy.includes(s)) || '';
+            const currOpen =
+              curr &&
+              !busy.includes(curr) &&
+              (!isToday || parseSlotMinutes(curr) > nowIst.minutesOfDay + 30);
+            if (currOpen) return curr;
+            return (
+              TIME_SLOTS.find(
+                (s) =>
+                  !busy.includes(s) &&
+                  (!isToday || parseSlotMinutes(s) > nowIst.minutesOfDay + 30)
+              ) || ''
+            );
           });
         }
       } catch (err) {
@@ -194,15 +291,15 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
         setLoadingSlots(false);
       }
     },
-    []
+    [todayIso, nowIst.minutesOfDay]
   );
 
   useEffect(() => {
-    if (mode !== 'booking' || !WEBHOOK_URL) return;
+    if (mode !== 'booking') return;
     const controller = new AbortController();
     fetchBookedSlots(selectedIsoDate, controller.signal);
     return () => controller.abort();
-  }, [mode, selectedIsoDate, fetchBookedSlots]);
+  }, [mode, selectedIsoDate, calendarVersion, fetchBookedSlots]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -286,6 +383,7 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
 
       if (mode === 'booking') {
         setBookedSlots((prev) => Array.from(new Set([...prev, selectedTime])));
+        onBookingConfirmed?.();
       }
 
       setSubmittedInfo({
@@ -580,7 +678,9 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
                     onClick={() => {
                       const next = Math.max(0, monthIdx - 1);
                       setMonthIdx(next);
-                      if (next === 0 && selectedDay < 7) setSelectedDay(12);
+                      if (next === 0 && selectedDay < nowIst.day) {
+                        setSelectedDay(nowIst.day);
+                      }
                     }}
                     disabled={monthIdx === 0}
                     aria-label="Previous month"
@@ -593,8 +693,14 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
                   </span>
                   <button
                     type="button"
-                    onClick={() => setMonthIdx((m) => Math.min(MONTHS.length - 1, m + 1))}
-                    disabled={monthIdx === MONTHS.length - 1}
+                    onClick={() => {
+                      const next = Math.min(months.length - 1, monthIdx + 1);
+                      setMonthIdx(next);
+                      if (selectedDay > months[next].days) {
+                        setSelectedDay(months[next].days);
+                      }
+                    }}
+                    disabled={monthIdx === months.length - 1}
                     aria-label="Next month"
                     className="w-7 h-7 rounded-full border border-[#1A1714]/15 flex items-center justify-center disabled:opacity-30 cursor-pointer"
                   >
@@ -619,7 +725,7 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
                   ))}
                   {Array.from({ length: activeMonth.days }).map((_, idx) => {
                     const day = idx + 1;
-                    const isPast = monthIdx === 0 && day < 7;
+                    const isPast = monthIdx === 0 && day < nowIst.day;
                     const isSunday = (idx + activeMonth.startOffset) % 7 === 6;
                     const selected = selectedDay === day;
                     return (
@@ -663,15 +769,17 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
                 <div className="grid grid-cols-2 md:grid-cols-1 gap-1.5">
                   {TIME_SLOTS.map((slot) => {
                     const isBusy = bookedSlots.includes(slot);
-                    const active = selectedTime === slot && !isBusy;
+                    const isPassed = isSlotPassed(slot);
+                    const disabled = isBusy || isPassed || loadingSlots;
+                    const active = selectedTime === slot && !isBusy && !isPassed;
                     return (
                       <button
                         key={slot}
                         type="button"
-                        disabled={isBusy || loadingSlots}
+                        disabled={disabled}
                         onClick={() => setSelectedTime(slot)}
                         className={`flex items-center justify-between rounded-xl px-3 py-2 text-left font-sans-ui text-[11.5px] font-semibold border transition-colors ${
-                          isBusy
+                          isBusy || isPassed
                             ? 'bg-[#EAE3D5]/60 text-[#7B7368]/60 border-[#1A1714]/8 cursor-not-allowed line-through'
                             : active
                             ? 'bg-[#9B7843] text-[#FAF8F3] border-[#9B7843] cursor-pointer'
@@ -679,9 +787,9 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
                         }`}
                       >
                         <span>{slot}</span>
-                        {isBusy && (
+                        {(isBusy || isPassed) && (
                           <span className="no-underline text-[9px] uppercase tracking-[0.12em] text-[#7B7368]">
-                            Booked
+                            {isBusy ? 'Booked' : 'Passed'}
                           </span>
                         )}
                       </button>
@@ -884,6 +992,19 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
             <option value="Returning client">Returning client (measurements on file)</option>
           </select>
         </div>
+
+        {(mode === 'booking' || mode === 'call') && (
+          <div className="mt-3">
+            <textarea
+              rows={2}
+              value={customNotes}
+              onChange={(e) => setCustomNotes(e.target.value)}
+              placeholder="Occasion, garment type, or notes for Mahesh Gupta (optional)"
+              aria-label="Occasion or notes"
+              className="w-full rounded-xl border border-[#1A1714]/15 bg-[#FAF8F3] px-4 py-2.5 font-sans-ui text-[13px] text-[#1A1714] placeholder:text-[#7B7368]/75 focus:border-[#9B7843] focus:outline-none"
+            />
+          </div>
+        )}
       </div>
 
       {errorMsg && (

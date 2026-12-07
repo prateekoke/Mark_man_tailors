@@ -71,11 +71,11 @@ export const RoyalLogo: React.FC<RoyalLogoProps> = ({ compact = false, className
       </svg>
 
       <div className="flex flex-col leading-none">
-        <span className="font-serif-editorial text-[1.22rem] sm:text-[1.35rem] font-semibold tracking-[0.14em] text-[#1A1714] uppercase">
+        <span className="font-serif-editorial text-[1.12rem] sm:text-[1.35rem] font-semibold tracking-[0.14em] text-[#1A1714] uppercase whitespace-nowrap">
           Mark Man
         </span>
         {!compact && (
-          <span className="font-sans-ui text-[9px] font-semibold tracking-[0.26em] text-[#9B7843] uppercase mt-1">
+          <span className="hidden min-[390px]:block font-sans-ui text-[9px] font-semibold tracking-[0.26em] text-[#9B7843] uppercase mt-1 whitespace-nowrap">
             Tailors · Est. Kanpur
           </span>
         )}

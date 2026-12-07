@@ -6,6 +6,8 @@ import { assetUrl, SHOP_INFO } from '../data/atelierData';
 interface NavbarProps {
   onOpenModal: (mode: 'booking' | 'call' | 'custom' | 'swatches', prefill?: string) => void;
   onNavigate?: (href: string) => void;
+  drawerOpen?: boolean;
+  onDrawerOpenChange?: (open: boolean) => void;
 }
 
 const NAV_LINKS = [
@@ -17,10 +19,25 @@ const NAV_LINKS = [
   { label: 'Visit', href: '#visit' },
 ];
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenModal, onNavigate }) => {
+export const Navbar: React.FC<NavbarProps> = ({
+  onOpenModal,
+  onNavigate,
+  drawerOpen: controlledDrawerOpen,
+  onDrawerOpenChange,
+}) => {
   const [scrolled, setScrolled] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [internalDrawerOpen, setInternalDrawerOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('occasions');
+
+  const drawerOpen =
+    controlledDrawerOpen !== undefined ? controlledDrawerOpen : internalDrawerOpen;
+  const setDrawerOpen = (next: boolean) => {
+    if (onDrawerOpenChange) {
+      onDrawerOpenChange(next);
+    } else {
+      setInternalDrawerOpen(next);
+    }
+  };
 
   useEffect(() => {
     const onScroll = () => {
@@ -165,7 +182,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenModal, onNavigate }) => {
               <button
                 type="button"
                 onClick={() => onOpenModal('booking')}
-                className="inline-flex items-center gap-2 rounded-full bg-[#1A1714] px-4 sm:px-5 py-2.5 font-sans-ui text-[11px] font-semibold uppercase tracking-[0.15em] text-[#FAF8F3] hover:bg-[#9B7843] transition-colors duration-250 cursor-pointer shadow-sm"
+                className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-[#1A1714] px-3.5 sm:px-5 py-2 sm:py-2.5 font-sans-ui text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.13em] sm:tracking-[0.15em] text-[#FAF8F3] hover:bg-[#9B7843] transition-colors duration-250 cursor-pointer shadow-sm whitespace-nowrap shrink-0"
               >
                 <span>Book a Fitting</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />

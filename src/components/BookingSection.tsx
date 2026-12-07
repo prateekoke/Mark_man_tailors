@@ -3,7 +3,15 @@ import { MapPin, Scissors, UserCheck } from 'lucide-react';
 import { SHOP_INFO } from '../data/atelierData';
 import { AtelierBookingWidget, BookingMode } from './AtelierBookingWidget';
 
-export const BookingSection: React.FC = () => {
+interface BookingSectionProps {
+  calendarVersion?: number;
+  onBookingConfirmed?: () => void;
+}
+
+export const BookingSection: React.FC<BookingSectionProps> = ({
+  calendarVersion = 0,
+  onBookingConfirmed,
+}) => {
   const [mode, setMode] = useState<BookingMode>('booking');
 
   return (
@@ -86,7 +94,12 @@ export const BookingSection: React.FC = () => {
 
           {/* Right Interactive Booking & Custom Stitch Card */}
           <div className="lg:col-span-7 rounded-[2rem] bg-[#FAF8F3] border border-[#1A1714]/12 p-5 sm:p-8 shadow-[0_24px_65px_-24px_rgba(26,23,20,0.14)]">
-            <AtelierBookingWidget mode={mode} onModeChange={setMode} />
+            <AtelierBookingWidget
+              mode={mode}
+              onModeChange={setMode}
+              calendarVersion={calendarVersion}
+              onBookingConfirmed={onBookingConfirmed}
+            />
           </div>
         </div>
       </div>

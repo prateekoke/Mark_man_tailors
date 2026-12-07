@@ -20,8 +20,10 @@ import { OccasionItem } from './data/atelierData';
 
 export function App() {
   const [modalOpen, setModalOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [modalMode, setModalMode] = useState<BookingMode>('booking');
   const [prefillNote, setPrefillNote] = useState('');
+  const [calendarVersion, setCalendarVersion] = useState(0);
   const lenisRef = useRef<Lenis | null>(null);
 
   // Initialize Lenis silky momentum scroll (matching vonder.ai smoothness)
@@ -50,9 +52,9 @@ export function App() {
     };
   }, []);
 
-  // Lock background scroll & pause Lenis cleanly when modal is open
+  // Lock background scroll & pause Lenis cleanly when modal or side drawer is open
   useEffect(() => {
-    if (!modalOpen) {
+    if (!modalOpen && !drawerOpen) {
       lenisRef.current?.start();
       return;
     }
@@ -64,7 +66,10 @@ export function App() {
     document.documentElement.style.overflow = 'hidden';
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setModalOpen(false);
+      if (e.key === 'Escape') {
+        if (modalOpen) setModalOpen(false);
+        if (drawerOpen) setDrawerOpen(false);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
@@ -73,7 +78,7 @@ export function App() {
       window.removeEventListener('keydown', onKeyDown);
       lenisRef.current?.start();
     };
-  }, [modalOpen]);
+  }, [modalOpen, drawerOpen]);
 
   const scrollToSection = useCallback((href: string) => {
     if (href === '#top') {
@@ -129,7 +134,12 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#FAF8F3] text-[#1A1714]">
-      <Navbar onOpenModal={handleOpenModal} onNavigate={scrollToSection} />
+      <Navbar
+        onOpenModal={handleOpenModal}
+        onNavigate={scrollToSection}
+        drawerOpen={drawerOpen}
+        onDrawerOpenChange={setDrawerOpen}
+      />
 
       <main>
         <HeroSection onOpenModal={handleOpenModal} onNavigate={scrollToSection} />
@@ -142,7 +152,10 @@ export function App() {
         <ProcessSection />
         <ServicesSection onOpenModal={handleOpenModal} />
         <ClientNotesSection />
-        <BookingSection />
+        <BookingSection
+          calendarVersion={calendarVersion}
+          onBookingConfirmed={() => setCalendarVersion((v) => v + 1)}
+        />
         <VisitAtelierSection />
       </main>
 
@@ -155,6 +168,8 @@ export function App() {
         onModeChange={setModalMode}
         onCloseModal={() => setModalOpen(false)}
         onOpenModal={handleOpenModal}
+        calendarVersion={calendarVersion}
+        onBookingConfirmed={() => setCalendarVersion((v) => v + 1)}
       />
     </div>
   );

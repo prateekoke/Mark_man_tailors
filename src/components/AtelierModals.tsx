@@ -11,6 +11,8 @@ interface AtelierModalsProps {
   onModeChange: (mode: BookingMode) => void;
   onCloseModal: () => void;
   onOpenModal: (mode: BookingMode, prefill?: string) => void;
+  calendarVersion?: number;
+  onBookingConfirmed?: () => void;
 }
 
 /**
@@ -27,6 +29,8 @@ export const AtelierModals: React.FC<AtelierModalsProps> = ({
   onModeChange,
   onCloseModal,
   onOpenModal,
+  calendarVersion = 0,
+  onBookingConfirmed,
 }) => {
   const [ctaPopupVisible, setCtaPopupVisible] = useState(false);
   const [ctaDismissed, setCtaDismissed] = useState(false);
@@ -176,6 +180,8 @@ export const AtelierModals: React.FC<AtelierModalsProps> = ({
               mode={modalMode}
               onModeChange={onModeChange}
               prefillNote={prefillNote}
+              calendarVersion={calendarVersion}
+              onBookingConfirmed={onBookingConfirmed}
             />
           </div>
         </div>
