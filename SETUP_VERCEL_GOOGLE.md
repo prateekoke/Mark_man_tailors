@@ -20,6 +20,8 @@ This guide covers:
    - **Execute as:** `Me`
    - **Who has access:** `Anyone`
    - Click **Deploy** and copy the **Web app URL** (`https://script.google.com/macros/s/.../exec`).
+   - *(Optional for automatic Google Meet links on Video Consultations: in the Apps Script editor left sidebar, click **Services + → Google Calendar API → Add**.)*
+   - *(Updating `Code.gs` later? Paste the new code, save, and choose **Deploy → Manage deployments → Edit → Version: New version → Deploy** so your `/exec` URL stays identical without changing Vercel.)*
 
 ---
 

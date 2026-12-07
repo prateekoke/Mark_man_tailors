@@ -1,12 +1,12 @@
 /**
- * Mark Man Tailors — Booking, Custom Stitch & Real-Time Calendar Sync
+ * Mark Man Tailors — Booking, Custom Stitch & Two-Way Calendar Sync
  * Deploy inside a Google Sheet (Extensions -> Apps Script -> Deploy -> Web app).
  *
  * - Execute as: Me
  * - Who has access: Anyone
  *
- * Automatically uses the deploying Google account's Calendar, Drive, and Gmail,
- * making ownership handoff effortless (just File -> Make a copy under the new owner's Gmail).
+ * Optional: In Apps Script left sidebar, click "Services +" -> "Google Calendar API" -> Add
+ * to automatically attach a real Google Meet link to Video Consultation bookings.
  */
 
 const TIMEZONE = 'Asia/Kolkata';
@@ -14,6 +14,9 @@ const FOLDER_NAME = 'Mark Man Tailors — Design References';
 const SHEET_NAME = 'All Requests';
 const SLOT_LABELS = ['11:00 AM', '12:30 PM', '02:30 PM', '04:30 PM', '06:30 PM', '07:30 PM'];
 const SLOT_DURATION_MINUTES = 60;
+const ATELIER_LOCATION =
+  'Mark Man Tailors, 119/195, Gumti No. 5, Shop No. 7, Darshan Purwa, Kanpur - 208012';
+const ATELIER_MAP_URL = 'https://maps.app.goo.gl/Pei7Nrmv9ooZg5pW7';
 
 /**
  * GET ?date=YYYY-MM-DD
@@ -41,8 +44,8 @@ function doGet(e) {
 /**
  * POST (sent as text/plain JSON to avoid CORS preflight)
  * Validates calendar availability with LockService, logs to Google Sheet,
- * uploads optional Custom Stitch image to Google Drive, creates Google Calendar event,
- * and sends an email notification.
+ * uploads optional Custom Stitch image to Google Drive, creates Google Calendar event
+ * on BOTH owner and client calendars (when email provided), and emails both parties.
  */
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -55,6 +58,8 @@ function doPost(e) {
     const mode = data.mode || 'booking';
     const fullName = String(data.fullName || '').trim();
     const phone = String(data.phone || '').trim();
+    const clientEmail = String(data.email || '').trim();
+
     if (!fullName || !phone) {
       return jsonResponse({ ok: false, error: 'Full name and phone/WhatsApp are required.' });
     }
@@ -62,8 +67,9 @@ function doPost(e) {
     const refId = data.refId || 'MMT-' + Math.floor(1000 + Math.random() * 9000);
     let calendarStatus = 'N/A';
     let slotSummary = '';
+    let meetLink = '';
 
-    // 1. Clash-free Google Calendar Booking for fittings (and optional calls)
+    // 1. Clash-free Google Calendar Booking (Two-Way Invite when clientEmail is provided)
     if (mode === 'booking') {
       const dateStr = String(data.date || '');
       const timeLabel = String(data.time || '');
@@ -83,27 +89,72 @@ function doPost(e) {
 
       const range = buildSlotRange_(dateStr, timeLabel);
       const visitLabel = data.visitTypeLabel || 'In-Atelier Fitting';
-      const title = 'Mark Man Fitting: ' + fullName + ' (' + visitLabel + ')';
+      const isVideo = data.visitType === 'video';
+      const title = 'Mark Man Tailors — ' + visitLabel + ' (' + fullName + ')';
+      const locationText = isVideo
+        ? 'Video Consultation (Mark Man Tailors, Kanpur)'
+        : ATELIER_LOCATION;
       const description = [
         'Reference ID: ' + refId,
+        'Master Cutter: Mahesh Gupta · Mark Man Tailors',
         'Client: ' + fullName + ' (' + (data.clientStatus || 'New client') + ')',
         'Phone / WhatsApp: ' + phone,
-        data.email ? 'Email: ' + data.email : '',
-        'Visit Type: ' + visitLabel,
+        clientEmail ? 'Email: ' + clientEmail : '',
+        'Appointment Type: ' + visitLabel,
+        !isVideo ? 'Directions: ' + ATELIER_MAP_URL : '',
         data.notes ? 'Notes: ' + data.notes : '',
       ]
         .filter(Boolean)
         .join('\n');
 
-      const cal = CalendarApp.getDefaultCalendar();
-      const event = cal.createEvent(title, range.start, range.end, {
-        description: description,
-        location: 'Mark Man Tailors, 119/195, Gumti No. 5, Shop No. 7, Darshan Purwa, Kanpur',
-      });
-      event.addPopupReminder(60);
-      event.addEmailReminder(180);
+      // Try creating with Google Meet link for Video Consultation if Advanced Calendar service is enabled
+      let createdWithAdvancedApi = false;
+      if (isVideo && typeof Calendar !== 'undefined' && Calendar.Events) {
+        try {
+          const resource = {
+            summary: title,
+            location: locationText,
+            description: description,
+            start: { dateTime: range.start.toISOString(), timeZone: TIMEZONE },
+            end: { dateTime: range.end.toISOString(), timeZone: TIMEZONE },
+            attendees: clientEmail ? [{ email: clientEmail }] : [],
+            conferenceData: {
+              createRequest: {
+                requestId: refId + '-' + Date.now(),
+                conferenceSolutionKey: { type: 'hangoutsMeet' },
+              },
+            },
+          };
+          const created = Calendar.Events.insert(resource, 'primary', {
+            conferenceDataVersion: 1,
+            sendUpdates: clientEmail ? 'all' : 'none',
+          });
+          meetLink = created.hangoutLink || '';
+          createdWithAdvancedApi = true;
+        } catch (_) {
+          createdWithAdvancedApi = false;
+        }
+      }
 
-      calendarStatus = 'Booked on Google Calendar';
+      if (!createdWithAdvancedApi) {
+        const cal = CalendarApp.getDefaultCalendar();
+        const options = {
+          description: description,
+          location: locationText,
+        };
+        if (clientEmail && isValidEmail_(clientEmail)) {
+          options.guests = clientEmail;
+          options.sendInvites = true;
+        }
+        const event = cal.createEvent(title, range.start, range.end, options);
+        event.addPopupReminder(60);
+        event.addEmailReminder(180);
+      }
+
+      calendarStatus =
+        clientEmail && isValidEmail_(clientEmail)
+          ? 'Booked & Calendar Invite Sent to Client'
+          : 'Booked on Atelier Calendar';
       slotSummary = dateStr + ' @ ' + timeLabel + ' (' + visitLabel + ')';
     } else if (mode === 'call') {
       slotSummary = 'Callback: ' + (data.callWindow || '') + ' · ' + (data.occasion || '');
@@ -129,7 +180,7 @@ function doPost(e) {
       modeLabel_(mode),
       fullName,
       phone,
-      data.email || '',
+      clientEmail,
       data.clientStatus || 'New client',
       slotSummary,
       data.occasion || '',
@@ -139,14 +190,15 @@ function doPost(e) {
       calendarStatus,
     ]);
 
-    // 4. Send instant email notification to the Sheet/Calendar owner
-    sendOwnerNotification_({
+    // 4. Send email alerts to owner and (if provided) confirmation email to client
+    const info = {
       timestamp: timestamp,
       refId: refId,
       mode: modeLabel_(mode),
+      rawMode: mode,
       fullName: fullName,
       phone: phone,
-      email: data.email || '',
+      email: clientEmail,
       clientStatus: data.clientStatus || 'New client',
       slotSummary: slotSummary,
       occasion: data.occasion || '',
@@ -154,13 +206,21 @@ function doPost(e) {
       notes: data.notes || '',
       driveFileUrl: driveFileUrl,
       calendarStatus: calendarStatus,
-    });
+      meetLink: meetLink,
+    };
+
+    sendOwnerNotification_(info);
+    if (clientEmail && isValidEmail_(clientEmail)) {
+      sendClientConfirmation_(info);
+    }
 
     return jsonResponse({
       ok: true,
       refId: refId,
       calendarStatus: calendarStatus,
       driveFileUrl: driveFileUrl,
+      meetLink: meetLink,
+      clientInvited: Boolean(clientEmail && isValidEmail_(clientEmail)),
     });
   } catch (err) {
     return jsonResponse({ ok: false, error: String(err) });
@@ -172,6 +232,10 @@ function doPost(e) {
 }
 
 /* ---------- Helper Functions ---------- */
+
+function isValidEmail_(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
 
 function getBookedSlotsForDate_(dateStr) {
   const cal = CalendarApp.getDefaultCalendar();
@@ -188,7 +252,6 @@ function getBookedSlotsForDate_(dateStr) {
       if (ev.isAllDayEvent()) continue;
       var evStart = ev.getStartTime().getTime();
       var evEnd = ev.getEndTime().getTime();
-      // Overlap check: [slotStart, slotEnd) intersects [evStart, evEnd)
       if (evStart < range.end.getTime() && evEnd > range.start.getTime()) {
         booked.push(label);
         break;
@@ -277,12 +340,44 @@ function sendOwnerNotification_(info) {
     info.clothPref ? 'Cloth Preference: ' + info.clothPref : '',
     info.notes ? 'Design Notes: ' + info.notes : '',
     info.driveFileUrl ? 'Uploaded Reference Image: ' + info.driveFileUrl : '',
+    info.meetLink ? 'Google Meet Link: ' + info.meetLink : '',
     'Calendar Status: ' + info.calendarStatus,
   ]
     .filter(Boolean)
     .join('\n');
 
   MailApp.sendEmail(ownerEmail, subject, body);
+}
+
+function sendClientConfirmation_(info) {
+  const subject = 'Mark Man Tailors — Your ' + info.mode + ' (' + info.refId + ')';
+  const body = [
+    'Namaste ' + info.fullName + ',',
+    '',
+    'Thank you for reaching out to Mark Man Tailors (Master Cutter Mahesh Gupta).',
+    'Your request has been received with the details below:',
+    '',
+    'Reference ID: ' + info.refId,
+    'Type: ' + info.mode,
+    info.slotSummary ? 'Schedule / Summary: ' + info.slotSummary : '',
+    info.meetLink ? 'Video Consultation Meet Link: ' + info.meetLink : '',
+    info.notes ? 'Notes: ' + info.notes : '',
+    '',
+    info.rawMode === 'booking'
+      ? 'A Google Calendar invitation has also been sent to your email so it stays saved on your calendar.'
+      : 'Master Cutter Mahesh Gupta will review your request and connect with you shortly.',
+    '',
+    'Atelier Address:',
+    ATELIER_LOCATION,
+    'Directions: ' + ATELIER_MAP_URL,
+    '',
+    'Warm regards,',
+    'Mark Man Tailors · Kanpur',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  MailApp.sendEmail(info.email, subject, body);
 }
 
 function modeLabel_(mode) {

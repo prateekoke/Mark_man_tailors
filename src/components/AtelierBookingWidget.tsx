@@ -57,6 +57,37 @@ function toIsoDate(year: number, month: number, day: number): string {
   return `${year}-${mm}-${dd}`;
 }
 
+function buildClientCalendarUrl(
+  isoDate: string,
+  timeLabel: string,
+  title: string,
+  details: string,
+  location: string
+): string {
+  const match = timeLabel.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (!match) return 'https://calendar.google.com';
+  let hour = parseInt(match[1], 10);
+  const minute = parseInt(match[2], 10);
+  const ampm = match[3].toUpperCase();
+  if (ampm === 'PM' && hour !== 12) hour += 12;
+  if (ampm === 'AM' && hour === 12) hour = 0;
+
+  const ymd = isoDate.replace(/-/g, '');
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const startStr = `${ymd}T${pad(hour)}${pad(minute)}00`;
+  const endStr = `${ymd}T${pad((hour + 1) % 24)}${pad(minute)}00`;
+
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: title,
+    dates: `${startStr}/${endStr}`,
+    ctz: 'Asia/Kolkata',
+    details,
+    location,
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
 function compressReferenceImage(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -119,6 +150,8 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
     refId: string;
     calendarStatus?: string;
     driveFileUrl?: string;
+    meetLink?: string;
+    clientInvited?: boolean;
     syncedLive: boolean;
   } | null>(null);
   const [copiedSummary, setCopiedSummary] = useState(false);
@@ -189,6 +222,10 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
       setErrorMsg('Please enter your full name and phone / WhatsApp number.');
       return;
     }
+    if (mode === 'booking' && visitType === 'video' && !email.trim()) {
+      setErrorMsg('Please enter your email so we can send your Video Consultation calendar invite.');
+      return;
+    }
     if (mode === 'booking' && !selectedTime) {
       setErrorMsg('All slots for this date are reserved. Please select another day.');
       return;
@@ -255,6 +292,8 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
         refId: json.refId || refId,
         calendarStatus: json.calendarStatus,
         driveFileUrl: json.driveFileUrl,
+        meetLink: json.meetLink,
+        clientInvited: json.clientInvited,
         syncedLive: true,
       });
     } catch {
@@ -312,7 +351,11 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
             <>
               Your request has been logged for Master Cutter{' '}
               <strong className="text-[#1A1714]">{SHOP_INFO.owner}</strong>
-              {mode === 'booking' ? ' and locked on the atelier Google Calendar.' : '.'}
+              {mode === 'booking'
+                ? submittedInfo.clientInvited
+                  ? ` and a Google Calendar invite has been sent to ${email}.`
+                  : ' and locked on the atelier Google Calendar.'
+                : '.'}
             </>
           ) : (
             <>
@@ -341,6 +384,19 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
           <p>
             <span className="text-[#7B7368]">Phone / WhatsApp:</span> {phone}
           </p>
+          {submittedInfo.meetLink && (
+            <p>
+              <span className="text-[#7B7368]">Google Meet:</span>{' '}
+              <a
+                href={submittedInfo.meetLink}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[#9B7843] underline font-semibold"
+              >
+                Join Video Consultation
+              </a>
+            </p>
+          )}
           {submittedInfo.driveFileUrl && (
             <p>
               <span className="text-[#7B7368]">Design Reference:</span>{' '}
@@ -360,6 +416,33 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
         </div>
 
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          {mode === 'booking' && selectedTime && (
+            <a
+              href={buildClientCalendarUrl(
+                selectedIsoDate,
+                selectedTime,
+                `Mark Man Tailors — ${
+                  visitType === 'studio'
+                    ? 'In-Atelier Fitting'
+                    : visitType === 'design'
+                    ? 'Design Consultation'
+                    : 'Video Consultation'
+                }`,
+                `Ref: ${submittedInfo.refId}\nMaster Cutter: ${SHOP_INFO.owner}\n${
+                  submittedInfo.meetLink ? `Meet Link: ${submittedInfo.meetLink}\n` : ''
+                }${customNotes ? `Notes: ${customNotes}` : ''}`,
+                visitType === 'video'
+                  ? submittedInfo.meetLink || 'Video Consultation (Mark Man Tailors)'
+                  : SHOP_INFO.fullAddress
+              )}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-[#9B7843] px-5 py-2.5 font-sans-ui text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FAF8F3] hover:bg-[#1A1714] transition-colors"
+            >
+              <Calendar className="w-3.5 h-3.5" />
+              <span>Add to My Calendar</span>
+            </a>
+          )}
           <button
             type="button"
             onClick={copyConfirmation}
@@ -776,9 +859,16 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
           />
           <input
             type="email"
+            required={mode === 'booking' && visitType === 'video'}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="Email (optional)"
+            placeholder={
+              mode === 'booking' && visitType === 'video'
+                ? 'Email * (for calendar invite & Meet link)'
+                : mode === 'booking'
+                ? 'Email (for calendar invite, optional)'
+                : 'Email (optional)'
+            }
             aria-label="Email address"
             className="w-full rounded-xl border border-[#1A1714]/15 bg-[#FAF8F3] px-4 py-3 font-sans-ui text-[13.5px] text-[#1A1714] placeholder:text-[#7B7368]/75 focus:border-[#9B7843] focus:outline-none"
           />
