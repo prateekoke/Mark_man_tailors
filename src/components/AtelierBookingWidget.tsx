@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Calendar,
   CheckCircle2,
@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Copy,
   ImagePlus,
+  Loader2,
   PhoneCall,
   Scissors,
   Sparkles,
@@ -22,9 +23,12 @@ interface AtelierBookingWidgetProps {
   prefillNote?: string;
 }
 
+const WEBHOOK_URL = (import.meta.env.VITE_ATELIER_WEBHOOK_URL || '').trim();
+
 const MONTHS = [
-  { name: 'December 2026', days: 31, startOffset: 1 }, // Tue Dec 1 2026 -> Mon=0, Tue=1
-  { name: 'January 2027', days: 31, startOffset: 4 }, // Fri Jan 1 2027 -> Mon=0..Fri=4
+  { name: 'December 2026', year: 2026, month: 12, days: 31, startOffset: 1 }, // Tue Dec 1 2026
+  { name: 'January 2027', year: 2027, month: 1, days: 31, startOffset: 4 }, // Fri Jan 1 2027
+  { name: 'February 2027', year: 2027, month: 2, days: 28, startOffset: 0 }, // Mon Feb 1 2027
 ];
 
 const TIME_SLOTS = ['11:00 AM', '12:30 PM', '02:30 PM', '04:30 PM', '06:30 PM', '07:30 PM'];
@@ -47,6 +51,45 @@ const CLOTH_PREFS = [
   'Banarasi Handloom Silk',
 ];
 
+function toIsoDate(year: number, month: number, day: number): string {
+  const mm = String(month).padStart(2, '0');
+  const dd = String(day).padStart(2, '0');
+  return `${year}-${mm}-${dd}`;
+}
+
+function compressReferenceImage(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Failed to read image'));
+    reader.onload = () => {
+      const dataUrl = reader.result as string;
+      const img = new Image();
+      img.onerror = () => resolve(dataUrl);
+      img.onload = () => {
+        const maxDim = 1100;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          const ratio = Math.min(maxDim / width, maxDim / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(dataUrl);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
   mode,
   onModeChange,
@@ -56,6 +99,10 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
   const [monthIdx, setMonthIdx] = useState(0);
   const [selectedDay, setSelectedDay] = useState<number>(12);
   const [selectedTime, setSelectedTime] = useState<string>('04:30 PM');
+
+  const [bookedSlots, setBookedSlots] = useState<string[]>([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -68,7 +115,12 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
   const [referencePreview, setReferencePreview] = useState<string | null>(null);
   const [referenceName, setReferenceName] = useState<string>('');
   const [errorMsg, setErrorMsg] = useState('');
-  const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const [submittedInfo, setSubmittedInfo] = useState<{
+    refId: string;
+    calendarStatus?: string;
+    driveFileUrl?: string;
+    syncedLive: boolean;
+  } | null>(null);
   const [copiedSummary, setCopiedSummary] = useState(false);
 
   useEffect(() => {
@@ -78,29 +130,138 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
   }, [prefillNote]);
 
   const activeMonth = MONTHS[monthIdx];
+  const selectedIsoDate = toIsoDate(activeMonth.year, activeMonth.month, selectedDay);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const fetchBookedSlots = useCallback(
+    async (isoDate: string, signal?: AbortSignal) => {
+      if (!WEBHOOK_URL) {
+        setBookedSlots([]);
+        return;
+      }
+      setLoadingSlots(true);
+      try {
+        const res = await fetch(`${WEBHOOK_URL}?date=${encodeURIComponent(isoDate)}`, {
+          method: 'GET',
+          signal,
+        });
+        const json = await res.json();
+        if (json && json.ok && Array.isArray(json.bookedSlots)) {
+          const busy: string[] = json.bookedSlots;
+          setBookedSlots(busy);
+          setSelectedTime((curr) => {
+            if (curr && !busy.includes(curr)) return curr;
+            return TIME_SLOTS.find((s) => !busy.includes(s)) || '';
+          });
+        }
+      } catch (err) {
+        if ((err as Error).name !== 'AbortError') {
+          setBookedSlots([]);
+        }
+      } finally {
+        setLoadingSlots(false);
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (mode !== 'booking' || !WEBHOOK_URL) return;
+    const controller = new AbortController();
+    fetchBookedSlots(selectedIsoDate, controller.signal);
+    return () => controller.abort();
+  }, [mode, selectedIsoDate, fetchBookedSlots]);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setReferenceName(file.name);
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setReferencePreview(reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
+    try {
+      const compressed = await compressReferenceImage(file);
+      setReferencePreview(compressed);
+    } catch {
+      setErrorMsg('Could not read the selected image file.');
+    }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fullName.trim() || !phone.trim()) {
       setErrorMsg('Please enter your full name and phone / WhatsApp number.');
       return;
     }
+    if (mode === 'booking' && !selectedTime) {
+      setErrorMsg('All slots for this date are reserved. Please select another day.');
+      return;
+    }
+
     setErrorMsg('');
-    const code = `MMT-${Math.floor(1000 + Math.random() * 9000)}`;
-    setSubmittedRef(code);
+    const refId = `MMT-${Math.floor(1000 + Math.random() * 9000)}`;
+    const visitTypeLabel =
+      visitType === 'studio'
+        ? 'In-Atelier Fitting'
+        : visitType === 'design'
+        ? 'Design Consultation'
+        : 'Video Consultation';
+
+    if (!WEBHOOK_URL) {
+      setSubmittedInfo({ refId, syncedLive: false });
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const payload = {
+        refId,
+        mode,
+        fullName: fullName.trim(),
+        phone: phone.trim(),
+        email: email.trim(),
+        clientStatus,
+        date: selectedIsoDate,
+        time: selectedTime,
+        visitType,
+        visitTypeLabel,
+        callWindow,
+        occasion,
+        clothPref,
+        notes: customNotes.trim(),
+        referenceImageName: referenceName,
+        referenceImageBase64: referencePreview || '',
+      };
+
+      // Use text/plain to stay a simple CORS request (Google Apps Script does not handle OPTIONS preflight)
+      const res = await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json();
+
+      if (!json.ok) {
+        if (json.code === 'SLOT_TAKEN' && Array.isArray(json.bookedSlots)) {
+          setBookedSlots(json.bookedSlots);
+          const nextOpen = TIME_SLOTS.find((s) => !json.bookedSlots.includes(s)) || '';
+          setSelectedTime(nextOpen);
+        }
+        setErrorMsg(json.error || 'Could not confirm your request. Please try again.');
+        return;
+      }
+
+      if (mode === 'booking') {
+        setBookedSlots((prev) => Array.from(new Set([...prev, selectedTime])));
+      }
+
+      setSubmittedInfo({
+        refId: json.refId || refId,
+        calendarStatus: json.calendarStatus,
+        driveFileUrl: json.driveFileUrl,
+        syncedLive: true,
+      });
+    } catch {
+      setErrorMsg('Network issue reaching the booking calendar. Please try again in a moment.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const buildSummaryText = () => {
@@ -113,7 +274,7 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
         ? 'Custom Stitch Design Brief'
         : 'Imported Cloth Swatch Advisory';
     return [
-      `Mark Man Tailors — ${modeLabel} (${submittedRef})`,
+      `Mark Man Tailors — ${modeLabel} (${submittedInfo?.refId || ''})`,
       `Client: ${fullName} (${clientStatus})`,
       `Phone/WhatsApp: ${phone}`,
       mode === 'booking'
@@ -133,29 +294,46 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
     setTimeout(() => setCopiedSummary(false), 2500);
   };
 
-  if (submittedRef) {
+  if (submittedInfo) {
     return (
       <div className="rounded-[1.6rem] bg-[#FAF8F3] border border-[#9B7843]/40 p-6 sm:p-8 text-center">
         <div className="mx-auto w-12 h-12 rounded-full bg-[#F3EFE6] border border-[#9B7843]/40 flex items-center justify-center text-[#9B7843] mb-4">
           <CheckCircle2 className="w-6 h-6" />
         </div>
         <p className="font-sans-ui text-[10px] font-semibold uppercase tracking-[0.22em] text-[#9B7843]">
-          Request Recorded · Ref {submittedRef}
+          {submittedInfo.syncedLive ? 'Confirmed & Synced' : 'Request Recorded'} · Ref{' '}
+          {submittedInfo.refId}
         </p>
         <h3 className="mt-2 font-serif-editorial text-[2rem] font-medium text-[#1A1714]">
           Thank you, {fullName}.
         </h3>
         <p className="mt-2 font-sans-ui text-[14px] leading-relaxed text-[#575048] max-w-[440px] mx-auto">
-          Your request has been prepared for Master Cutter{' '}
-          <strong className="text-[#1A1714]">{SHOP_INFO.owner}</strong> at {SHOP_INFO.name}, Gumti
-          No. 5, Kanpur.
+          {submittedInfo.syncedLive ? (
+            <>
+              Your request has been logged for Master Cutter{' '}
+              <strong className="text-[#1A1714]">{SHOP_INFO.owner}</strong>
+              {mode === 'booking' ? ' and locked on the atelier Google Calendar.' : '.'}
+            </>
+          ) : (
+            <>
+              Your request summary is ready for Master Cutter{' '}
+              <strong className="text-[#1A1714]">{SHOP_INFO.owner}</strong> at {SHOP_INFO.name},
+              Gumti No. 5, Kanpur.
+            </>
+          )}
         </p>
 
         <div className="mt-6 rounded-2xl bg-[#F3EFE6] border border-[#1A1714]/10 p-4 text-left font-sans-ui text-[12.5px] text-[#1A1714] space-y-1.5 max-w-[460px] mx-auto">
           <p>
             <span className="text-[#7B7368]">Type:</span>{' '}
             {mode === 'booking'
-              ? `${visitType === 'studio' ? 'In-Atelier Fitting' : visitType === 'design' ? 'Design Consultation' : 'Video Consultation'} · ${selectedDay} ${activeMonth.name}, ${selectedTime}`
+              ? `${
+                  visitType === 'studio'
+                    ? 'In-Atelier Fitting'
+                    : visitType === 'design'
+                    ? 'Design Consultation'
+                    : 'Video Consultation'
+                } · ${selectedDay} ${activeMonth.name}, ${selectedTime}`
               : mode === 'call'
               ? `Callback · ${callWindow}`
               : `${occasion} · ${clothPref}`}
@@ -163,6 +341,19 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
           <p>
             <span className="text-[#7B7368]">Phone / WhatsApp:</span> {phone}
           </p>
+          {submittedInfo.driveFileUrl && (
+            <p>
+              <span className="text-[#7B7368]">Design Reference:</span>{' '}
+              <a
+                href={submittedInfo.driveFileUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[#9B7843] underline"
+              >
+                Saved to Atelier Drive
+              </a>
+            </p>
+          )}
           {customNotes && (
             <p className="text-[#575048] pt-1 border-t border-[#1A1714]/10">{customNotes}</p>
           )}
@@ -187,7 +378,7 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
           </a>
           <button
             type="button"
-            onClick={() => setSubmittedRef(null)}
+            onClick={() => setSubmittedInfo(null)}
             className="font-sans-ui text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7B7368] hover:text-[#1A1714] px-3 py-2 cursor-pointer"
           >
             New Request
@@ -199,32 +390,41 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      {/* Mode Switcher Tabs */}
-      <div className="flex flex-wrap gap-2">
-        {(
-          [
-            { id: 'booking', label: 'Book a Fitting' },
-            { id: 'call', label: 'Book a Call' },
-            { id: 'custom', label: 'Custom Stitch Brief' },
-            { id: 'swatches', label: 'Swatch Advisory' },
-          ] as const
-        ).map((tab) => {
-          const active = mode === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => onModeChange(tab.id)}
-              className={`rounded-full px-4 py-2 font-sans-ui text-[11px] font-semibold uppercase tracking-[0.13em] border transition-all cursor-pointer ${
-                active
-                  ? 'bg-[#1A1714] text-[#FAF8F3] border-[#1A1714] shadow-xs'
-                  : 'bg-[#F3EFE6] text-[#575048] border-[#1A1714]/10 hover:border-[#9B7843] hover:text-[#1A1714]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
+      {/* Mode Switcher Tabs + Live Sync Status Badge */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {(
+            [
+              { id: 'booking', label: 'Book a Fitting' },
+              { id: 'call', label: 'Book a Call' },
+              { id: 'custom', label: 'Custom Stitch Brief' },
+              { id: 'swatches', label: 'Swatch Advisory' },
+            ] as const
+          ).map((tab) => {
+            const active = mode === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => onModeChange(tab.id)}
+                className={`rounded-full px-4 py-2 font-sans-ui text-[11px] font-semibold uppercase tracking-[0.13em] border transition-all cursor-pointer ${
+                  active
+                    ? 'bg-[#1A1714] text-[#FAF8F3] border-[#1A1714] shadow-xs'
+                    : 'bg-[#F3EFE6] text-[#575048] border-[#1A1714]/10 hover:border-[#9B7843] hover:text-[#1A1714]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {WEBHOOK_URL && (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3EFE6] border border-[#9B7843]/30 px-3 py-1 font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#9B7843]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#9B7843] animate-pulse" />
+            Live Calendar Sync
+          </span>
+        )}
       </div>
 
       {/* Mode 1: Fitting Appointment */}
@@ -267,9 +467,7 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
                         : 'bg-[#F3EFE6]/70 text-[#1A1714] border-[#1A1714]/10 hover:border-[#9B7843]'
                     }`}
                   >
-                    <div
-                      className={`mb-2 ${selected ? 'text-[#C4A26B]' : 'text-[#9B7843]'}`}
-                    >
+                    <div className={`mb-2 ${selected ? 'text-[#C4A26B]' : 'text-[#9B7843]'}`}>
                       {opt.icon}
                     </div>
                     <p className="font-sans-ui text-[12px] font-semibold">{opt.title}</p>
@@ -288,7 +486,7 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
 
           <div>
             <p className="font-sans-ui text-[10px] font-semibold uppercase tracking-[0.18em] text-[#7B7368] mb-2.5">
-              2 · Choose a Date & Time
+              2 · Choose a Date & Live Open Time Slot
             </p>
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4 rounded-2xl bg-[#F3EFE6]/75 border border-[#1A1714]/10 p-4">
               {/* Calendar */}
@@ -296,7 +494,11 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
                 <div className="flex items-center justify-between mb-3">
                   <button
                     type="button"
-                    onClick={() => setMonthIdx((m) => Math.max(0, m - 1))}
+                    onClick={() => {
+                      const next = Math.max(0, monthIdx - 1);
+                      setMonthIdx(next);
+                      if (next === 0 && selectedDay < 7) setSelectedDay(12);
+                    }}
                     disabled={monthIdx === 0}
                     aria-label="Previous month"
                     className="w-7 h-7 rounded-full border border-[#1A1714]/15 flex items-center justify-center disabled:opacity-30 cursor-pointer"
@@ -366,24 +568,39 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
 
               {/* Time Slots */}
               <div className="md:col-span-5 md:border-l md:border-[#1A1714]/10 md:pl-4">
-                <p className="font-sans-ui text-[11px] font-semibold text-[#1A1714] mb-2">
-                  Available Slots · {selectedDay} {activeMonth.name.split(' ')[0]}
-                </p>
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <p className="font-sans-ui text-[11px] font-semibold text-[#1A1714]">
+                    {selectedDay} {activeMonth.name.split(' ')[0]} · IST
+                  </p>
+                  {loadingSlots && (
+                    <Loader2 className="w-3.5 h-3.5 text-[#9B7843] animate-spin" />
+                  )}
+                </div>
+
                 <div className="grid grid-cols-2 md:grid-cols-1 gap-1.5">
                   {TIME_SLOTS.map((slot) => {
-                    const active = selectedTime === slot;
+                    const isBusy = bookedSlots.includes(slot);
+                    const active = selectedTime === slot && !isBusy;
                     return (
                       <button
                         key={slot}
                         type="button"
+                        disabled={isBusy || loadingSlots}
                         onClick={() => setSelectedTime(slot)}
-                        className={`rounded-xl px-3 py-2 text-left font-sans-ui text-[11.5px] font-semibold border transition-colors cursor-pointer ${
-                          active
-                            ? 'bg-[#9B7843] text-[#FAF8F3] border-[#9B7843]'
-                            : 'bg-[#FAF8F3] text-[#1A1714] border-[#1A1714]/10 hover:border-[#9B7843]'
+                        className={`flex items-center justify-between rounded-xl px-3 py-2 text-left font-sans-ui text-[11.5px] font-semibold border transition-colors ${
+                          isBusy
+                            ? 'bg-[#EAE3D5]/60 text-[#7B7368]/60 border-[#1A1714]/8 cursor-not-allowed line-through'
+                            : active
+                            ? 'bg-[#9B7843] text-[#FAF8F3] border-[#9B7843] cursor-pointer'
+                            : 'bg-[#FAF8F3] text-[#1A1714] border-[#1A1714]/10 hover:border-[#9B7843] cursor-pointer'
                         }`}
                       >
-                        {slot}
+                        <span>{slot}</span>
+                        {isBusy && (
+                          <span className="no-underline text-[9px] uppercase tracking-[0.12em] text-[#7B7368]">
+                            Booked
+                          </span>
+                        )}
                       </button>
                     );
                   })}
@@ -488,7 +705,9 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
                 <div className="flex items-center gap-3">
                   <ImagePlus className="w-4 h-4 text-[#9B7843] shrink-0" />
                   <span className="font-sans-ui text-[12.5px] text-[#575048]">
-                    {referenceName ? referenceName : 'Upload reference look, embroidery detail, or sketch'}
+                    {referenceName
+                      ? referenceName
+                      : 'Upload reference look, embroidery detail, or sketch'}
                   </span>
                 </div>
                 <span className="font-sans-ui text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9B7843] shrink-0">
@@ -583,11 +802,18 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
 
       <button
         type="submit"
-        className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#1A1714] px-6 py-4 font-sans-ui text-[11.5px] font-semibold uppercase tracking-[0.18em] text-[#FAF8F3] hover:bg-[#9B7843] transition-colors cursor-pointer shadow-md"
+        disabled={submitting}
+        className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#1A1714] px-6 py-4 font-sans-ui text-[11.5px] font-semibold uppercase tracking-[0.18em] text-[#FAF8F3] hover:bg-[#9B7843] transition-colors cursor-pointer shadow-md disabled:opacity-60"
       >
-        <Calendar className="w-4 h-4" />
+        {submitting ? (
+          <Loader2 className="w-4 h-4 animate-spin" />
+        ) : (
+          <Calendar className="w-4 h-4" />
+        )}
         <span>
-          {mode === 'booking'
+          {submitting
+            ? 'Confirming with Atelier...'
+            : mode === 'booking'
             ? 'Confirm Atelier Appointment'
             : mode === 'call'
             ? 'Request Master Cutter Callback'
