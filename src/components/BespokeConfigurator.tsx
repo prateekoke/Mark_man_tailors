@@ -1,7 +1,15 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import {
-  assetUrl,
+  ArrowUpRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  Layers,
+  Maximize2,
+  Sparkles,
+} from 'lucide-react';
+import {
   CONFIGURATOR_CLOTHS,
   CONFIGURATOR_LAPELS,
   CONFIGURATOR_SHADES,
@@ -12,38 +20,250 @@ interface BespokeConfiguratorProps {
   onSendConfigBrief: (summary: string) => void;
 }
 
-const SILHOUETTE_IMAGE_MAP: Record<string, string> = {
-  bandhgala: assetUrl('images/hero-gentleman.jpg'),
-  'double-breasted': assetUrl('images/occasion-office.jpg'),
-  sherwani: assetUrl('images/occasion-wedding.jpg'),
-  'three-piece': assetUrl('images/occasion-farewell.jpg'),
-  'nehru-kurta': assetUrl('images/occasion-festive.jpg'),
-};
+type StudioAngleId = 'front' | 'stance' | 'lapel' | 'seam' | 'macro';
+
+const STUDIO_ANGLES: {
+  id: StudioAngleId;
+  code: string;
+  label: string;
+  caption: string;
+  transformClass: string;
+}[] = [
+  {
+    id: 'front',
+    code: '01',
+    label: 'Full Look',
+    caption: 'Complete silhouette, shoulder balance & proportion',
+    transformClass: 'scale-100 object-top',
+  },
+  {
+    id: 'stance',
+    code: '02',
+    label: 'Chest & Shoulder',
+    caption: 'Upper chest drape, armhole pitch & collar hug',
+    transformClass: 'scale-[1.42] origin-[50%_26%]',
+  },
+  {
+    id: 'lapel',
+    code: '03',
+    label: 'Collar & Lapel',
+    caption: 'Rolled lapel/collar architecture & button stance',
+    transformClass: 'scale-[1.85] origin-[51%_36%]',
+  },
+  {
+    id: 'seam',
+    code: '04',
+    label: 'Waist & Drape',
+    caption: 'Button stance, pocket welting & lower garment drape',
+    transformClass: 'scale-[1.85] origin-[50%_72%]',
+  },
+  {
+    id: 'macro',
+    code: '05',
+    label: 'Cloth Macro & Spec',
+    caption: 'High-definition textile weave & technical mill specification',
+    transformClass: 'scale-100 object-center',
+  },
+];
 
 /**
- * Vonder-inspired Interactive Studio Configurator ("Style leads. Tailoring completes it.")
- * Allows clients to pair silhouette, imported mill cloth, shade swatch, and collar/lapel cut
- * before sending a pre-filled brief directly to Mahesh Gupta.
+ * Architectural SVG Silhouette Schematic for the 4 Collar / Lapel Architectures
  */
+const LapelSchematic: React.FC<{ lapelId: string; shadeHex: string }> = ({
+  lapelId,
+  shadeHex,
+}) => {
+  return (
+    <svg
+      width="56"
+      height="56"
+      viewBox="0 0 64 64"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <rect
+        x="1"
+        y="1"
+        width="62"
+        height="62"
+        rx="12"
+        fill="#FAF8F3"
+        stroke="rgba(26,23,20,0.12)"
+      />
+      {/* Shirt V */}
+      <path d="M24 14L32 34L40 14" stroke="#9B7843" strokeWidth="1.2" />
+      {lapelId === 'peak' && (
+        <>
+          <path
+            d="M15 18L24 14L32 38L16 30L21 23L15 18Z"
+            fill={shadeHex}
+            fillOpacity="0.22"
+            stroke="#1A1714"
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M49 18L40 14L32 38L48 30L43 23L49 18Z"
+            fill={shadeHex}
+            fillOpacity="0.22"
+            stroke="#1A1714"
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+        </>
+      )}
+      {lapelId === 'mandarin' && (
+        <>
+          <path
+            d="M21 15C21 12 43 12 43 15V22C43 24 21 24 21 22V15Z"
+            fill={shadeHex}
+            fillOpacity="0.22"
+            stroke="#1A1714"
+            strokeWidth="1.4"
+          />
+          <line x1="32" y1="23" x2="32" y2="50" stroke="#1A1714" strokeWidth="1.4" />
+          <circle cx="32" cy="30" r="1.4" fill="#9B7843" />
+          <circle cx="32" cy="39" r="1.4" fill="#9B7843" />
+        </>
+      )}
+      {lapelId === 'shawl' && (
+        <>
+          <path
+            d="M23 14C17 20 18 32 32 42C46 32 47 20 41 14"
+            fill={shadeHex}
+            fillOpacity="0.22"
+            stroke="#1A1714"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+          <line x1="32" y1="42" x2="32" y2="52" stroke="#1A1714" strokeWidth="1.4" />
+        </>
+      )}
+      {lapelId === 'notch' && (
+        <>
+          <path
+            d="M17 17L24 14L32 38L19 32L22 26L17 23V17Z"
+            fill={shadeHex}
+            fillOpacity="0.22"
+            stroke="#1A1714"
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M47 17L40 14L32 38L45 32L42 26L47 23V17Z"
+            fill={shadeHex}
+            fillOpacity="0.22"
+            stroke="#1A1714"
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+        </>
+      )}
+    </svg>
+  );
+};
+
 export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSendConfigBrief }) => {
   const [silhouetteIdx, setSilhouetteIdx] = useState(0);
   const [clothId, setClothId] = useState(CONFIGURATOR_CLOTHS[0].id);
   const [shadeId, setShadeId] = useState(CONFIGURATOR_SHADES[0].id);
   const [lapelId, setLapelId] = useState(CONFIGURATOR_LAPELS[1].id);
+  const [angleIdx, setAngleIdx] = useState(0);
 
   const activeSilhouette = CONFIGURATOR_SILHOUETTES[silhouetteIdx];
   const activeCloth = CONFIGURATOR_CLOTHS.find((c) => c.id === clothId) ?? CONFIGURATOR_CLOTHS[0];
   const activeShade = CONFIGURATOR_SHADES.find((s) => s.id === shadeId) ?? CONFIGURATOR_SHADES[0];
   const activeLapel = CONFIGURATOR_LAPELS.find((l) => l.id === lapelId) ?? CONFIGURATOR_LAPELS[0];
+  const activeAngle = STUDIO_ANGLES[angleIdx];
+
+  const isNativeShade = activeSilhouette.nativeShade === activeShade.id;
+  // Normalize grayscale fold map brightness relative to base garment luminance so both
+  // dark-to-light (e.g. Navy -> Ivory) and light-to-dark (Ivory -> Indigo) retain crisp folds
+  const normBrightness = Math.min(
+    2.9,
+    Math.max(0.88, activeShade.brightMul / activeSilhouette.baseLum)
+  );
+  const isSilkOrVelvet = clothId === 'como-velvet' || clothId === 'banarasi-silk';
 
   const cycleSilhouette = (dir: -1 | 1) => {
-    setSilhouetteIdx((prev) => (prev + dir + CONFIGURATOR_SILHOUETTES.length) % CONFIGURATOR_SILHOUETTES.length);
+    setSilhouetteIdx(
+      (prev) => (prev + dir + CONFIGURATOR_SILHOUETTES.length) % CONFIGURATOR_SILHOUETTES.length
+    );
+  };
+
+  const cycleAngle = (dir: -1 | 1) => {
+    setAngleIdx((prev) => (prev + dir + STUDIO_ANGLES.length) % STUDIO_ANGLES.length);
   };
 
   const handleCommission = () => {
-    const brief = `Custom Configuration: ${activeSilhouette.name} in ${activeCloth.name} (${activeCloth.origin}, ${activeCloth.gsm}), Shade: ${activeShade.name}, Collar/Lapel: ${activeLapel.name}. Estimated ${activeSilhouette.fittings} fittings / ${activeSilhouette.baseDays} days.`;
+    const brief = `Custom Configuration: ${activeSilhouette.name} in ${activeCloth.name} (${activeCloth.origin}, ${activeCloth.gsm}, ${activeCloth.weave}), Shade: ${activeShade.name}, Collar/Lapel: ${activeLapel.name} (${activeLapel.width}). Estimated ${activeSilhouette.fittings} fittings / ${activeSilhouette.baseDays} days.`;
     onSendConfigBrief(brief);
   };
+
+  // Renders either the garment-masked recolored portrait OR the macro/craft view
+  const renderRecoloredGarment = (
+    photoSrc: string,
+    maskSrc: string,
+    imgClassName: string,
+    altText: string
+  ) => (
+    <div className="relative w-full h-full overflow-hidden">
+      {/* Untouched natural portrait (skin, hands, buttons, pocket square & sunlit studio preserved) */}
+      <img
+        src={photoSrc}
+        alt={altText}
+        className={`w-full h-full object-cover transition-transform duration-700 ease-out ${imgClassName}`}
+      />
+
+      {/* Precision Alpha-Masked Garment Recolor Layer */}
+      {!isNativeShade && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 isolate transition-opacity duration-300"
+          style={{
+            maskImage: `url(${maskSrc})`,
+            WebkitMaskImage: `url(${maskSrc})`,
+            maskSize: 'cover',
+            WebkitMaskSize: 'cover',
+            maskPosition: 'top center',
+            WebkitMaskPosition: 'top center',
+            maskRepeat: 'no-repeat',
+            WebkitMaskRepeat: 'no-repeat',
+          }}
+        >
+          <img
+            src={photoSrc}
+            alt=""
+            className={`w-full h-full object-cover transition-transform duration-700 ease-out ${imgClassName}`}
+            style={{
+              filter: `grayscale(1) brightness(${normBrightness.toFixed(2)}) contrast(${
+                activeSilhouette.baseLum < 0.35 ? '0.94' : '1.08'
+              })`,
+            }}
+          />
+          <div
+            className="absolute inset-0 transition-colors duration-300"
+            style={{
+              backgroundColor: activeShade.tintHex,
+              mixBlendMode: 'multiply',
+            }}
+          />
+          {isSilkOrVelvet && (
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(125deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 50%, rgba(255,255,255,0.12) 100%)',
+                mixBlendMode: 'screen',
+              }}
+            />
+          )}
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <section
@@ -51,78 +271,289 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
       className="scroll-mt-24 py-20 sm:py-28 px-4 sm:px-8 bg-[#F3EFE6]/70 border-y border-[#1A1714]/10"
     >
       <div className="mx-auto max-w-[1380px]">
-        {/* Centered Header (Vonder Section 4 discipline) */}
-        <div className="text-center max-w-[740px] mx-auto mb-12 sm:mb-14">
+        {/* Centered Header */}
+        <div className="text-center max-w-[780px] mx-auto mb-12 sm:mb-14">
           <p className="font-sans-ui text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#9B7843] mb-3">
-            Interactive Bespoke Studio · Live Specification
+            Interactive Bespoke Studio · Live Color, Cut & Weave Inspection
           </p>
           <h2 className="font-serif-editorial text-[2.6rem] sm:text-[3.75rem] leading-[1.03] tracking-[-0.02em] text-[#1A1714]">
             Cloth leads.{' '}
             <span className="italic font-light text-[#9B7843]">Cut completes it.</span>
           </h2>
           <p className="mt-4 font-sans-ui text-[12px] sm:text-[13px] font-semibold uppercase tracking-[0.18em] text-[#7B7368]">
-            Bespoke Pattern · Floating Canvas · Hand-Felled Lapels · Imported Bolts
+            Switch Color Tone · Inspect 5 Studio Angles · Zoom Into Macro Cloth Spec
           </p>
         </div>
 
         {/* Interactive Stage */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          {/* Left Studio Preview Card */}
+          {/* Left 5-Angle Multi-View Studio Preview Card */}
           <div className="lg:col-span-5 flex flex-col rounded-[2rem] bg-[#FAF8F3] border border-[#1A1714]/10 p-4 sm:p-5 shadow-[0_24px_60px_-24px_rgba(26,23,20,0.12)]">
-            <div className="relative flex-1 min-h-[380px] rounded-[1.5rem] overflow-hidden bg-[#EAE3D5]">
-              <img
-                src={SILHOUETTE_IMAGE_MAP[activeSilhouette.id]}
-                alt={activeSilhouette.name}
-                className="w-full h-full object-cover object-top transition-all duration-500"
-              />
-              {/* Subtle Live Swatch Tint Chip */}
-              <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 rounded-full bg-[#FAF8F3]/92 backdrop-blur-md border border-[#1A1714]/10 px-3.5 py-1.5 font-sans-ui text-[10px] font-semibold uppercase tracking-[0.16em] text-[#1A1714]">
+            {/* Main Visual Stage */}
+            <div className="relative flex-1 min-h-[430px] rounded-[1.5rem] overflow-hidden bg-[#EAE3D5]">
+              {activeAngle.id === 'macro' ? (
+                /* ANGLE 05: HIGH-QUALITY MACRO CLOTH CLOSE-UP WITH EMBEDDED SPEC SHEET */
+                <div className="relative w-full h-full isolate overflow-hidden">
+                  <img
+                    src={activeCloth.macroImage}
+                    alt={`${activeCloth.name} macro cloth texture in ${activeShade.name}`}
+                    className="w-full h-full object-cover scale-105 transition-all duration-500"
+                    style={{
+                      filter:
+                        activeShade.id === 'ivory' || activeShade.id === 'sand'
+                          ? 'brightness(1.08) contrast(1.06)'
+                          : 'brightness(0.95) contrast(1.12)',
+                    }}
+                  />
+                  {/* Live Color Dye Multiply Layer */}
+                  <div
+                    className="absolute inset-0 transition-colors duration-300"
+                    style={{
+                      backgroundColor: activeShade.tintHex,
+                      mixBlendMode: 'multiply',
+                    }}
+                  />
+                  {isSilkOrVelvet && (
+                    <div
+                      className="absolute inset-0"
+                      style={{
+                        background:
+                          'radial-gradient(circle at 30% 25%, rgba(255,255,255,0.28), transparent 60%)',
+                        mixBlendMode: 'screen',
+                      }}
+                    />
+                  )}
+
+                  {/* Optical Macro Loupe Scale Crosshair */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-14 right-5 w-16 h-16 rounded-full border border-[#FAF8F3]/60 flex items-center justify-center"
+                  >
+                    <span className="text-[8px] font-sans-ui font-semibold uppercase tracking-[0.16em] text-[#FAF8F3]/90 bg-[#1A1714]/45 px-1.5 py-0.5 rounded">
+                      12× Macro
+                    </span>
+                  </div>
+
+                  {/* Embedded Architectural Cloth Spec Stamp Written Directly Inside Close-Up */}
+                  <div className="absolute inset-x-3.5 bottom-3.5 rounded-2xl bg-[#FAF8F3]/94 backdrop-blur-xl border border-[#1A1714]/15 p-4 shadow-2xl">
+                    <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#1A1714]/10">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="w-4 h-4 rounded-full border border-[#1A1714]/20 shrink-0"
+                          style={{ backgroundColor: activeShade.hex }}
+                        />
+                        <span className="font-sans-ui text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9B7843]">
+                          {activeCloth.origin} · {activeShade.name}
+                        </span>
+                      </div>
+                      <span className="rounded-full bg-[#1A1714] px-2.5 py-0.5 font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#FAF8F3]">
+                        {activeCloth.gsm}
+                      </span>
+                    </div>
+
+                    <h3 className="mt-2.5 font-serif-editorial text-[1.5rem] font-medium text-[#1A1714] leading-tight">
+                      {activeCloth.name}
+                    </h3>
+
+                    <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 font-sans-ui text-[11px]">
+                      <div>
+                        <span className="block text-[9px] uppercase tracking-[0.14em] text-[#7B7368]">
+                          Weave Structure
+                        </span>
+                        <span className="font-semibold text-[#1A1714]">{activeCloth.weave}</span>
+                      </div>
+                      <div>
+                        <span className="block text-[9px] uppercase tracking-[0.14em] text-[#7B7368]">
+                          Fiber & Yarn
+                        </span>
+                        <span className="font-semibold text-[#1A1714]">{activeCloth.yarn}</span>
+                      </div>
+                      <div>
+                        <span className="block text-[9px] uppercase tracking-[0.14em] text-[#7B7368]">
+                          Surface Finish
+                        </span>
+                        <span className="font-semibold text-[#1A1714]">{activeCloth.sheen}</span>
+                      </div>
+                      <div>
+                        <span className="block text-[9px] uppercase tracking-[0.14em] text-[#7B7368]">
+                          Recommended Season
+                        </span>
+                        <span className="font-semibold text-[#1A1714]">{activeCloth.season}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                /* ANGLES 01–04: FULL LOOK, CHEST & SHOULDER, COLLAR & LAPEL, WAIST & DRAPE */
+                <>
+                  {renderRecoloredGarment(
+                    activeSilhouette.photo,
+                    activeSilhouette.mask,
+                    activeAngle.transformClass,
+                    `${activeSilhouette.name} in ${activeShade.name} (${activeAngle.label})`
+                  )}
+
+                  {/* Floating Mini Macro Cloth Lens Pill (Click to jump straight to Close-up Cloth Shot!) */}
+                  <button
+                    type="button"
+                    onClick={() => setAngleIdx(4)}
+                    title="Inspect Close-Up Cloth Texture & Spec"
+                    className="group/lens absolute bottom-24 right-3.5 z-20 flex items-center gap-2 rounded-full bg-[#FAF8F3]/95 backdrop-blur-md border border-[#1A1714]/15 p-1.5 pr-3 shadow-lg hover:border-[#9B7843] transition-all cursor-pointer"
+                  >
+                    <span className="relative w-9 h-9 rounded-full overflow-hidden border border-[#1A1714]/20 shrink-0 isolate">
+                      <img
+                        src={activeCloth.macroImage}
+                        alt=""
+                        className="w-full h-full object-cover"
+                      />
+                      <span
+                        className="absolute inset-0"
+                        style={{
+                          backgroundColor: activeShade.tintHex,
+                          mixBlendMode: 'multiply',
+                        }}
+                      />
+                    </span>
+                    <span className="text-left leading-tight">
+                      <span className="block font-sans-ui text-[8.5px] font-semibold uppercase tracking-[0.16em] text-[#9B7843]">
+                        Cloth Macro
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-sans-ui text-[10px] font-semibold text-[#1A1714]">
+                        <span>{activeCloth.gsm}</span>
+                        <Maximize2 className="w-2.5 h-2.5 text-[#9B7843]" />
+                      </span>
+                    </span>
+                  </button>
+
+                  {/* Bottom Live Spec Bar */}
+                  <div className="absolute inset-x-3 bottom-3 z-10 rounded-2xl bg-[#FAF8F3]/94 backdrop-blur-md border border-[#1A1714]/10 p-3.5 sm:p-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <LapelSchematic lapelId={activeLapel.id} shadeHex={activeShade.hex} />
+                        <div className="min-w-0">
+                          <p className="font-sans-ui text-[9px] font-semibold uppercase tracking-[0.18em] text-[#9B7843] truncate">
+                            {activeAngle.code} · {activeAngle.label}
+                          </p>
+                          <h3 className="font-serif-editorial text-[1.35rem] font-medium text-[#1A1714] leading-tight truncate">
+                            {activeSilhouette.name}
+                          </h3>
+                          <p className="font-sans-ui text-[11px] text-[#575048] truncate">
+                            {activeShade.name} · {activeLapel.name}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <p className="font-serif-editorial text-[1.35rem] font-medium text-[#1A1714] leading-none">
+                          {activeSilhouette.baseDays}d
+                        </p>
+                        <p className="font-sans-ui text-[9px] font-semibold uppercase tracking-[0.14em] text-[#7B7368] mt-1">
+                          {activeSilhouette.fittings} Fittings
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* Top Overlay Badges & Quick Angle Arrows */}
+              <div className="absolute top-3.5 left-3.5 right-3.5 z-20 flex items-center justify-between gap-2 pointer-events-none">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF8F3]/94 backdrop-blur-md border border-[#1A1714]/10 px-3 py-1.5 font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#1A1714]">
                   <Sparkles className="w-3 h-3 text-[#9B7843]" />
                   {activeSilhouette.tag}
                 </span>
 
-                <span className="inline-flex items-center gap-2 rounded-full bg-[#FAF8F3]/92 backdrop-blur-md border border-[#1A1714]/10 px-3 py-1.5 font-sans-ui text-[10px] font-semibold uppercase tracking-[0.12em] text-[#1A1714]">
-                  <span
-                    className="w-3 h-3 rounded-full border border-[#1A1714]/20"
-                    style={{ backgroundColor: activeShade.hex }}
-                  />
-                  {activeShade.name}
+                <div className="pointer-events-auto flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => cycleAngle(-1)}
+                    aria-label="Previous angle"
+                    className="w-8 h-8 rounded-full bg-[#FAF8F3]/94 backdrop-blur-md border border-[#1A1714]/12 flex items-center justify-center text-[#1A1714] hover:border-[#9B7843] transition-colors cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => cycleAngle(1)}
+                    aria-label="Next angle"
+                    className="w-8 h-8 rounded-full bg-[#FAF8F3]/94 backdrop-blur-md border border-[#1A1714]/12 flex items-center justify-center text-[#1A1714] hover:border-[#9B7843] transition-colors cursor-pointer"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* 5-Angle Interactive Thumbnail Strip */}
+            <div className="mt-3.5">
+              <div className="flex items-center justify-between mb-2 px-1">
+                <span className="inline-flex items-center gap-1.5 font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#7B7368]">
+                  <Eye className="w-3 h-3 text-[#9B7843]" />
+                  <span>{activeAngle.caption}</span>
+                </span>
+                <span className="font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#9B7843]">
+                  {angleIdx + 1} / {STUDIO_ANGLES.length}
                 </span>
               </div>
 
-              {/* Bottom Live Spec Bar */}
-              <div className="absolute inset-x-3 bottom-3 rounded-2xl bg-[#FAF8F3]/94 backdrop-blur-md border border-[#1A1714]/10 p-4">
-                <div className="flex items-end justify-between gap-3">
-                  <div>
-                    <p className="font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#9B7843]">
-                      Selected Specification
-                    </p>
-                    <h3 className="font-serif-editorial text-[1.55rem] font-medium text-[#1A1714] leading-tight">
-                      {activeSilhouette.name}
-                    </h3>
-                    <p className="font-sans-ui text-[12px] text-[#575048] mt-0.5">
-                      {activeCloth.name} · {activeLapel.name}
-                    </p>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <p className="font-serif-editorial text-[1.45rem] font-medium text-[#1A1714] leading-none">
-                      {activeSilhouette.baseDays}d
-                    </p>
-                    <p className="font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#7B7368] mt-1">
-                      {activeSilhouette.fittings} Fittings
-                    </p>
-                  </div>
-                </div>
+              <div className="grid grid-cols-5 gap-2">
+                {STUDIO_ANGLES.map((ang, idx) => {
+                  const selected = idx === angleIdx;
+                  return (
+                    <button
+                      key={ang.id}
+                      type="button"
+                      onClick={() => setAngleIdx(idx)}
+                      className={`group relative rounded-xl overflow-hidden border transition-all cursor-pointer text-left ${
+                        selected
+                          ? 'border-[#9B7843] ring-2 ring-[#9B7843]/30'
+                          : 'border-[#1A1714]/12 opacity-75 hover:opacity-100 hover:border-[#1A1714]/35'
+                      }`}
+                    >
+                      <div className="aspect-[3/3.2] w-full bg-[#EAE3D5] overflow-hidden relative isolate">
+                        {ang.id === 'macro' ? (
+                          <>
+                            <img
+                              src={activeCloth.macroImage}
+                              alt={ang.label}
+                              className="w-full h-full object-cover"
+                            />
+                            <div
+                              className="absolute inset-0"
+                              style={{
+                                backgroundColor: activeShade.tintHex,
+                                mixBlendMode: 'multiply',
+                              }}
+                            />
+                          </>
+                        ) : (
+                          renderRecoloredGarment(
+                            activeSilhouette.photo,
+                            activeSilhouette.mask,
+                            ang.transformClass,
+                            ang.label
+                          )
+                        )}
+                      </div>
+                      <div className="bg-[#FAF8F3] px-1.5 py-1 text-center border-t border-[#1A1714]/8">
+                        <span
+                          className={`block font-sans-ui text-[8.5px] font-semibold uppercase tracking-[0.06em] truncate ${
+                            selected ? 'text-[#9B7843]' : 'text-[#575048]'
+                          }`}
+                        >
+                          {ang.code} · {ang.label.split(' ')[0]}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
 
-          {/* Right Modular Bento Pill Controls (Vonder Section 4 Style) */}
+          {/* Right Modular Bento Pill Controls */}
           <div className="lg:col-span-7 flex flex-col justify-between gap-5">
-            {/* Group 1: Silhouette Stepper + Shade Swatches */}
+            {/* Group 1: Silhouette Stepper + Live Color Swatches */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              {/* Silhouette Stepper */}
               <div className="rounded-[1.5rem] bg-[#FAF8F3] border border-[#1A1714]/10 p-5">
                 <p className="font-sans-ui text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7B7368] mb-3">
                   01 · Silhouette Cut
@@ -155,11 +586,11 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                 </div>
               </div>
 
-              {/* Cloth Shade Swatches */}
+              {/* Cloth Tone Swatches */}
               <div className="rounded-[1.5rem] bg-[#FAF8F3] border border-[#1A1714]/10 p-5">
                 <div className="flex items-center justify-between mb-3">
                   <p className="font-sans-ui text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7B7368]">
-                    02 · Cloth Tone
+                    02 · Garment Colour
                   </p>
                   <span className="font-sans-ui text-[11px] font-semibold text-[#1A1714]">
                     {activeShade.name}
@@ -173,7 +604,7 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                         key={shade.id}
                         type="button"
                         onClick={() => setShadeId(shade.id)}
-                        aria-label={`Select shade ${shade.name}`}
+                        aria-label={`Select colour ${shade.name}`}
                         title={shade.name}
                         className={`relative w-9 h-9 rounded-full transition-transform duration-200 cursor-pointer flex items-center justify-center ${
                           selected
@@ -198,11 +629,21 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
               </div>
             </div>
 
-            {/* Group 2: Imported Mill Cloth Selection */}
+            {/* Group 2: Imported Mill Cloth Category (Click switches weave & opens or updates Macro Close-Up) */}
             <div className="rounded-[1.5rem] bg-[#FAF8F3] border border-[#1A1714]/10 p-5">
-              <p className="font-sans-ui text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7B7368] mb-3.5">
-                03 · Imported Mill Fabric
-              </p>
+              <div className="flex items-center justify-between gap-2 mb-3.5">
+                <p className="font-sans-ui text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7B7368]">
+                  03 · Imported Mill Cloth Category
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setAngleIdx(4)}
+                  className="inline-flex items-center gap-1.5 font-sans-ui text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9B7843] hover:text-[#1A1714] transition-colors cursor-pointer"
+                >
+                  <Layers className="w-3.5 h-3.5" />
+                  <span>View Macro Texture & Spec</span>
+                </button>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 {CONFIGURATOR_CLOTHS.map((cloth) => {
                   const selected = cloth.id === clothId;
@@ -210,7 +651,10 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                     <button
                       key={cloth.id}
                       type="button"
-                      onClick={() => setClothId(cloth.id)}
+                      onClick={() => {
+                        setClothId(cloth.id);
+                        setAngleIdx(4);
+                      }}
                       className={`text-left rounded-xl p-3 border transition-all duration-200 cursor-pointer ${
                         selected
                           ? 'bg-[#F3EFE6] border-[#9B7843] shadow-xs'
@@ -219,7 +663,7 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                     >
                       <div className="flex items-center justify-between gap-1">
                         <span className="font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.15em] text-[#9B7843]">
-                          {cloth.origin} · {cloth.gsm}
+                          {cloth.origin.split(',')[0]} · {cloth.gsm}
                         </span>
                         {selected && <span className="w-1.5 h-1.5 rounded-full bg-[#9B7843]" />}
                       </div>
@@ -227,7 +671,7 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                         {cloth.name}
                       </p>
                       <p className="font-sans-ui text-[11px] text-[#7B7368] mt-0.5">
-                        {cloth.drape}
+                        {cloth.weave}
                       </p>
                     </button>
                   );
@@ -235,11 +679,17 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
               </div>
             </div>
 
-            {/* Group 3: Collar / Lapel & Brief Action */}
+            {/* Group 3: Collar & Lapel Architecture (Updates schematic + lapel close-up angle) */}
             <div className="rounded-[1.5rem] bg-[#FAF8F3] border border-[#1A1714]/10 p-5">
-              <p className="font-sans-ui text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7B7368] mb-3.5">
-                04 · Collar & Lapel Architecture
-              </p>
+              <div className="flex items-center justify-between gap-2 mb-3.5">
+                <p className="font-sans-ui text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7B7368]">
+                  04 · Collar & Lapel Architecture
+                </p>
+                <span className="font-sans-ui text-[10.5px] font-semibold text-[#9B7843]">
+                  {activeLapel.width} · {activeLapel.stitch}
+                </span>
+              </div>
+
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5">
                 {CONFIGURATOR_LAPELS.map((lapel) => {
                   const selected = lapel.id === lapelId;
@@ -247,7 +697,10 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                     <button
                       key={lapel.id}
                       type="button"
-                      onClick={() => setLapelId(lapel.id)}
+                      onClick={() => {
+                        setLapelId(lapel.id);
+                        if (angleIdx === 4) setAngleIdx(2);
+                      }}
                       className={`text-left rounded-xl p-3 border transition-all cursor-pointer ${
                         selected
                           ? 'bg-[#1A1714] text-[#FAF8F3] border-[#1A1714]'
