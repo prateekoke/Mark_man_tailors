@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-ivory: #FAF8F3;
+    --bg-parchment: #F3EFE6;
+    --bg-sandstone: #EAE3D5;
+    --ink-espresso: #1A1714;
+    --ink-walnut: #575048;
+    --ink-muted: #7B7368;
+    --gold-antique: #9B7843;
+    --gold-champagne: #C4A26B;
+    --border-hairline: rgba(26, 23, 20, 0.11);
+  }
+
+  html {
+    background-color: #FAF8F3;
+    color: #1A1714;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: auto;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: #FAF8F3;
+    color: #1A1714;
+    overflow-x: clip;
+  }
+}
+
+.font-serif-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-sans-ui {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Vonder-inspired dual-span word-roll micro-interaction */
+.word-roll {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.word-roll-inner {
+  display: inline-block;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.word-roll-clone {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  display: inline-block;
+}
+
+.group:hover .word-roll-inner,
+.word-roll:hover .word-roll-inner {
+  transform: translateY(-100%);
+}
+
+/* Smooth architectural rule draw */
+@keyframes scaleXIn {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.hairline-reveal {
+  transform-origin: 0% 50%;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Subtle linen weave texture overlay for light surfaces */
+.linen-grain {
+  background-image:
+    radial-gradient(rgba(155, 120, 67, 0.045) 1px, transparent 0),
+    radial-gradient(rgba(26, 23, 20, 0.025) 1px, transparent 0);
+  background-size: 28px 28px;
+  background-position: 0 0, 14px 14px;
+}
+
+/* Smooth horizontal mill marquee */
+@keyframes marqueeScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 38s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.statement-dimmed .statement-word:not(.statement-active) {
+  opacity: 0.24 !important;
+}
+
+/* Smooth entrance reveal classes */
+.reveal-up {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-up.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+  .reveal-up {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .word-roll-inner {
+    transition: none;
+  }
+}
+
+/* Custom subtle scrollbars for drawers/modals */
+.atelier-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.atelier-scroll::-webkit-scrollbar-track {
+  background: #F3EFE6;
+}
+.atelier-scroll::-webkit-scrollbar-thumb {
+  background: rgba(155, 120, 67, 0.35);
+  border-radius: 9999px;
+}
