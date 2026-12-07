@@ -138,8 +138,8 @@ export function App() {
         <OccasionShowcase onCommissionLook={handleCommissionLook} />
         <BespokeConfigurator onSendConfigBrief={handleConfigBrief} />
         <CraftsmanshipSection onOpenModal={handleOpenModal} />
-        <ProcessSection />
         <ImportedFabricsSection onOpenModal={handleOpenModal} />
+        <ProcessSection />
         <ServicesSection onOpenModal={handleOpenModal} />
         <ClientNotesSection />
         <BookingSection />

@@ -5,7 +5,7 @@ export const ProcessSection: React.FC = () => {
   const [hoveredStep, setHoveredStep] = useState(0);
 
   return (
-    <section id="process" className="scroll-mt-24 py-20 sm:py-28 px-4 sm:px-8 bg-[#F3EFE6]/55 border-b border-[#1A1714]/10">
+    <section id="process" className="scroll-mt-24 py-20 sm:py-28 px-4 sm:px-8 bg-[#FAF8F3] border-b border-[#1A1714]/10">
       <div className="mx-auto max-w-[1380px]">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
           {/* Sticky Editorial Photograph Column */}
@@ -18,7 +18,7 @@ export const ProcessSection: React.FC = () => {
               <span className="italic font-light text-[#9B7843]">final fitting.</span>
             </h2>
 
-            <div className="relative rounded-[2rem] bg-[#FAF8F3] border border-[#1A1714]/10 p-3.5 shadow-[0_24px_60px_-24px_rgba(26,23,20,0.14)]">
+            <div className="relative rounded-[2rem] bg-[#F3EFE6] border border-[#1A1714]/10 p-3.5 shadow-[0_24px_60px_-24px_rgba(26,23,20,0.14)]">
               <div className="aspect-[3/3.4] rounded-[1.5rem] overflow-hidden bg-[#EAE3D5] relative">
                 <img
                   src={assetUrl('images/occasion-farewell.jpg')}
@@ -45,7 +45,7 @@ export const ProcessSection: React.FC = () => {
                   onMouseEnter={() => setHoveredStep(idx)}
                   onClick={() => setHoveredStep(idx)}
                   className={`group py-6 sm:py-7 px-3 sm:px-5 transition-colors duration-250 cursor-pointer ${
-                    active ? 'bg-[#FAF8F3]/90' : 'hover:bg-[#FAF8F3]/50'
+                    active ? 'bg-[#F3EFE6]/75' : 'hover:bg-[#F3EFE6]/45'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-4">

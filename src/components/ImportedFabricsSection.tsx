@@ -8,7 +8,7 @@ interface ImportedFabricsSectionProps {
 
 export const ImportedFabricsSection: React.FC<ImportedFabricsSectionProps> = ({ onOpenModal }) => {
   return (
-    <section id="fabrics" className="scroll-mt-24 py-20 sm:py-28 px-4 sm:px-8 bg-[#FAF8F3]">
+    <section id="fabrics" className="scroll-mt-24 py-20 sm:py-28 px-4 sm:px-8 bg-[#F3EFE6]/55 border-b border-[#1A1714]/10">
       <div className="mx-auto max-w-[1380px]">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-[#1A1714]/12">
           <div className="max-w-[600px]">
@@ -32,7 +32,7 @@ export const ImportedFabricsSection: React.FC<ImportedFabricsSectionProps> = ({ 
           {IMPORTED_FABRICS.map((fabric) => (
             <article
               key={fabric.id}
-              className="group flex flex-col justify-between rounded-[1.5rem] bg-[#F3EFE6]/75 border border-[#1A1714]/10 p-5 hover:bg-[#FAF8F3] hover:border-[#9B7843]/50 transition-all duration-300 hover:shadow-[0_20px_50px_-20px_rgba(26,23,20,0.14)]"
+              className="group flex flex-col justify-between rounded-[1.5rem] bg-[#FAF8F3] border border-[#1A1714]/10 p-5 hover:border-[#9B7843]/50 transition-all duration-300 hover:shadow-[0_20px_50px_-20px_rgba(26,23,20,0.14)]"
             >
               <div>
                 {/* Tactile Woven Swatch Block */}

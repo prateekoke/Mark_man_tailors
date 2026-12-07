@@ -32,22 +32,33 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenModal, onNavigate }) => {
   }, []);
 
   useEffect(() => {
-    const sections = NAV_LINKS.map((l) => document.querySelector(l.href)).filter(Boolean) as Element[];
-    if (!sections.length) return;
+    let rafId = 0;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: '-35% 0px -50% 0px' }
-    );
+    const updateActive = () => {
+      const marker = window.innerHeight * 0.42;
+      let current = NAV_LINKS[0].href.slice(1);
+      for (const item of NAV_LINKS) {
+        const el = document.querySelector(item.href);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= marker) {
+          current = el.id;
+        }
+      }
+      setActiveSection(current);
+    };
 
-    sections.forEach((sec) => observer.observe(sec));
-    return () => observer.disconnect();
+    const onScroll = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(updateActive);
+    };
+
+    updateActive();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(rafId);
+    };
   }, []);
 
   const scrollToHref = (href: string) => {
