@@ -220,6 +220,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenModal, onNavigate }) => {
                   <img
                     src={assetUrl('images/occasion-wedding.jpg')}
                     alt="Bespoke Sherwanis"
+                    loading="lazy"
                     className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
@@ -240,6 +241,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenModal, onNavigate }) => {
                   <img
                     src={assetUrl('images/occasion-office.jpg')}
                     alt="Bespoke Suits"
+                    loading="lazy"
                     className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>

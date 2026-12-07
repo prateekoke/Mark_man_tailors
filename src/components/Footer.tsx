@@ -260,7 +260,10 @@ export const Footer: React.FC<FooterProps> = ({ onOpenModal, onNavigate }) => {
         </div>
 
         <div className="mt-10 pt-6 border-t border-[#1A1714]/10 flex flex-col sm:flex-row items-center justify-between gap-4 font-sans-ui text-[11px] text-[#7B7368]">
-          <p>© {new Date().getFullYear()} Mark Man Tailors · Master Cutter {SHOP_INFO.owner}</p>
+          <p>
+            © {new Date().getFullYear()} Mark Man Tailors (Markman Tailors) · Master Cutter{' '}
+            {SHOP_INFO.owner}
+          </p>
           <p>Darshan Purwa · Gumti No. 5 · Kanpur, Uttar Pradesh</p>
         </div>
       </div>

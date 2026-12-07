@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+>
+  <url>
+    <loc>https://markmantailors.vercel.app/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://markmantailors.vercel.app/images/hero-gentleman.jpg</image:loc>
+      <image:title>Mark Man Tailors — Bespoke Midnight Navy Bandhgala in Kanpur</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://markmantailors.vercel.app/images/occasion-wedding.jpg</image:loc>
+      <image:title>Bespoke Ivory Zardozi Sherwani — Mark Man Tailors Kanpur</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://markmantailors.vercel.app/images/occasion-office.jpg</image:loc>
+      <image:title>Bespoke Double-Breasted Suit — Mark Man Tailors Kanpur</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://markmantailors.vercel.app/images/craft-atelier.jpg</image:loc>
+      <image:title>Hand-Felled Bespoke Tailoring Craftsmanship — Master Cutter Mahesh Gupta</image:title>
+    </image:image>
+  </url>
+</urlset>

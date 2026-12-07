@@ -220,6 +220,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
                   src={assetUrl('images/hero-gentleman.jpg')}
                   alt=""
                   aria-hidden="true"
+                  fetchPriority="high"
+                  decoding="async"
                   className="w-full h-full object-cover object-top opacity-95 scale-[1.01]"
                 />
                 {/* Subtle ivory gradient fade at top & bottom for seamless editorial blend */}
@@ -242,6 +244,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
                 <img
                   src={assetUrl('images/hero-gentleman-cutout.png')}
                   alt="Gentleman wearing a bespoke midnight-navy wool bandhgala tailored by Mark Man Tailors"
+                  fetchPriority="high"
+                  decoding="async"
                   className="w-full h-full object-cover object-top scale-[1.01]"
                 />
               </div>
