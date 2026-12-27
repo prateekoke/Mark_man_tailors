@@ -1,0 +1,27 @@
+{
+  "name": "Mark Man Tailors",
+  "short_name": "Mark Man",
+  "description": "Bespoke and made-to-measure menswear atelier in Gumti No. 5, Darshan Purwa, Kanpur by Master Cutter Mahesh Gupta.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF8F3",
+  "theme_color": "#FAF8F3",
+  "lang": "en-IN",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

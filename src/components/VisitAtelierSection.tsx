@@ -21,7 +21,7 @@ export const VisitAtelierSection: React.FC = () => {
           <div className="lg:col-span-6 flex flex-col justify-between rounded-[2rem] bg-[#F3EFE6]/70 border border-[#1A1714]/10 p-7 sm:p-10">
             <div>
               <p className="font-sans-ui text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#9B7843] mb-3">
-                Visit the Kanpur Atelier
+                Visit {SHOP_INFO.name} · Gumti No. 5, Kanpur
               </p>
               <h2 className="font-serif-editorial text-[2.5rem] sm:text-[3.3rem] leading-[1.04] tracking-[-0.02em] text-[#1A1714]">
                 Come feel the{' '}

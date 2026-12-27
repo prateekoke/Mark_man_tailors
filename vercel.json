@@ -27,7 +27,7 @@
       ]
     },
     {
-      "source": "/favicon.svg",
+      "source": "/(favicon\\.svg|favicon\\.ico|favicon-48\\.png|icon-192\\.png|icon-512\\.png|apple-touch-icon\\.png|site\\.webmanifest)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=604800" }
       ]

@@ -5,24 +5,28 @@
 >
   <url>
     <loc>https://markmantailors.vercel.app/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
       <image:loc>https://markmantailors.vercel.app/images/hero-gentleman.jpg</image:loc>
       <image:title>Mark Man Tailors — Bespoke Midnight Navy Bandhgala in Kanpur</image:title>
+      <image:caption>Bespoke midnight-navy bandhgala cut by Master Cutter Mahesh Gupta at Mark Man Tailors, Gumti No. 5, Kanpur.</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://markmantailors.vercel.app/images/occasion-wedding.jpg</image:loc>
       <image:title>Bespoke Ivory Zardozi Sherwani — Mark Man Tailors Kanpur</image:title>
+      <image:caption>Custom wedding sherwani in pure mulberry raw silk tailored by Mark Man Tailors, Kanpur.</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://markmantailors.vercel.app/images/occasion-office.jpg</image:loc>
       <image:title>Bespoke Double-Breasted Suit — Mark Man Tailors Kanpur</image:title>
+      <image:caption>Double-breasted executive suit in Biella Super 150s wool stitched by Mark Man Tailors, Kanpur.</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://markmantailors.vercel.app/images/craft-atelier.jpg</image:loc>
       <image:title>Hand-Felled Bespoke Tailoring Craftsmanship — Master Cutter Mahesh Gupta</image:title>
+      <image:caption>Hand-felled lapels and floating canvas tailoring at Mark Man Tailors, Darshan Purwa, Kanpur.</image:caption>
     </image:image>
   </url>
 </urlset>

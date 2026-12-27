@@ -13,6 +13,7 @@ import { ImportedFabricsSection } from './components/ImportedFabricsSection';
 import { ServicesSection } from './components/ServicesSection';
 import { ClientNotesSection } from './components/ClientNotesSection';
 import { VisitAtelierSection } from './components/VisitAtelierSection';
+import { AtelierFaqSection } from './components/AtelierFaqSection';
 import { Footer } from './components/Footer';
 import { BookingMode } from './components/AtelierBookingWidget';
 import { OccasionItem } from './data/atelierData';
@@ -214,6 +215,7 @@ export function App() {
           />
         </Suspense>
         <VisitAtelierSection />
+        <AtelierFaqSection />
       </main>
 
       <Footer onOpenModal={handleOpenModal} onNavigate={scrollToSection} />

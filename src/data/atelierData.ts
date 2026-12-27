@@ -554,3 +554,26 @@ export const CLIENT_NOTES = [
     garment: 'Champagne Three-Piece',
   },
 ];
+
+export const ATELIER_FAQS = [
+  {
+    q: 'Where is Mark Man Tailors (Markman Tailors) located in Kanpur?',
+    a: 'Mark Man Tailors is located at 119/195, Gumti No. 5, Shop No. 7, Darshan Purwa, Kanpur - 208012, Uttar Pradesh, led by Proprietor and Master Cutter Mahesh Gupta.',
+  },
+  {
+    q: 'How long does it take to stitch a bespoke suit, bandhgala, or wedding sherwani?',
+    a: 'Daily Giza cotton shirts and chinos typically complete in 5 days (1 fitting). Double-breasted suits, bandhgalas, and three-piece suits take 10 to 12 days (2 fittings), while custom zardozi wedding sherwanis are crafted over 21 days with 3 basted fittings.',
+  },
+  {
+    q: 'Can I bring my own design photo or custom stitch reference?',
+    a: 'Yes. Through our Custom Stitch Query form or in-atelier consultation, you can upload a photograph, Pinterest look, or sketch. Mahesh Gupta recommends matching imported cloth bolts, lapel proportions, and a clear fitting timeline before cutting.',
+  },
+  {
+    q: 'Which imported fabric mills are available at Mark Man Tailors?',
+    a: 'Our Gumti No. 5 showroom stocks bolts sourced from Biella, Italy (Super 130s–160s Merino wool), Huddersfield, England (barathea and worsted suiting), County Down, Ireland (pure linen), Como silk-velvet, Harris Tweed, Kyoto shirting, and Egyptian Giza cotton.',
+  },
+  {
+    q: 'What are the atelier hours and how do I book a fitting appointment?',
+    a: 'The atelier is open Monday to Saturday from 10:30 AM to 8:30 PM, and Sundays by prior appointment. You can reserve a real-time In-Atelier Fitting, Design Consultation, or Video Consultation directly online through our booking calendar.',
+  },
+];

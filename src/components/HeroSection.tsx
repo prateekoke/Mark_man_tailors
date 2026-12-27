@@ -144,7 +144,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
             <div className="inline-flex items-center gap-2.5 rounded-full border border-[#9B7843]/30 bg-[#FAF8F3]/90 backdrop-blur-sm px-4 py-1.5 mb-7 shadow-xs">
               <span className="w-1.5 h-1.5 rounded-full bg-[#9B7843]" />
               <span className="font-sans-ui text-[10px] font-semibold uppercase tracking-[0.2em] text-[#575048]">
-                Bespoke & Made-to-Measure · Master Cutter {SHOP_INFO.owner}
+                <strong className="text-[#1A1714]">Mark Man Tailors</strong> · Bespoke Kanpur ·{' '}
+                {SHOP_INFO.owner}
               </span>
             </div>
 

@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mark Man Tailors (Markman Tailors) — Bespoke Menswear Atelier | Gumti No. 5, Kanpur</title>
+    <title>Mark Man Tailors — Bespoke Menswear Atelier, Kanpur</title>
     <meta
       name="description"
-      content="Mark Man Tailors (Markman Tailors) by Master Cutter Mahesh Gupta at Gumti No. 5, Darshan Purwa, Kanpur. Bespoke suits, wedding sherwanis, bandhgalas, daily & festive menswear stitched from imported Italian, British, Irish & Japanese cloth."
+      content="Mark Man Tailors (Markman Tailors) in Gumti No. 5, Darshan Purwa, Kanpur by Master Cutter Mahesh Gupta. Bespoke suits, wedding sherwanis, bandhgalas & custom tailoring from imported European & Japanese cloth."
     />
     <meta
       name="keywords"
@@ -22,8 +22,14 @@
     <meta name="geo.region" content="IN-UP" />
     <meta name="geo.placename" content="Kanpur, Uttar Pradesh" />
     <link rel="canonical" href="https://markmantailors.vercel.app/" />
+    <link rel="alternate" hreflang="en-IN" href="https://markmantailors.vercel.app/" />
+    <link rel="alternate" hreflang="x-default" href="https://markmantailors.vercel.app/" />
+    <link rel="icon" href="./favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <link rel="apple-touch-icon" href="./favicon.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="./favicon-48.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./site.webmanifest" />
     <link
       rel="preload"
       as="image"
@@ -73,63 +79,152 @@
       content="https://markmantailors.vercel.app/images/hero-gentleman.jpg"
     />
 
-    <!-- LocalBusiness & Menswear Atelier Structured Data (JSON-LD) -->
+    <!-- WebSite, LocalBusiness/ClothingStore & FAQPage Structured Data (JSON-LD @graph) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": ["LocalBusiness", "ClothingStore"],
-        "name": "Mark Man Tailors",
-        "alternateName": ["Markman Tailors", "Mark Man Tailors Kanpur"],
-        "url": "https://markmantailors.vercel.app/",
-        "image": [
-          "https://markmantailors.vercel.app/images/hero-gentleman.jpg",
-          "https://markmantailors.vercel.app/images/occasion-wedding.jpg",
-          "https://markmantailors.vercel.app/images/occasion-office.jpg",
-          "https://markmantailors.vercel.app/images/craft-atelier.jpg"
-        ],
-        "description": "Bespoke and made-to-measure menswear atelier in Gumti No. 5, Darshan Purwa, Kanpur led by Master Cutter Mahesh Gupta. Specializing in wedding sherwanis, bespoke suits, bandhgalas, party, farewell, festive & daily wear cut from imported Italian, British, Irish and Japanese cloth.",
-        "founder": {
-          "@type": "Person",
-          "name": "Mahesh Gupta",
-          "jobTitle": "Master Cutter & Proprietor"
-        },
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "119/195, Gumti No. 5, Shop No. 7, Darshan Purwa",
-          "addressLocality": "Kanpur",
-          "addressRegion": "Uttar Pradesh",
-          "postalCode": "208012",
-          "addressCountry": "IN"
-        },
-        "areaServed": {
-          "@type": "City",
-          "name": "Kanpur"
-        },
-        "hasMap": "https://maps.app.goo.gl/Pei7Nrmv9ooZg5pW7",
-        "openingHoursSpecification": [
+        "@graph": [
           {
-            "@type": "OpeningHoursSpecification",
-            "dayOfWeek": [
-              "Monday",
-              "Tuesday",
-              "Wednesday",
-              "Thursday",
-              "Friday",
-              "Saturday"
+            "@type": "WebSite",
+            "@id": "https://markmantailors.vercel.app/#website",
+            "url": "https://markmantailors.vercel.app/",
+            "name": "Mark Man Tailors",
+            "alternateName": ["Markman Tailors", "Mark Man Tailors Kanpur"],
+            "inLanguage": "en-IN",
+            "publisher": {
+              "@id": "https://markmantailors.vercel.app/#atelier"
+            }
+          },
+          {
+            "@type": ["LocalBusiness", "ClothingStore"],
+            "@id": "https://markmantailors.vercel.app/#atelier",
+            "name": "Mark Man Tailors",
+            "alternateName": ["Markman Tailors", "Mark Man Tailors Kanpur"],
+            "url": "https://markmantailors.vercel.app/",
+            "logo": "https://markmantailors.vercel.app/icon-192.png",
+            "image": [
+              "https://markmantailors.vercel.app/images/hero-gentleman.jpg",
+              "https://markmantailors.vercel.app/images/occasion-wedding.jpg",
+              "https://markmantailors.vercel.app/images/occasion-office.jpg",
+              "https://markmantailors.vercel.app/images/craft-atelier.jpg"
             ],
-            "opens": "10:30",
-            "closes": "20:30"
+            "description": "Bespoke and made-to-measure menswear atelier at 119/195, Gumti No. 5, Darshan Purwa, Kanpur led by Master Cutter Mahesh Gupta. Specializing in wedding sherwanis, bespoke suits, bandhgalas, party, farewell, festive & daily wear cut from imported Italian, British, Irish and Japanese cloth.",
+            "priceRange": "$$",
+            "founder": {
+              "@type": "Person",
+              "name": "Mahesh Gupta",
+              "jobTitle": "Master Cutter & Proprietor"
+            },
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "119/195, Gumti No. 5, Shop No. 7, Darshan Purwa",
+              "addressLocality": "Kanpur",
+              "addressRegion": "Uttar Pradesh",
+              "postalCode": "208012",
+              "addressCountry": "IN"
+            },
+            "areaServed": [
+              { "@type": "City", "name": "Kanpur" },
+              { "@type": "State", "name": "Uttar Pradesh" }
+            ],
+            "hasMap": "https://maps.app.goo.gl/Pei7Nrmv9ooZg5pW7",
+            "sameAs": [
+              "https://maps.app.goo.gl/Pei7Nrmv9ooZg5pW7"
+            ],
+            "openingHoursSpecification": [
+              {
+                "@type": "OpeningHoursSpecification",
+                "dayOfWeek": [
+                  "Monday",
+                  "Tuesday",
+                  "Wednesday",
+                  "Thursday",
+                  "Friday",
+                  "Saturday"
+                ],
+                "opens": "10:30",
+                "closes": "20:30"
+              }
+            ],
+            "hasOfferCatalog": {
+              "@type": "OfferCatalog",
+              "name": "Bespoke & Made-to-Measure Services",
+              "itemListElement": [
+                {
+                  "@type": "Offer",
+                  "itemOffered": { "@type": "Service", "name": "Bespoke Suits & Royal Bandhgalas" }
+                },
+                {
+                  "@type": "Offer",
+                  "itemOffered": { "@type": "Service", "name": "Custom Wedding & Zardozi Sherwanis" }
+                },
+                {
+                  "@type": "Offer",
+                  "itemOffered": { "@type": "Service", "name": "Custom Stitch Design Brief" }
+                },
+                {
+                  "@type": "Offer",
+                  "itemOffered": { "@type": "Service", "name": "Imported Biella, Huddersfield, Irish Linen & Japanese Cloth Selection" }
+                }
+              ]
+            },
+            "knowsAbout": [
+              "Bespoke Menswear",
+              "Custom Suits",
+              "Wedding Sherwanis",
+              "Royal Bandhgalas",
+              "Imported Italian Super 150s Wool",
+              "Huddersfield Worsted Suiting",
+              "Irish Linen",
+              "Custom Stitch Tailoring"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://markmantailors.vercel.app/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Where is Mark Man Tailors (Markman Tailors) located in Kanpur?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Mark Man Tailors is located at 119/195, Gumti No. 5, Shop No. 7, Darshan Purwa, Kanpur - 208012, Uttar Pradesh, led by Proprietor and Master Cutter Mahesh Gupta."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How long does it take to stitch a bespoke suit, bandhgala, or wedding sherwani?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Daily Giza cotton shirts and chinos typically complete in 5 days (1 fitting). Double-breasted suits, bandhgalas, and three-piece suits take 10 to 12 days (2 fittings), while custom zardozi wedding sherwanis are crafted over 21 days with 3 basted fittings."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I bring my own design photo or custom stitch reference?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Through our Custom Stitch Query form or in-atelier consultation, you can upload a photograph, Pinterest look, or sketch. Mahesh Gupta recommends matching imported cloth bolts, lapel proportions, and a clear fitting timeline before cutting."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which imported fabric mills are available at Mark Man Tailors?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Our Gumti No. 5 showroom stocks bolts sourced from Biella, Italy (Super 130s-160s Merino wool), Huddersfield, England (barathea and worsted suiting), County Down, Ireland (pure linen), Como silk-velvet, Harris Tweed, Kyoto shirting, and Egyptian Giza cotton."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What are the atelier hours and how do I book a fitting appointment?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "The atelier is open Monday to Saturday from 10:30 AM to 8:30 PM, and Sundays by prior appointment. You can reserve a real-time In-Atelier Fitting, Design Consultation, or Video Consultation directly online through our booking calendar."
+                }
+              }
+            ]
           }
-        ],
-        "knowsAbout": [
-          "Bespoke Menswear",
-          "Custom Suits",
-          "Wedding Sherwanis",
-          "Royal Bandhgalas",
-          "Imported Italian Super 150s Wool",
-          "Huddersfield Worsted Suiting",
-          "Irish Linen",
-          "Custom Stitch Tailoring"
         ]
       }
     </script>
