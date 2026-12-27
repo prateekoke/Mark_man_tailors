@@ -16,6 +16,8 @@ import {
   CONFIGURATOR_SHADES,
   CONFIGURATOR_SILHOUETTES,
 } from '../data/atelierData';
+import { PictureImage } from './PictureImage';
+import { trackEvent } from '../utils/analytics';
 
 interface BespokeConfiguratorProps {
   onSendConfigBrief: (summary: string) => void;
@@ -222,6 +224,12 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
   };
 
   const handleCommission = () => {
+    trackEvent('configurator_commission_brief', {
+      silhouette: activeSilhouette.name,
+      cloth: activeCloth.name,
+      shade: activeShade.name,
+      lapel: activeLapel.name,
+    });
     const brief = `Custom Configuration: ${activeSilhouette.name} in ${activeCloth.name} (${activeCloth.origin}, ${activeCloth.gsm}, ${activeCloth.weave}), Colour: ${activeShade.name}, Collar/Lapel: ${activeLapel.name} (${activeLapel.width}). Estimated ${activeSilhouette.fittings} fittings / ${activeSilhouette.baseDays} days.`;
     onSendConfigBrief(brief);
   };
@@ -254,9 +262,10 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
               {activeAngle.id === 'macro' ? (
                 /* ANGLE 05: HIGH-QUALITY MACRO CLOTH CLOSE-UP WITH EMBEDDED SPEC SHEET */
                 <div className="relative w-full h-full isolate overflow-hidden">
-                  <img
+                  <PictureImage
                     src={activeCloth.macroImage}
                     alt={`${activeCloth.name} macro cloth texture in ${activeShade.name}`}
+                    loading="lazy"
                     className="w-full h-full object-cover scale-105 transition-all duration-500"
                     style={{
                       filter:
@@ -345,9 +354,10 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
               ) : activeAngle.id === 'craft' ? (
                 /* ANGLE 04: HAND-FELLED TAILORING DETAIL (100% NATURAL STUDIO SHOT) */
                 <div className="relative w-full h-full overflow-hidden">
-                  <img
+                  <PictureImage
                     src={assetUrl('images/craft-atelier.jpg')}
                     alt={`Hand-felled lapel and seam finish for ${activeSilhouette.name}`}
+                    loading="lazy"
                     className="w-full h-full object-cover transition-transform duration-700"
                   />
                   <div className="absolute inset-x-3.5 bottom-3.5 rounded-2xl bg-[#FAF8F3]/94 backdrop-blur-md border border-[#1A1714]/12 p-4">
@@ -365,9 +375,10 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
               ) : (
                 /* ANGLES 01–03: 100% NATURAL UNTOUCHED EDITORIAL STUDIO PHOTOGRAPHY */
                 <>
-                  <img
+                  <PictureImage
                     src={activeSilhouette.photo}
                     alt={`${activeSilhouette.name} in ${activeShade.name} — ${activeAngle.label}`}
+                    loading="lazy"
                     className={`w-full h-full object-cover transition-all duration-700 ease-out ${activeAngle.transformClass}`}
                   />
 
@@ -379,9 +390,10 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                     className="group/lens absolute bottom-24 right-3.5 z-20 flex items-center gap-2 rounded-full bg-[#FAF8F3]/95 backdrop-blur-md border border-[#1A1714]/15 p-1.5 pr-3 shadow-lg hover:border-[#9B7843] transition-all cursor-pointer"
                   >
                     <span className="relative w-9 h-9 rounded-full overflow-hidden border border-[#1A1714]/20 shrink-0 isolate">
-                      <img
+                      <PictureImage
                         src={activeCloth.macroImage}
                         alt=""
+                        loading="lazy"
                         className="w-full h-full object-cover"
                       />
                       <span
@@ -490,9 +502,10 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                       <div className="aspect-[3/3.2] w-full bg-[#EAE3D5] overflow-hidden relative isolate">
                         {ang.id === 'macro' ? (
                           <>
-                            <img
+                            <PictureImage
                               src={activeCloth.macroImage}
                               alt={ang.label}
+                              loading="lazy"
                               className="w-full h-full object-cover"
                             />
                             <div
@@ -504,15 +517,17 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                             />
                           </>
                         ) : ang.id === 'craft' ? (
-                          <img
+                          <PictureImage
                             src={assetUrl('images/craft-atelier.jpg')}
                             alt={ang.label}
+                            loading="lazy"
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <img
+                          <PictureImage
                             src={activeSilhouette.photo}
                             alt={ang.label}
+                            loading="lazy"
                             className={`w-full h-full object-cover ${ang.transformClass}`}
                           />
                         )}

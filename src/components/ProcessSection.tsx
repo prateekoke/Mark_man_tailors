@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { assetUrl, PROCESS_STEPS } from '../data/atelierData';
+import { PictureImage } from './PictureImage';
 
 export const ProcessSection: React.FC = () => {
   const [hoveredStep, setHoveredStep] = useState(0);
@@ -20,7 +21,7 @@ export const ProcessSection: React.FC = () => {
 
             <div className="relative rounded-[2rem] bg-[#F3EFE6] border border-[#1A1714]/10 p-3.5 shadow-[0_24px_60px_-24px_rgba(26,23,20,0.14)]">
               <div className="aspect-[3/3.4] rounded-[1.5rem] overflow-hidden bg-[#EAE3D5] relative">
-                <img
+                <PictureImage
                   src={assetUrl('images/occasion-farewell.jpg')}
                   alt="Bespoke three-piece suit final fitting at Mark Man Tailors"
                   loading="lazy"

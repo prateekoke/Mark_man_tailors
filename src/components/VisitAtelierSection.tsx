@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { ArrowUpRight, Check, Copy, MapPin, Navigation } from 'lucide-react';
 import { SHOP_INFO } from '../data/atelierData';
+import { trackEvent } from '../utils/analytics';
 
 export const VisitAtelierSection: React.FC = () => {
   const [copied, setCopied] = useState(false);
 
   const handleCopyAddress = () => {
     navigator.clipboard?.writeText(SHOP_INFO.fullAddress);
+    trackEvent('address_copied');
     setCopied(true);
     setTimeout(() => setCopied(false), 2400);
   };
@@ -50,7 +52,8 @@ export const VisitAtelierSection: React.FC = () => {
                   <a
                     href={SHOP_INFO.mapUrl}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
+                    onClick={() => trackEvent('google_maps_clicked', { location: 'visit_button' })}
                     className="inline-flex items-center gap-2 rounded-full bg-[#1A1714] px-5 py-2.5 font-sans-ui text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#FAF8F3] hover:bg-[#9B7843] transition-colors"
                   >
                     <Navigation className="w-3.5 h-3.5" />
@@ -125,7 +128,8 @@ export const VisitAtelierSection: React.FC = () => {
               <a
                 href={SHOP_INFO.mapUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
+                onClick={() => trackEvent('google_maps_clicked', { location: 'visit_satellite_card' })}
                 className="relative z-10 flex flex-col items-center text-center p-6"
               >
                 <span className="relative flex items-center justify-center w-16 h-16 rounded-full bg-[#FAF8F3] border-2 border-[#9B7843] shadow-xl group-hover:scale-105 transition-transform duration-300">

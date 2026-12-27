@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { ArrowUpRight, Scissors, Sparkles, Star } from 'lucide-react';
 import { assetUrl, SHOP_INFO } from '../data/atelierData';
+import { PictureImage } from './PictureImage';
 
 interface HeroSectionProps {
   onOpenModal: (mode: 'booking' | 'call' | 'custom' | 'swatches', prefill?: string) => void;
@@ -26,18 +27,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
     if (prefersReduced) return;
 
     let rafId = 0;
+    let active = true;
     let targetX = 0;
     let targetY = 0;
     let currentX = 0;
     let currentY = 0;
 
-    const onPointerMove = (e: PointerEvent) => {
-      const { innerWidth, innerHeight } = window;
-      targetX = (e.clientX / innerWidth - 0.5) * 2;
-      targetY = (e.clientY / innerHeight - 0.5) * 2;
-    };
-
     const tick = () => {
+      rafId = 0;
+      if (!active || document.hidden || window.scrollY > window.innerHeight * 1.15) {
+        return;
+      }
+
       currentX += (targetX - currentX) * 0.065;
       currentY += (targetY - currentY) * 0.065;
 
@@ -64,15 +65,37 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
         }px, 0)`;
       }
 
-      rafId = requestAnimationFrame(tick);
+      const settled =
+        Math.abs(targetX - currentX) < 0.002 && Math.abs(targetY - currentY) < 0.002;
+      if (!settled) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const scheduleTick = () => {
+      if (!rafId && active && !document.hidden && window.scrollY <= window.innerHeight * 1.15) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      const { innerWidth, innerHeight } = window;
+      targetX = (e.clientX / innerWidth - 0.5) * 2;
+      targetY = (e.clientY / innerHeight - 0.5) * 2;
+      scheduleTick();
     };
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
-    rafId = requestAnimationFrame(tick);
+    window.addEventListener('scroll', scheduleTick, { passive: true });
+    document.addEventListener('visibilitychange', scheduleTick);
+    scheduleTick();
 
     return () => {
+      active = false;
       window.removeEventListener('pointermove', onPointerMove);
-      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleTick);
+      document.removeEventListener('visibilitychange', scheduleTick);
+      if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
 
@@ -107,7 +130,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
         className="pointer-events-none absolute inset-x-0 top-[102px] sm:top-[116px] lg:top-[96px] z-0 flex justify-center select-none will-change-transform"
       >
         <div className="w-full max-w-[1440px] px-4 sm:px-8 flex flex-col items-center lg:items-end">
-          <span className="font-serif-editorial font-light tracking-[-0.03em] text-[18vw] sm:text-[15vw] lg:text-[11.2rem] xl:text-[13rem] leading-[0.82] text-[#1A1714]/[0.075] whitespace-nowrap">
+          <span className="font-serif-editorial font-light tracking-[-0.03em] text-[clamp(3.6rem,13.2vw,12rem)] leading-[0.84] text-[#1A1714]/[0.075] whitespace-nowrap">
             MARK MAN
           </span>
         </div>
@@ -216,7 +239,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
             >
               {/* Soft Ambient Architectural Arch Frame Behind Subject */}
               <div className="absolute inset-4 sm:inset-6 rounded-[2rem] bg-gradient-to-br from-[#EFEAE0] to-[#E5DDD0] border border-[#1A1714]/10 shadow-[0_32px_70px_-24px_rgba(26,23,20,0.18)] overflow-hidden">
-                <img
+                <PictureImage
                   src={assetUrl('images/hero-gentleman.jpg')}
                   alt=""
                   aria-hidden="true"
@@ -241,7 +264,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
 
               {/* Plane 3: Subject Cutout Layer (Sits IN FRONT OF the "Bespoke" text so his head overlaps the letters!) */}
               <div className="pointer-events-none absolute inset-4 sm:inset-6 z-20 rounded-[2rem] overflow-hidden">
-                <img
+                <PictureImage
                   src={assetUrl('images/hero-gentleman-cutout.png')}
                   alt="Gentleman wearing a bespoke midnight-navy wool bandhgala tailored by Mark Man Tailors"
                   fetchPriority="high"

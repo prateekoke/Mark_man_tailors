@@ -14,6 +14,7 @@ import {
   Video,
 } from 'lucide-react';
 import { SHOP_INFO } from '../data/atelierData';
+import { trackEvent } from '../utils/analytics';
 
 export type BookingMode = 'booking' | 'call' | 'custom' | 'swatches';
 
@@ -176,6 +177,16 @@ function compressReferenceImage(file: File): Promise<string> {
   });
 }
 
+function safeHttpsUrl(rawUrl?: string): string {
+  if (!rawUrl) return '';
+  try {
+    const parsed = new URL(rawUrl);
+    return parsed.protocol === 'https:' ? parsed.href : '';
+  } catch {
+    return '';
+  }
+}
+
 export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
   mode,
   onModeChange,
@@ -304,6 +315,16 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      setErrorMsg('Please upload a JPG, PNG, or WebP reference image.');
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setErrorMsg('Reference image must be under 8 MB.');
+      return;
+    }
+    setErrorMsg('');
     setReferenceName(file.name);
     try {
       const compressed = await compressReferenceImage(file);
@@ -315,8 +336,15 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim() || !phone.trim()) {
+    const trimmedName = fullName.trim();
+    const trimmedPhone = phone.trim();
+    const phoneDigits = trimmedPhone.replace(/\D/g, '');
+    if (!trimmedName || !trimmedPhone) {
       setErrorMsg('Please enter your full name and phone / WhatsApp number.');
+      return;
+    }
+    if (phoneDigits.length < 7 || phoneDigits.length > 15) {
+      setErrorMsg('Please enter a valid phone / WhatsApp number (7–15 digits).');
       return;
     }
     if (mode === 'booking' && visitType === 'video' && !email.trim()) {
@@ -338,6 +366,12 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
         : 'Video Consultation';
 
     if (!WEBHOOK_URL) {
+      trackEvent('booking_request_submitted', {
+        mode,
+        occasion,
+        visit_type: mode === 'booking' ? visitType : undefined,
+        synced_live: false,
+      });
       setSubmittedInfo({ refId, syncedLive: false });
       return;
     }
@@ -385,6 +419,13 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
         setBookedSlots((prev) => Array.from(new Set([...prev, selectedTime])));
         onBookingConfirmed?.();
       }
+
+      trackEvent('booking_request_submitted', {
+        mode,
+        occasion,
+        visit_type: mode === 'booking' ? visitType : undefined,
+        synced_live: true,
+      });
 
       setSubmittedInfo({
         refId: json.refId || refId,
@@ -482,26 +523,26 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
           <p>
             <span className="text-[#7B7368]">Phone / WhatsApp:</span> {phone}
           </p>
-          {submittedInfo.meetLink && (
+          {safeHttpsUrl(submittedInfo.meetLink) && (
             <p>
               <span className="text-[#7B7368]">Google Meet:</span>{' '}
               <a
-                href={submittedInfo.meetLink}
+                href={safeHttpsUrl(submittedInfo.meetLink)}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="text-[#9B7843] underline font-semibold"
               >
                 Join Video Consultation
               </a>
             </p>
           )}
-          {submittedInfo.driveFileUrl && (
+          {safeHttpsUrl(submittedInfo.driveFileUrl) && (
             <p>
               <span className="text-[#7B7368]">Design Reference:</span>{' '}
               <a
-                href={submittedInfo.driveFileUrl}
+                href={safeHttpsUrl(submittedInfo.driveFileUrl)}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="text-[#9B7843] underline"
               >
                 Saved to Atelier Drive
@@ -527,14 +568,16 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
                     : 'Video Consultation'
                 }`,
                 `Ref: ${submittedInfo.refId}\nMaster Cutter: ${SHOP_INFO.owner}\n${
-                  submittedInfo.meetLink ? `Meet Link: ${submittedInfo.meetLink}\n` : ''
+                  safeHttpsUrl(submittedInfo.meetLink)
+                    ? `Meet Link: ${safeHttpsUrl(submittedInfo.meetLink)}\n`
+                    : ''
                 }${customNotes ? `Notes: ${customNotes}` : ''}`,
                 visitType === 'video'
-                  ? submittedInfo.meetLink || 'Video Consultation (Mark Man Tailors)'
+                  ? safeHttpsUrl(submittedInfo.meetLink) || 'Video Consultation (Mark Man Tailors)'
                   : SHOP_INFO.fullAddress
               )}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-full bg-[#9B7843] px-5 py-2.5 font-sans-ui text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FAF8F3] hover:bg-[#1A1714] transition-colors"
             >
               <Calendar className="w-3.5 h-3.5" />
@@ -552,7 +595,7 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
           <a
             href={SHOP_INFO.mapUrl}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full border border-[#1A1714]/20 bg-[#FAF8F3] px-5 py-2.5 font-sans-ui text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1A1714] hover:border-[#9B7843] transition-colors"
           >
             Open Kanpur Map
@@ -906,7 +949,7 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
                 </span>
                 <input
                   type="file"
-                  accept="image/*"
+                  accept="image/jpeg,image/png,image/webp"
                   onChange={handleFileChange}
                   className="sr-only"
                 />
@@ -932,6 +975,7 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
             </label>
             <textarea
               rows={3}
+              maxLength={1200}
               value={customNotes}
               onChange={(e) => setCustomNotes(e.target.value)}
               placeholder="Describe lapel width, embroidery, trouser pleat, event date, or paste a reference URL..."
@@ -950,6 +994,7 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
           <input
             type="text"
             required
+            maxLength={100}
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder="Full name *"
@@ -959,6 +1004,7 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
           <input
             type="tel"
             required
+            maxLength={24}
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="Phone / WhatsApp *"
@@ -967,6 +1013,7 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
           />
           <input
             type="email"
+            maxLength={160}
             required={mode === 'booking' && visitType === 'video'}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -997,6 +1044,7 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
           <div className="mt-3">
             <textarea
               rows={2}
+              maxLength={800}
               value={customNotes}
               onChange={(e) => setCustomNotes(e.target.value)}
               placeholder="Occasion, garment type, or notes for Mahesh Gupta (optional)"

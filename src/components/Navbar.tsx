@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { X, ArrowUpRight, MapPin, Scissors, Calendar } from 'lucide-react';
 import { RoyalLogo } from './RoyalLogo';
 import { assetUrl, SHOP_INFO } from '../data/atelierData';
+import { PictureImage } from './PictureImage';
 
 interface NavbarProps {
   onOpenModal: (mode: 'booking' | 'call' | 'custom' | 'swatches', prefill?: string) => void;
@@ -104,14 +105,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               : 'bg-[#FAF8F3]/75 backdrop-blur-md border-[#1A1714]/8 shadow-[0_4px_20px_-8px_rgba(26,23,20,0.06)]'
           }`}
         >
-          <div className="flex h-[64px] items-center justify-between px-4 sm:px-7">
+          <div className="flex h-[62px] sm:h-[64px] items-center justify-between gap-2 px-3 sm:px-7">
             {/* Left Zone: Royal Bespoke Logo + Compact Menu Trigger on Mobile */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setDrawerOpen(true)}
                 aria-label="Open Atelier Menu"
-                className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#1A1714]/15 bg-[#F3EFE6] text-[#1A1714] hover:border-[#9B7843] transition-colors cursor-pointer"
+                className="lg:hidden inline-flex shrink-0 items-center justify-center w-9 h-9 rounded-full border border-[#1A1714]/15 bg-[#F3EFE6] text-[#1A1714] hover:border-[#9B7843] transition-colors cursor-pointer"
               >
                 <span className="grid grid-cols-2 gap-[3px]" aria-hidden="true">
                   <span className="w-1 h-1 rounded-full bg-[#1A1714]" />
@@ -127,7 +128,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   e.preventDefault();
                   scrollToHref('#top');
                 }}
-                className="group focus:outline-none"
+                className="group focus:outline-none min-w-0 shrink"
                 aria-label="Mark Man Tailors Home"
               >
                 <RoyalLogo />
@@ -182,10 +183,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenModal('booking')}
-                className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-[#1A1714] px-3.5 sm:px-5 py-2 sm:py-2.5 font-sans-ui text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.13em] sm:tracking-[0.15em] text-[#FAF8F3] hover:bg-[#9B7843] transition-colors duration-250 cursor-pointer shadow-sm whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 sm:gap-2 rounded-full bg-[#1A1714] px-2.5 sm:px-5 py-2 sm:py-2.5 font-sans-ui text-[9.5px] sm:text-[11px] font-semibold uppercase tracking-[0.09em] sm:tracking-[0.15em] text-[#FAF8F3] hover:bg-[#9B7843] transition-colors duration-250 cursor-pointer shadow-sm whitespace-nowrap shrink-0"
               >
-                <span>Book a Fitting</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
+                <span className="sm:hidden">Book Fitting</span>
+                <span className="hidden sm:inline">Book a Fitting</span>
+                <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
               </button>
 
               <button
@@ -245,7 +247,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="group text-left rounded-2xl bg-[#FAF8F3] border border-[#1A1714]/10 p-2.5 hover:border-[#9B7843] transition-colors cursor-pointer"
               >
                 <div className="aspect-[4/4.2] rounded-xl overflow-hidden bg-[#EAE3D5] mb-2">
-                  <img
+                  <PictureImage
                     src={assetUrl('images/occasion-wedding.jpg')}
                     alt="Bespoke Sherwanis"
                     loading="lazy"
@@ -266,7 +268,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="group text-left rounded-2xl bg-[#FAF8F3] border border-[#1A1714]/10 p-2.5 hover:border-[#9B7843] transition-colors cursor-pointer"
               >
                 <div className="aspect-[4/4.2] rounded-xl overflow-hidden bg-[#EAE3D5] mb-2">
-                  <img
+                  <PictureImage
                     src={assetUrl('images/occasion-office.jpg')}
                     alt="Bespoke Suits"
                     loading="lazy"

@@ -85,12 +85,19 @@ function doPost(e) {
     lock.waitLock(12000);
 
     const raw = (e && e.postData && e.postData.contents) || '{}';
+    if (raw.length > 6500000) {
+      return jsonResponse({ ok: false, error: 'Request payload is too large.' });
+    }
     const data = JSON.parse(raw);
-    const mode = data.mode || 'booking';
+    const mode = String(data.mode || 'booking').trim();
+    const ALLOWED_MODES = ['booking', 'call', 'custom', 'swatches', 'dispatch'];
+    if (ALLOWED_MODES.indexOf(mode) === -1) {
+      return jsonResponse({ ok: false, error: 'Unsupported request mode.' });
+    }
 
     /* ---------- Branch A: Seasonal Cloth Dispatch Subscription ---------- */
     if (mode === 'dispatch') {
-      const subEmail = String(data.email || '').trim().toLowerCase();
+      const subEmail = truncate_(String(data.email || '').trim().toLowerCase(), 160);
       if (!subEmail || !isValidEmail_(subEmail)) {
         return jsonResponse({ ok: false, error: 'Please enter a valid email address.' });
       }
@@ -108,7 +115,7 @@ function doPost(e) {
       if (!alreadyExists) {
         const newRow = [
           timestamp,
-          subEmail,
+          sanitizeCell_(subEmail),
           'Seasonal Mill Arrivals & Trunk Shows',
           'Website Footer',
           'Active',
@@ -126,15 +133,22 @@ function doPost(e) {
     }
 
     /* ---------- Branch B: Booking / Callback / Custom Stitch / Swatches ---------- */
-    const fullName = String(data.fullName || '').trim();
-    const phone = String(data.phone || '').trim();
-    const clientEmail = String(data.email || '').trim();
+    const fullName = truncate_(String(data.fullName || '').trim(), 120);
+    const phone = truncate_(String(data.phone || '').trim(), 30);
+    const clientEmail = truncate_(String(data.email || '').trim(), 160);
 
-    if (!fullName || !phone) {
-      return jsonResponse({ ok: false, error: 'Full name and phone/WhatsApp are required.' });
+    if (!fullName || !phone || phone.replace(/\D/g, '').length < 7) {
+      return jsonResponse({ ok: false, error: 'Valid full name and phone/WhatsApp are required.' });
     }
 
-    const refId = data.refId || 'MMT-' + Math.floor(1000 + Math.random() * 9000);
+    const rawRefId = String(data.refId || '').trim();
+    const refId = /^MMT-[A-Z0-9]{4,12}$/i.test(rawRefId)
+      ? rawRefId.toUpperCase()
+      : 'MMT-' + Math.floor(1000 + Math.random() * 9000);
+    const safeClientStatus = truncate_(String(data.clientStatus || 'New client'), 40);
+    const safeOccasion = truncate_(String(data.occasion || ''), 120);
+    const safeClothPref = truncate_(String(data.clothPref || ''), 120);
+    const safeNotes = truncate_(String(data.notes || ''), 1500);
     let calendarStatus = 'N/A';
     let slotSummary = '';
     let meetLink = '';
@@ -240,21 +254,21 @@ function doPost(e) {
       );
     }
 
-    // 3. Log request into beautified "All Requests" sheet
+    // 3. Log request into beautified "All Requests" sheet (formula-injection protected)
     const sheet = getOrCreateSheet_();
     const timestamp = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm:ss');
     sheet.appendRow([
       timestamp,
-      refId,
-      modeLabel_(mode),
-      fullName,
-      phone,
-      clientEmail,
-      data.clientStatus || 'New client',
-      slotSummary,
-      data.occasion || '',
-      data.clothPref || '',
-      data.notes || '',
+      sanitizeCell_(refId),
+      sanitizeCell_(modeLabel_(mode)),
+      sanitizeCell_(fullName),
+      sanitizeCell_(phone),
+      sanitizeCell_(clientEmail),
+      sanitizeCell_(safeClientStatus),
+      sanitizeCell_(slotSummary),
+      sanitizeCell_(safeOccasion),
+      sanitizeCell_(safeClothPref),
+      sanitizeCell_(safeNotes),
       driveFileUrl,
       calendarStatus,
     ]);
@@ -269,11 +283,11 @@ function doPost(e) {
       fullName: fullName,
       phone: phone,
       email: clientEmail,
-      clientStatus: data.clientStatus || 'New client',
+      clientStatus: safeClientStatus,
       slotSummary: slotSummary,
-      occasion: data.occasion || '',
-      clothPref: data.clothPref || '',
-      notes: data.notes || '',
+      occasion: safeOccasion,
+      clothPref: safeClothPref,
+      notes: safeNotes,
       driveFileUrl: driveFileUrl,
       calendarStatus: calendarStatus,
       meetLink: meetLink,
@@ -431,6 +445,19 @@ function isValidEmail_(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+function truncate_(val, maxLen) {
+  return val.length > maxLen ? val.slice(0, maxLen) : val;
+}
+
+function sanitizeCell_(val) {
+  const s = String(val || '');
+  return /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+}
+
+function stripNewlines_(val) {
+  return String(val || '').replace(/[\r\n]+/g, ' ').trim();
+}
+
 function getBookedSlotsForDate_(dateStr) {
   const cal = CalendarApp.getDefaultCalendar();
   const dayStart = parseIstDateTime_(dateStr, '00:00');
@@ -476,11 +503,15 @@ function parseIstDateTime_(dateStr, hhmm) {
 }
 
 function saveReferenceImage_(fileName, dataUrl) {
-  const match = String(dataUrl).match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+  const match = String(dataUrl).match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/i);
   if (!match) return '';
-  const mimeType = match[1];
+  const mimeType = match[1].toLowerCase();
   const bytes = Utilities.base64Decode(match[2]);
-  const blob = Utilities.newBlob(bytes, mimeType, fileName);
+  if (bytes.length > 4.5 * 1024 * 1024) return '';
+  const cleanName = String(fileName || 'reference.jpg')
+    .replace(/[^a-zA-Z0-9._-]/g, '_')
+    .slice(0, 80);
+  const blob = Utilities.newBlob(bytes, mimeType, cleanName);
 
   const folders = DriveApp.getFoldersByName(FOLDER_NAME);
   const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(FOLDER_NAME);
@@ -492,7 +523,9 @@ function sendOwnerNotification_(info) {
   const ownerEmail = Session.getEffectiveUser().getEmail();
   if (!ownerEmail) return;
 
-  const subject = '[Mark Man Tailors] ' + info.mode + ' — ' + info.fullName + ' (' + info.refId + ')';
+  const subject = stripNewlines_(
+    '[Mark Man Tailors] ' + info.mode + ' — ' + info.fullName + ' (' + info.refId + ')'
+  );
   const body = [
     'New request received from Mark Man Tailors website:',
     '',

@@ -25,6 +25,14 @@
     background-color: #FAF8F3;
     color: #1A1714;
     overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid #9B7843;
+    outline-offset: 2px;
   }
 }
 

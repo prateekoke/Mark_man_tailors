@@ -34,7 +34,10 @@ This guide covers:
    - **Value:** *(paste your Google Apps Script Web App URL)*
 4. Click **Deploy**.
    - Within ~30 seconds your site will be live at `https://mark-man-tailors.vercel.app` (or your assigned Vercel URL).
-5. **Test live:**
+5. *(Optional — Website Analytics & Search Console):*
+   - In your **Vercel Project Dashboard**, open the **Analytics** tab → click **Enable**, and open **Speed Insights** → click **Enable**.
+   - Create a free **Google Analytics 4** Web stream at [analytics.google.com](https://analytics.google.com) for your live URL, copy the `G-XXXXXXXXXX` Measurement ID, add it in Vercel **Settings → Environment Variables** as `VITE_GA_MEASUREMENT_ID`, and **Redeploy**.
+6. **Test live:**
    - Open the site, book a fitting slot (e.g., `04:30 PM`), and confirm.
    - Check your **Google Calendar** (the event appears automatically), your **Google Sheet** (row logged in `All Requests`), and **Gmail** (email alert received).
    - Reload the website and select that same date—`04:30 PM` now appears **Booked** and locked so no second client can clash!

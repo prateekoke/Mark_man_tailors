@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowUpRight, Clock, Layers } from 'lucide-react';
 import { OCCASIONS, OccasionItem } from '../data/atelierData';
+import { PictureImage } from './PictureImage';
 
 interface OccasionShowcaseProps {
   onCommissionLook: (item: OccasionItem) => void;
@@ -79,7 +80,7 @@ export const OccasionShowcase: React.FC<OccasionShowcaseProps> = ({ onCommission
             >
               {/* Image Canvas */}
               <div className="relative aspect-[3/3.65] w-full rounded-[1.35rem] overflow-hidden bg-[#EAE3D5]">
-                <img
+                <PictureImage
                   src={item.image}
                   alt={item.title}
                   loading="lazy"

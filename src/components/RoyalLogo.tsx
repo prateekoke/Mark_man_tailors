@@ -12,7 +12,7 @@ interface RoyalLogoProps {
  */
 export const RoyalLogo: React.FC<RoyalLogoProps> = ({ compact = false, className = '' }) => {
   return (
-    <div className={`inline-flex items-center gap-3 select-none ${className}`}>
+    <div className={`inline-flex items-center gap-2 sm:gap-3 select-none ${className}`}>
       <svg
         width={compact ? 34 : 40}
         height={compact ? 34 : 40}
@@ -20,7 +20,9 @@ export const RoyalLogo: React.FC<RoyalLogoProps> = ({ compact = false, className
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
-        className="shrink-0 transition-transform duration-500 group-hover:scale-[1.03]"
+        className={`shrink-0 transition-transform duration-500 group-hover:scale-[1.03] ${
+          compact ? 'w-[34px] h-[34px]' : 'w-8 h-8 sm:w-10 sm:h-10'
+        }`}
       >
         {/* Outer octagonal architectural frame */}
         <path
@@ -71,11 +73,11 @@ export const RoyalLogo: React.FC<RoyalLogoProps> = ({ compact = false, className
       </svg>
 
       <div className="flex flex-col leading-none">
-        <span className="font-serif-editorial text-[1.12rem] sm:text-[1.35rem] font-semibold tracking-[0.14em] text-[#1A1714] uppercase whitespace-nowrap">
+        <span className="font-serif-editorial text-[1rem] sm:text-[1.35rem] font-semibold tracking-[0.11em] sm:tracking-[0.14em] text-[#1A1714] uppercase whitespace-nowrap">
           Mark Man
         </span>
         {!compact && (
-          <span className="hidden min-[390px]:block font-sans-ui text-[9px] font-semibold tracking-[0.26em] text-[#9B7843] uppercase mt-1 whitespace-nowrap">
+          <span className="hidden min-[360px]:block font-sans-ui text-[7.5px] sm:text-[9px] font-semibold tracking-[0.14em] sm:tracking-[0.26em] text-[#9B7843] uppercase mt-1 whitespace-nowrap">
             Tailors · Est. Kanpur
           </span>
         )}

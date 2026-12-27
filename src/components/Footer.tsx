@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowUpRight, Check, Loader2, MapPin } from 'lucide-react';
 import { RoyalLogo } from './RoyalLogo';
 import { SHOP_INFO } from '../data/atelierData';
+import { trackEvent } from '../utils/analytics';
 
 const WEBHOOK_URL = (import.meta.env.VITE_ATELIER_WEBHOOK_URL || '').trim();
 
@@ -34,6 +35,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenModal, onNavigate }) => {
 
     setSubscribeError('');
     if (!WEBHOOK_URL) {
+      trackEvent('dispatch_list_joined', { synced_live: false });
       setSubscribed(true);
       setNewsletterEmail('');
       return;
@@ -51,6 +53,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenModal, onNavigate }) => {
         setSubscribeError(json.error || 'Could not save your email. Please try again.');
         return;
       }
+      trackEvent('dispatch_list_joined', { synced_live: true });
       setSubscribed(true);
       setNewsletterEmail('');
     } catch {
@@ -75,7 +78,8 @@ export const Footer: React.FC<FooterProps> = ({ onOpenModal, onNavigate }) => {
             <a
               href={SHOP_INFO.mapUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
+              onClick={() => trackEvent('google_maps_clicked', { location: 'footer_address' })}
               className="mt-4 inline-flex items-start gap-2 font-sans-ui text-[12.5px] text-[#575048] hover:text-[#9B7843] transition-colors"
             >
               <MapPin className="w-4 h-4 text-[#9B7843] shrink-0 mt-0.5" />
@@ -105,6 +109,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenModal, onNavigate }) => {
                   <input
                     type="email"
                     required
+                    maxLength={160}
                     value={newsletterEmail}
                     onChange={(e) => setNewsletterEmail(e.target.value)}
                     placeholder="Enter your email address"
@@ -137,7 +142,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenModal, onNavigate }) => {
           aria-hidden="true"
           className="py-10 sm:py-14 flex justify-center select-none overflow-hidden"
         >
-          <p className="font-serif-editorial font-semibold tracking-[0.08em] uppercase text-[11vw] lg:text-[8.6rem] leading-none text-[#1A1714]/[0.075] whitespace-nowrap">
+          <p className="w-full text-center font-serif-editorial font-semibold tracking-[0.055em] uppercase text-[clamp(1.55rem,6.8vw,6.4rem)] leading-none text-[#1A1714]/[0.075] whitespace-nowrap">
             MARK MAN TAILORS
           </p>
         </div>
@@ -290,7 +295,8 @@ export const Footer: React.FC<FooterProps> = ({ onOpenModal, onNavigate }) => {
             <a
               href={SHOP_INFO.mapUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
+              onClick={() => trackEvent('google_maps_clicked', { location: 'footer_directions' })}
               className="mt-3 inline-flex items-center gap-1 font-sans-ui text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9B7843] hover:text-[#1A1714]"
             >
               <span>Directions</span>

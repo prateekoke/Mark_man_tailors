@@ -1,22 +1,39 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
+import { Analytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { MillMarquee } from './components/MillMarquee';
 import { ScrollStatement } from './components/ScrollStatement';
 import { OccasionShowcase } from './components/OccasionShowcase';
-import { BespokeConfigurator } from './components/BespokeConfigurator';
 import { CraftsmanshipSection } from './components/CraftsmanshipSection';
 import { ProcessSection } from './components/ProcessSection';
 import { ImportedFabricsSection } from './components/ImportedFabricsSection';
 import { ServicesSection } from './components/ServicesSection';
 import { ClientNotesSection } from './components/ClientNotesSection';
-import { BookingSection } from './components/BookingSection';
 import { VisitAtelierSection } from './components/VisitAtelierSection';
 import { Footer } from './components/Footer';
-import { AtelierModals } from './components/AtelierModals';
 import { BookingMode } from './components/AtelierBookingWidget';
 import { OccasionItem } from './data/atelierData';
+import { trackEvent } from './utils/analytics';
+
+const loadConfigurator = () =>
+  import('./components/BespokeConfigurator').then((m) => ({ default: m.BespokeConfigurator }));
+const loadBookingSection = () =>
+  import('./components/BookingSection').then((m) => ({ default: m.BookingSection }));
+const loadAtelierModals = () =>
+  import('./components/AtelierModals').then((m) => ({ default: m.AtelierModals }));
+
+const BespokeConfigurator = lazy(loadConfigurator);
+const BookingSection = lazy(loadBookingSection);
+const AtelierModals = lazy(loadAtelierModals);
+
+const SectionFallback = ({ id, bgClass }: { id: string; bgClass: string }) => (
+  <section id={id} aria-busy="true" className={`py-20 sm:py-28 px-4 sm:px-8 ${bgClass}`}>
+    <div className="mx-auto max-w-[1380px] min-h-[540px] rounded-[2rem] bg-[#FAF8F3]/60 border border-[#1A1714]/8 animate-pulse" />
+  </section>
+);
 
 export function App() {
   const [modalOpen, setModalOpen] = useState(false);
@@ -50,6 +67,27 @@ export function App() {
       lenis.destroy();
       lenisRef.current = null;
     };
+  }, []);
+
+  // Warm lazy-loaded interactive bundles silently during browser idle time
+  useEffect(() => {
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const preloadChunks = () => {
+      void loadConfigurator();
+      void loadBookingSection();
+      void loadAtelierModals();
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(preloadChunks, { timeout: 1800 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+
+    const timer = window.setTimeout(preloadChunks, 1100);
+    return () => window.clearTimeout(timer);
   }, []);
 
   // Lock background scroll & pause Lenis cleanly when modal or side drawer is open
@@ -116,12 +154,18 @@ export function App() {
   }, []);
 
   const handleOpenModal = (mode: BookingMode, prefill?: string) => {
+    trackEvent('open_concierge_modal', { mode, has_prefill: Boolean(prefill) });
     setModalMode(mode);
     setPrefillNote(prefill ?? '');
     setModalOpen(true);
   };
 
   const handleCommissionLook = (item: OccasionItem) => {
+    trackEvent('occasion_commission_clicked', {
+      occasion_id: item.id,
+      title: item.title,
+      category: item.category,
+    });
     handleOpenModal(
       'custom',
       `Interested in commissioning: ${item.title} (${item.cloth} · ${item.mill}). Target timeline: ${item.turnaround}.`
@@ -146,31 +190,40 @@ export function App() {
         <MillMarquee />
         <ScrollStatement onOpenModal={handleOpenModal} />
         <OccasionShowcase onCommissionLook={handleCommissionLook} />
-        <BespokeConfigurator onSendConfigBrief={handleConfigBrief} />
+        <Suspense fallback={<SectionFallback id="configurator" bgClass="bg-[#F3EFE6]/70 border-y border-[#1A1714]/10" />}>
+          <BespokeConfigurator onSendConfigBrief={handleConfigBrief} />
+        </Suspense>
         <CraftsmanshipSection onOpenModal={handleOpenModal} />
         <ImportedFabricsSection onOpenModal={handleOpenModal} />
         <ProcessSection />
         <ServicesSection onOpenModal={handleOpenModal} />
         <ClientNotesSection />
-        <BookingSection
-          calendarVersion={calendarVersion}
-          onBookingConfirmed={() => setCalendarVersion((v) => v + 1)}
-        />
+        <Suspense fallback={<SectionFallback id="book" bgClass="bg-[#F3EFE6]/70 border-y border-[#1A1714]/10" />}>
+          <BookingSection
+            calendarVersion={calendarVersion}
+            onBookingConfirmed={() => setCalendarVersion((v) => v + 1)}
+          />
+        </Suspense>
         <VisitAtelierSection />
       </main>
 
       <Footer onOpenModal={handleOpenModal} onNavigate={scrollToSection} />
 
-      <AtelierModals
-        modalOpen={modalOpen}
-        modalMode={modalMode}
-        prefillNote={prefillNote}
-        onModeChange={setModalMode}
-        onCloseModal={() => setModalOpen(false)}
-        onOpenModal={handleOpenModal}
-        calendarVersion={calendarVersion}
-        onBookingConfirmed={() => setCalendarVersion((v) => v + 1)}
-      />
+      <Suspense fallback={null}>
+        <AtelierModals
+          modalOpen={modalOpen}
+          modalMode={modalMode}
+          prefillNote={prefillNote}
+          onModeChange={setModalMode}
+          onCloseModal={() => setModalOpen(false)}
+          onOpenModal={handleOpenModal}
+          calendarVersion={calendarVersion}
+          onBookingConfirmed={() => setCalendarVersion((v) => v + 1)}
+        />
+      </Suspense>
+
+      <Analytics />
+      <SpeedInsights />
     </div>
   );
 }

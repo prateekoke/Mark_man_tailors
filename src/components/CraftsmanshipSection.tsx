@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { assetUrl, CRAFT_PILLARS } from '../data/atelierData';
+import { PictureImage } from './PictureImage';
 
 interface CraftsmanshipSectionProps {
   onOpenModal: (mode: 'booking' | 'call' | 'custom' | 'swatches', prefill?: string) => void;
@@ -26,7 +27,7 @@ export const CraftsmanshipSection: React.FC<CraftsmanshipSectionProps> = ({ onOp
           <div className="lg:col-span-6">
             <div className="relative rounded-[2rem] bg-[#F3EFE6] border border-[#1A1714]/10 p-4 sm:p-5 shadow-[0_24px_60px_-24px_rgba(26,23,20,0.12)]">
               <div className="relative aspect-[3/3.4] rounded-[1.5rem] overflow-hidden bg-[#EAE3D5]">
-                <img
+                <PictureImage
                   src={assetUrl('images/craft-atelier.jpg')}
                   alt="Master tailor hands hand-felling an Italian wool lapel on a teak cutting table"
                   loading="lazy"
