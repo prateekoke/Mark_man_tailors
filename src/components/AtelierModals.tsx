@@ -3,6 +3,7 @@ import { ArrowUpRight, Calendar, PhoneCall, Scissors, Sparkles, X } from 'lucide
 import { AtelierBookingWidget, BookingMode } from './AtelierBookingWidget';
 import { SHOP_INFO } from '../data/atelierData';
 import { RoyalLogo } from './RoyalLogo';
+import { trackEvent } from '../utils/analytics';
 
 interface AtelierModalsProps {
   modalOpen: boolean;
@@ -16,9 +17,9 @@ interface AtelierModalsProps {
 }
 
 /**
- * 1. Appropriate Luxury CTA Pop-Up:
- *    Gracefully invites the visitor after exploring ~38% of the page (or on exit intent),
- *    staying light, editorial, and dismissible—never spammy.
+ * 1. Arrival & Scroll Luxury CTA Pop-Up:
+ *    Gracefully invites visitors ~2 seconds after arriving on the website (or on
+ *    early scroll), staying light, editorial, and dismissible—never spammy.
  * 2. Persistent Minimal Floating Atelier Concierge Pill
  * 3. Full Unified Concierge Sheet Modal (Vonder-inspired rounded top sheet)
  */
@@ -36,20 +37,32 @@ export const AtelierModals: React.FC<AtelierModalsProps> = ({
   const [ctaDismissed, setCtaDismissed] = useState(false);
 
   useEffect(() => {
-    if (ctaDismissed || modalOpen) return;
+    if (ctaDismissed || modalOpen || ctaPopupVisible) return;
 
+    const showPopup = (trigger: 'arrival' | 'scroll') => {
+      setCtaPopupVisible(true);
+      trackEvent('cta_popup_shown', { trigger });
+    };
+
+    // Pop up gracefully shortly after visitor arrives at the website (~1.8s)
+    const arrivalTimer = window.setTimeout(() => {
+      showPopup('arrival');
+    }, 1800);
+
+    // Or appear immediately if they start scrolling down right away
     const onScroll = () => {
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (docHeight <= 0) return;
-      const ratio = window.scrollY / docHeight;
-      if (ratio > 0.36) {
-        setCtaPopupVisible(true);
+      if (window.scrollY > 140) {
+        window.clearTimeout(arrivalTimer);
+        showPopup('scroll');
       }
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [ctaDismissed, modalOpen]);
+    return () => {
+      window.clearTimeout(arrivalTimer);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [ctaDismissed, modalOpen, ctaPopupVisible]);
 
   const dismissPopup = () => {
     setCtaPopupVisible(false);
@@ -63,7 +76,7 @@ export const AtelierModals: React.FC<AtelierModalsProps> = ({
         <div
           role="dialog"
           aria-label="Private Atelier Concierge Invitation"
-          className="fixed bottom-20 right-4 sm:right-6 z-40 w-[calc(100%-32px)] max-w-[375px] rounded-[1.75rem] bg-[#FAF8F3]/96 backdrop-blur-xl border border-[#9B7843]/45 p-5 shadow-[0_28px_70px_-18px_rgba(26,23,20,0.28)] transition-all duration-300"
+          className="cta-popup-enter fixed bottom-20 right-4 sm:right-6 z-40 w-[calc(100%-32px)] max-w-[375px] rounded-[1.75rem] bg-[#FAF8F3] border border-[#9B7843]/50 p-5 shadow-[0_28px_70px_-14px_rgba(26,23,20,0.32)]"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="inline-flex items-center gap-2 rounded-full bg-[#F3EFE6] border border-[#9B7843]/30 px-3 py-1">

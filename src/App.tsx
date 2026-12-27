@@ -75,19 +75,28 @@ export function App() {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
     };
+    const modalTimer = window.setTimeout(() => {
+      void loadAtelierModals();
+    }, 350);
+
     const preloadChunks = () => {
       void loadConfigurator();
       void loadBookingSection();
-      void loadAtelierModals();
     };
 
     if (typeof win.requestIdleCallback === 'function') {
-      const id = win.requestIdleCallback(preloadChunks, { timeout: 1800 });
-      return () => win.cancelIdleCallback?.(id);
+      const id = win.requestIdleCallback(preloadChunks, { timeout: 1500 });
+      return () => {
+        window.clearTimeout(modalTimer);
+        win.cancelIdleCallback?.(id);
+      };
     }
 
-    const timer = window.setTimeout(preloadChunks, 1100);
-    return () => window.clearTimeout(timer);
+    const timer = window.setTimeout(preloadChunks, 900);
+    return () => {
+      window.clearTimeout(modalTimer);
+      window.clearTimeout(timer);
+    };
   }, []);
 
   // Lock background scroll & pause Lenis cleanly when modal or side drawer is open

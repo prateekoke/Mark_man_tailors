@@ -119,12 +119,30 @@
   opacity: 0.24 !important;
 }
 
+@keyframes ctaPopupIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.cta-popup-enter {
+  animation: ctaPopupIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee {
     animation: none;
   }
   .word-roll-inner {
     transition: none;
+  }
+  .cta-popup-enter {
+    animation: none;
   }
 }
 
