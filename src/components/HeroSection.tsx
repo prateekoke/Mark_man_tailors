@@ -150,7 +150,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
               </span>
             </div>
 
-            <h1 className="font-serif-editorial text-[3.15rem] sm:text-[4.4rem] xl:text-[5.25rem] font-normal leading-[0.98] tracking-[-0.025em] text-[#1A1714]">
+            {/* Architectural Editorial Entrance Line on Hero Heading */}
+            <h1 className="hero-fade-up font-serif-editorial text-[3.15rem] sm:text-[4.4rem] xl:text-[5.25rem] font-normal leading-[0.98] tracking-[-0.025em] text-[#1A1714]">
               Cut for the{' '}
               <span className="italic font-light text-[#9B7843]">moment.</span>
               <br />
@@ -289,7 +290,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
               {/* Plane 4B: Bottom Floating Frosted Atelier Telemetry Card (Moves with foreground parallax) */}
               <div
                 ref={fgCardRef}
-                className="absolute -bottom-2 sm:bottom-4 left-2 right-2 sm:left-auto sm:-left-6 sm:w-[325px] z-30 rounded-2xl bg-[#FAF8F3]/94 backdrop-blur-xl border border-[#1A1714]/12 p-4 shadow-[0_20px_50px_-14px_rgba(26,23,20,0.22)] will-change-transform"
+                className="absolute -bottom-2 sm:bottom-4 left-2 right-2 sm:left-auto sm:-left-6 sm:w-[325px] z-30 rounded-2xl bg-[#FAF8F3]/95 backdrop-blur-xl border border-[#9B7843]/30 p-4 shadow-[0_22px_55px_-14px_rgba(26,23,20,0.25)] will-change-transform"
               >
                 <div className="flex items-center justify-between gap-2 mb-1.5">
                   <span className="inline-flex items-center gap-1.5 font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#9B7843]">

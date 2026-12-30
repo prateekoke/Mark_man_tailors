@@ -4,6 +4,7 @@ import { AtelierBookingWidget, BookingMode } from './AtelierBookingWidget';
 import { SHOP_INFO } from '../data/atelierData';
 import { RoyalLogo } from './RoyalLogo';
 import { trackEvent } from '../utils/analytics';
+import { MagneticWrap } from './ui/LuxuryPrimitives';
 
 interface AtelierModalsProps {
   modalOpen: boolean;
@@ -147,17 +148,19 @@ export const AtelierModals: React.FC<AtelierModalsProps> = ({
       {/* Persistent Subtle Floating Quick-Concierge Pill */}
       {!modalOpen && (
         <div className="fixed bottom-4 right-4 sm:right-6 z-40">
-          <button
-            type="button"
-            onClick={() => onOpenModal('booking')}
-            className="group inline-flex items-center gap-2.5 rounded-full bg-[#FAF8F3]/95 backdrop-blur-md border border-[#1A1714]/15 px-4 py-2.5 shadow-[0_14px_35px_-10px_rgba(26,23,20,0.22)] hover:border-[#9B7843] transition-all cursor-pointer"
-          >
-            <span className="w-2 h-2 rounded-full bg-[#9B7843] animate-pulse" />
-            <span className="font-sans-ui text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#1A1714]">
-              Book / Custom Stitch
-            </span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#9B7843] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-          </button>
+          <MagneticWrap strength={0.1}>
+            <button
+              type="button"
+              onClick={() => onOpenModal('booking')}
+              className="luxury-sheen group inline-flex items-center gap-2.5 rounded-full bg-[#FAF8F3]/95 backdrop-blur-md border border-[#9B7843]/35 px-4 py-2.5 shadow-[0_14px_35px_-10px_rgba(26,23,20,0.22)] hover:border-[#9B7843] transition-all cursor-pointer"
+            >
+              <span className="w-2 h-2 rounded-full bg-[#9B7843] animate-pulse" />
+              <span className="font-sans-ui text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#1A1714]">
+                Book / Custom Stitch
+              </span>
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#9B7843] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+            </button>
+          </MagneticWrap>
         </div>
       )}
 
@@ -175,7 +178,7 @@ export const AtelierModals: React.FC<AtelierModalsProps> = ({
           />
           <div
             data-lenis-prevent
-            className="relative z-10 w-full max-w-[780px] max-h-[90vh] overflow-y-auto overscroll-contain atelier-scroll rounded-t-[2rem] sm:rounded-[2rem] bg-[#FAF8F3] border border-[#1A1714]/12 p-5 sm:p-8 shadow-2xl"
+            className="hero-fade-up relative z-10 w-full max-w-[780px] max-h-[90vh] overflow-y-auto overscroll-contain atelier-scroll rounded-t-[2rem] sm:rounded-[2rem] bg-[#FAF8F3] border border-[#1A1714]/12 p-5 sm:p-8 shadow-2xl"
           >
             <div className="flex items-center justify-between gap-4 pb-5 mb-6 border-b border-[#1A1714]/10">
               <RoyalLogo compact />

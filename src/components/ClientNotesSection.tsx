@@ -1,6 +1,7 @@
 import React from 'react';
 import { Quote, Star } from 'lucide-react';
 import { CLIENT_NOTES } from '../data/atelierData';
+import { SpotlightCard } from './ui/LuxuryPrimitives';
 
 export const ClientNotesSection: React.FC = () => {
   return (
@@ -31,13 +32,15 @@ export const ClientNotesSection: React.FC = () => {
 
         <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
           {CLIENT_NOTES.map((note) => (
-            <article
+            <SpotlightCard
               key={note.author}
-              className="flex flex-col justify-between rounded-[1.75rem] bg-[#F3EFE6]/70 border border-[#1A1714]/10 p-7 sm:p-8 hover:bg-[#FAF8F3] hover:border-[#9B7843]/40 transition-all duration-300"
+              className="group flex flex-col justify-between rounded-[1.75rem] bg-[#F3EFE6]/70 border border-[#1A1714]/10 p-7 sm:p-8 hover:bg-[#FAF8F3] hover:border-[#9B7843]/45 hover:-translate-y-0.5 hover:shadow-[0_24px_55px_-20px_rgba(26,23,20,0.14)] transition-all duration-300"
             >
               <div>
                 <div className="flex items-center justify-between mb-6">
-                  <Quote className="w-6 h-6 text-[#9B7843]/70" />
+                  <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#FAF8F3] border border-[#9B7843]/30">
+                    <Quote className="w-4 h-4 text-[#9B7843]" />
+                  </span>
                   <span className="rounded-full bg-[#FAF8F3] border border-[#1A1714]/10 px-3 py-1 font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#575048]">
                     {note.garment}
                   </span>
@@ -48,13 +51,18 @@ export const ClientNotesSection: React.FC = () => {
                 </p>
               </div>
 
-              <div className="mt-8 pt-4 border-t border-[#1A1714]/10">
-                <p className="font-sans-ui text-[13px] font-semibold text-[#1A1714]">
-                  {note.author}
-                </p>
-                <p className="font-sans-ui text-[11.5px] text-[#7B7368] mt-0.5">{note.context}</p>
+              <div className="mt-8 pt-4 border-t border-[#1A1714]/10 flex items-center justify-between gap-3">
+                <div>
+                  <p className="font-sans-ui text-[13px] font-semibold text-[#1A1714]">
+                    {note.author}
+                  </p>
+                  <p className="font-sans-ui text-[11.5px] text-[#7B7368] mt-0.5">{note.context}</p>
+                </div>
+                <span className="font-sans-ui text-[9px] font-semibold uppercase tracking-[0.16em] text-[#9B7843]">
+                  Verified Client
+                </span>
               </div>
-            </article>
+            </SpotlightCard>
           ))}
         </div>
       </div>

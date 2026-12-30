@@ -172,6 +172,7 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
   const [shadeId, setShadeId] = useState(CONFIGURATOR_SHADES[0].id);
   const [lapelId, setLapelId] = useState(CONFIGURATOR_LAPELS[1].id);
   const [angleIdx, setAngleIdx] = useState(0);
+  const [lensZoom, setLensZoom] = useState<number>(2.6);
 
   const activeSilhouette = CONFIGURATOR_SILHOUETTES[silhouetteIdx];
   const activeCloth = CONFIGURATOR_CLOTHS.find((c) => c.id === clothId) ?? CONFIGURATOR_CLOTHS[0];
@@ -261,17 +262,20 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
           <div className="lg:col-span-5 flex flex-col rounded-[2rem] bg-[#FAF8F3] border border-[#1A1714]/10 p-4 sm:p-5 shadow-[0_24px_60px_-24px_rgba(26,23,20,0.12)]">
             <div className="relative flex-1 min-h-[450px] rounded-[1.5rem] overflow-hidden bg-[#EAE3D5]">
               {activeAngle.id === 'macro' ? (
-                /* ANGLE 05: INTERACTIVE 2.3× OPTICAL LOUPE MACRO CLOTH CLOSE-UP + SPEC SHEET */
+                /* ANGLE 05: INTERACTIVE OPTICAL LOUPE MACRO CLOTH CLOSE-UP + SPEC SHEET */
                 <ClothOpticalLens
                   imageSrc={activeCloth.macroImage}
+                  imageAlt={`${activeCloth.name} macro cloth texture in ${activeShade.name}`}
                   tintHex={activeShade.tintHex}
                   brightnessFilter={
                     activeShade.id === 'ivory' || activeShade.id === 'sand'
                       ? 'brightness(1.06) contrast(1.06)'
                       : 'brightness(0.95) contrast(1.12)'
                   }
+                  imageScale={1.05}
                   specular={isSilkOrVelvet}
-                  zoom={2.35}
+                  zoom={lensZoom}
+                  bottomSafeHeight={188}
                   className="w-full h-full isolate overflow-hidden"
                 >
                   <PictureImage
@@ -304,15 +308,25 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                     />
                   )}
 
-                  {/* Subtle Loupe Hover Cue */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none hidden sm:flex absolute top-14 right-4 z-20 items-center gap-1.5 rounded-full bg-[#1A1714]/65 backdrop-blur-sm border border-[#FAF8F3]/25 px-3 py-1"
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#C4A26B]" />
-                    <span className="font-sans-ui text-[9px] font-semibold uppercase tracking-[0.14em] text-[#FAF8F3]">
-                      Hover to 2.4× Inspect Weave
+                  {/* Interactive Loupe Magnification Controls + Hover Cue */}
+                  <div className="absolute top-14 right-4 z-30 flex items-center gap-1.5 rounded-full bg-[#FAF8F3]/92 backdrop-blur-md border border-[#1A1714]/12 p-1 shadow-sm">
+                    <span className="hidden sm:inline px-2 font-sans-ui text-[8.5px] font-semibold uppercase tracking-[0.12em] text-[#575048]">
+                      Zoom
                     </span>
+                    {[2.2, 2.6, 3.2].map((z) => (
+                      <button
+                        key={z}
+                        type="button"
+                        onClick={() => setLensZoom(z)}
+                        className={`rounded-full px-2 py-0.5 font-sans-ui text-[9px] font-semibold transition-colors cursor-pointer ${
+                          lensZoom === z
+                            ? 'bg-[#1A1714] text-[#FAF8F3]'
+                            : 'text-[#575048] hover:text-[#1A1714]'
+                        }`}
+                      >
+                        {z}×
+                      </button>
+                    ))}
                   </div>
 
                   {/* Embedded Mill Specification Card Inside Close-Up */}
@@ -365,10 +379,12 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                   </div>
                 </ClothOpticalLens>
               ) : activeAngle.id === 'craft' ? (
-                /* ANGLE 04: HAND-FELLED TAILORING DETAIL WITH 2.2× OPTICAL LOUPE */
+                /* ANGLE 04: HAND-FELLED TAILORING DETAIL WITH OPTICAL LOUPE */
                 <ClothOpticalLens
                   imageSrc={assetUrl('images/craft-atelier.jpg')}
-                  zoom={2.2}
+                  imageAlt={`Hand-felled lapel and seam finish for ${activeSilhouette.name}`}
+                  zoom={lensZoom}
+                  bottomSafeHeight={115}
                   className="w-full h-full overflow-hidden"
                 >
                   <PictureImage

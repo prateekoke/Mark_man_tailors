@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 /**
  * Hairline 2px Antique-Gold Scroll Reading Thread tucked neatly inside the navbar pill.
@@ -55,7 +55,7 @@ interface NumberTickerProps {
 }
 
 /**
- * Magic UI-inspired NumberTicker with IntersectionObserver & reduced-motion support.
+ * Smooth cubic-eased NumberTicker triggered on viewport entry.
  */
 export const NumberTicker: React.FC<NumberTickerProps> = ({
   value,
@@ -173,77 +173,185 @@ export const MagneticWrap: React.FC<MagneticWrapProps> = ({
   );
 };
 
-interface ClothOpticalLensProps {
-  imageSrc: string;
-  tintHex?: string;
-  brightnessFilter?: string;
-  specular?: boolean;
-  zoom?: number;
+interface SpotlightCardProps {
   children: React.ReactNode;
   className?: string;
 }
 
 /**
- * Aceternity UI-inspired interactive Optical Loupe Lens for inspecting cloth weave & stitches.
+ * Soft warm champagne radial spotlight wrapper tailored to ivory surfaces.
+ */
+export const SpotlightCard: React.FC<SpotlightCardProps> = ({ children, className = '' }) => {
+  const cardRef = useRef<HTMLElement | null>(null);
+  const glowRef = useRef<HTMLDivElement | null>(null);
+
+  const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== 'mouse' || !cardRef.current || !glowRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    glowRef.current.style.opacity = '1';
+    glowRef.current.style.background = `radial-gradient(360px circle at ${x}px ${y}px, rgba(196, 162, 107, 0.16), transparent 65%)`;
+  };
+
+  const onPointerLeave = () => {
+    if (glowRef.current) {
+      glowRef.current.style.opacity = '0';
+    }
+  };
+
+  return (
+    <article
+      ref={cardRef}
+      onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
+      className={`relative overflow-hidden ${className}`}
+    >
+      <div
+        ref={glowRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 opacity-0 transition-opacity duration-300"
+      />
+      <div className="relative z-10 flex flex-col justify-between h-full">{children}</div>
+    </article>
+  );
+};
+
+interface ClothOpticalLensProps {
+  imageSrc: string;
+  imageAlt?: string;
+  tintHex?: string;
+  brightnessFilter?: string;
+  imageScale?: number;
+  specular?: boolean;
+  zoom?: number;
+  bottomSafeHeight?: number;
+  children: React.ReactNode;
+  className?: string;
+}
+
+/**
+ * Pixel-Locked Real-Time 2.6x Optical Loupe Lens.
+ * Clones the exact rendered image frame dimensions and scales around origin (0,0) with
+ * transform translate3d(R - cursorX * zoom, R - cursorY * zoom, 0) scale(zoom), ensuring
+ * true optical enlargement of the exact threads right under the pointer at 60fps.
  */
 export const ClothOpticalLens: React.FC<ClothOpticalLensProps> = ({
   imageSrc,
+  imageAlt = '',
   tintHex,
   brightnessFilter,
+  imageScale = 1,
   specular = false,
-  zoom = 2.25,
+  zoom = 2.6,
+  bottomSafeHeight = 165,
   children,
   className = '',
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const [box, setBox] = useState<{ w: number; h: number }>({ w: 480, h: 520 });
   const [hovering, setHovering] = useState(false);
-  const [pos, setPos] = useState<{ x: number; y: number }>({ x: 50, y: 38 });
+  const [cursor, setCursor] = useState<{ x: number; y: number }>({ x: 240, y: 180 });
   const webpSrc = imageSrc.replace(/\.(jpe?g|png)(\?.*)?$/i, '.webp$2');
 
-  const updatePos = useCallback((clientX: number, clientY: number) => {
+  const measure = useCallback(() => {
     const el = containerRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const xPct = Math.max(8, Math.min(92, ((clientX - rect.left) / rect.width) * 100));
-    const yPct = Math.max(8, Math.min(92, ((clientY - rect.top) / rect.height) * 100));
-    setPos({ x: xPct, y: yPct });
+    if (rect.width > 0 && rect.height > 0) {
+      setBox({ w: rect.width, h: rect.height });
+    }
   }, []);
+
+  useLayoutEffect(() => {
+    measure();
+    const el = containerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => measure());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [measure]);
+
+  const updateCursor = useCallback(
+    (clientX: number, clientY: number) => {
+      const el = containerRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+
+      // Avoid covering interactive/readable spec card near the bottom
+      if (bottomSafeHeight > 0 && y > rect.height - bottomSafeHeight) {
+        setHovering(false);
+        return;
+      }
+
+      setBox((prev) =>
+        Math.abs(prev.w - rect.width) > 1 || Math.abs(prev.h - rect.height) > 1
+          ? { w: rect.width, h: rect.height }
+          : prev
+      );
+      setCursor({
+        x: Math.max(0, Math.min(rect.width, x)),
+        y: Math.max(0, Math.min(rect.height, y)),
+      });
+      setHovering(true);
+    },
+    [bottomSafeHeight]
+  );
+
+  const loupeSize = 152;
+  const radius = loupeSize / 2;
 
   return (
     <div
       ref={containerRef}
-      onPointerEnter={(e) => {
-        setHovering(true);
-        updatePos(e.clientX, e.clientY);
-      }}
-      onPointerMove={(e) => updatePos(e.clientX, e.clientY)}
+      onPointerEnter={(e) => updateCursor(e.clientX, e.clientY)}
+      onPointerMove={(e) => updateCursor(e.clientX, e.clientY)}
       onPointerLeave={() => setHovering(false)}
-      className={`relative cursor-crosshair ${className}`}
+      className={`relative cursor-crosshair touch-pan-y ${className}`}
     >
       {children}
 
-      {/* Floating Gold-Rimmed Magnifying Optical Loupe */}
+      {/* Real-Time Optical Brass Magnifying Loupe */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute z-10 w-28 h-28 sm:w-32 sm:h-32 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#C4A26B] bg-[#FAF8F3] shadow-[0_20px_45px_-12px_rgba(26,23,20,0.45)] overflow-hidden transition-opacity duration-200 ${
+        className={`pointer-events-none absolute z-30 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#C4A26B] bg-[#FAF8F3] shadow-[0_24px_55px_-12px_rgba(26,23,20,0.55),inset_0_0_18px_rgba(26,23,20,0.18)] overflow-hidden transition-opacity duration-150 ${
           hovering ? 'opacity-100' : 'opacity-0'
         }`}
         style={{
-          left: `${pos.x}%`,
-          top: `${pos.y}%`,
+          width: `${loupeSize}px`,
+          height: `${loupeSize}px`,
+          left: `${cursor.x}px`,
+          top: `${cursor.y}px`,
         }}
       >
+        {/* Pixel-Exact Scaled Twin Stage */}
         <div
-          className="w-full h-full relative"
+          className="absolute left-0 top-0 pointer-events-none origin-top-left"
           style={{
-            backgroundImage: `image-set(url("${webpSrc}") type("image/webp"), url("${imageSrc}") type("image/jpeg"))`,
-            backgroundSize: `${zoom * 100}%`,
-            backgroundPosition: `${pos.x}% ${pos.y}%`,
-            backgroundRepeat: 'no-repeat',
-            filter: brightnessFilter,
+            width: `${box.w}px`,
+            height: `${box.h}px`,
+            transform: `translate3d(${(radius - cursor.x * zoom).toFixed(2)}px, ${(
+              radius -
+              cursor.y * zoom
+            ).toFixed(2)}px, 0) scale(${zoom})`,
           }}
         >
+          <picture className="contents">
+            <source srcSet={webpSrc} type="image/webp" />
+            <img
+              src={imageSrc}
+              alt={imageAlt}
+              className="w-full h-full object-cover"
+              style={{
+                filter: brightnessFilter,
+                transform: imageScale !== 1 ? `scale(${imageScale})` : undefined,
+              }}
+            />
+          </picture>
           {tintHex && (
             <div
               className="absolute inset-0"
@@ -261,7 +369,20 @@ export const ClothOpticalLens: React.FC<ClothOpticalLensProps> = ({
             />
           )}
         </div>
-        <span className="absolute bottom-1.5 left-1/2 -translate-x-1/2 rounded-full bg-[#1A1714]/80 px-2 py-0.5 font-sans-ui text-[8px] font-semibold uppercase tracking-[0.16em] text-[#FAF8F3] whitespace-nowrap">
+
+        {/* Glass Curvature Glint & Delicate Brass Reticle */}
+        <div
+          className="pointer-events-none absolute inset-0 rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle at 28% 24%, rgba(255,255,255,0.26) 0%, rgba(255,255,255,0.03) 45%, rgba(26,23,20,0.14) 100%)',
+          }}
+        />
+        <span className="pointer-events-none absolute left-1/2 top-1.5 -translate-x-1/2 w-[1px] h-2 bg-[#C4A26B]/75" />
+        <span className="pointer-events-none absolute left-1/2 bottom-1.5 -translate-x-1/2 w-[1px] h-2 bg-[#C4A26B]/75" />
+        <span className="pointer-events-none absolute top-1/2 left-1.5 -translate-y-1/2 h-[1px] w-2 bg-[#C4A26B]/75" />
+        <span className="pointer-events-none absolute top-1/2 right-1.5 -translate-y-1/2 h-[1px] w-2 bg-[#C4A26B]/75" />
+        <span className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-[#1A1714]/82 px-2 py-0.5 font-sans-ui text-[8px] font-semibold uppercase tracking-[0.16em] text-[#FAF8F3] whitespace-nowrap">
           {zoom.toFixed(1)}× Loupe
         </span>
       </div>
