@@ -17,6 +17,7 @@ import {
   CONFIGURATOR_SILHOUETTES,
 } from '../data/atelierData';
 import { PictureImage } from './PictureImage';
+import { ClothOpticalLens } from './ui/LuxuryPrimitives';
 import { trackEvent } from '../utils/analytics';
 
 interface BespokeConfiguratorProps {
@@ -260,8 +261,19 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
           <div className="lg:col-span-5 flex flex-col rounded-[2rem] bg-[#FAF8F3] border border-[#1A1714]/10 p-4 sm:p-5 shadow-[0_24px_60px_-24px_rgba(26,23,20,0.12)]">
             <div className="relative flex-1 min-h-[450px] rounded-[1.5rem] overflow-hidden bg-[#EAE3D5]">
               {activeAngle.id === 'macro' ? (
-                /* ANGLE 05: HIGH-QUALITY MACRO CLOTH CLOSE-UP WITH EMBEDDED SPEC SHEET */
-                <div className="relative w-full h-full isolate overflow-hidden">
+                /* ANGLE 05: INTERACTIVE 2.3× OPTICAL LOUPE MACRO CLOTH CLOSE-UP + SPEC SHEET */
+                <ClothOpticalLens
+                  imageSrc={activeCloth.macroImage}
+                  tintHex={activeShade.tintHex}
+                  brightnessFilter={
+                    activeShade.id === 'ivory' || activeShade.id === 'sand'
+                      ? 'brightness(1.06) contrast(1.06)'
+                      : 'brightness(0.95) contrast(1.12)'
+                  }
+                  specular={isSilkOrVelvet}
+                  zoom={2.35}
+                  className="w-full h-full isolate overflow-hidden"
+                >
                   <PictureImage
                     src={activeCloth.macroImage}
                     alt={`${activeCloth.name} macro cloth texture in ${activeShade.name}`}
@@ -292,18 +304,19 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                     />
                   )}
 
-                  {/* Optical Macro Loupe Scale Crosshair */}
+                  {/* Subtle Loupe Hover Cue */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-14 right-5 w-16 h-16 rounded-full border border-[#FAF8F3]/60 flex items-center justify-center"
+                    className="pointer-events-none hidden sm:flex absolute top-14 right-4 z-20 items-center gap-1.5 rounded-full bg-[#1A1714]/65 backdrop-blur-sm border border-[#FAF8F3]/25 px-3 py-1"
                   >
-                    <span className="text-[8px] font-sans-ui font-semibold uppercase tracking-[0.16em] text-[#FAF8F3]/95 bg-[#1A1714]/55 px-1.5 py-0.5 rounded">
-                      12× Macro
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#C4A26B]" />
+                    <span className="font-sans-ui text-[9px] font-semibold uppercase tracking-[0.14em] text-[#FAF8F3]">
+                      Hover to 2.4× Inspect Weave
                     </span>
                   </div>
 
                   {/* Embedded Mill Specification Card Inside Close-Up */}
-                  <div className="absolute inset-x-3.5 bottom-3.5 rounded-2xl bg-[#FAF8F3]/95 backdrop-blur-xl border border-[#1A1714]/15 p-4 shadow-2xl">
+                  <div className="absolute inset-x-3.5 bottom-3.5 z-20 rounded-2xl bg-[#FAF8F3]/95 backdrop-blur-xl border border-[#1A1714]/15 p-4 shadow-2xl">
                     <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#1A1714]/10">
                       <div className="flex items-center gap-2">
                         <span
@@ -350,17 +363,21 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                       </div>
                     </div>
                   </div>
-                </div>
+                </ClothOpticalLens>
               ) : activeAngle.id === 'craft' ? (
-                /* ANGLE 04: HAND-FELLED TAILORING DETAIL (100% NATURAL STUDIO SHOT) */
-                <div className="relative w-full h-full overflow-hidden">
+                /* ANGLE 04: HAND-FELLED TAILORING DETAIL WITH 2.2× OPTICAL LOUPE */
+                <ClothOpticalLens
+                  imageSrc={assetUrl('images/craft-atelier.jpg')}
+                  zoom={2.2}
+                  className="w-full h-full overflow-hidden"
+                >
                   <PictureImage
                     src={assetUrl('images/craft-atelier.jpg')}
                     alt={`Hand-felled lapel and seam finish for ${activeSilhouette.name}`}
                     loading="lazy"
                     className="w-full h-full object-cover transition-transform duration-700"
                   />
-                  <div className="absolute inset-x-3.5 bottom-3.5 rounded-2xl bg-[#FAF8F3]/94 backdrop-blur-md border border-[#1A1714]/12 p-4">
+                  <div className="absolute inset-x-3.5 bottom-3.5 z-20 rounded-2xl bg-[#FAF8F3]/94 backdrop-blur-md border border-[#1A1714]/12 p-4">
                     <p className="font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#9B7843]">
                       04 · Hand-Felled Construction & Seam Finish
                     </p>
@@ -371,7 +388,7 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                       {activeSilhouette.fitNote}
                     </p>
                   </div>
-                </div>
+                </ClothOpticalLens>
               ) : (
                 /* ANGLES 01–03: 100% NATURAL UNTOUCHED EDITORIAL STUDIO PHOTOGRAPHY */
                 <>

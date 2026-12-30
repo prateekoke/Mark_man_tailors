@@ -3,6 +3,7 @@ import { X, ArrowUpRight, MapPin, Scissors, Calendar } from 'lucide-react';
 import { RoyalLogo } from './RoyalLogo';
 import { assetUrl, SHOP_INFO } from '../data/atelierData';
 import { PictureImage } from './PictureImage';
+import { GoldScrollThread, MagneticWrap } from './ui/LuxuryPrimitives';
 
 interface NavbarProps {
   onOpenModal: (mode: 'booking' | 'call' | 'custom' | 'swatches', prefill?: string) => void;
@@ -99,12 +100,13 @@ export const Navbar: React.FC<NavbarProps> = ({
         }`}
       >
         <div
-          className={`mx-auto max-w-[1380px] rounded-full transition-all duration-300 border ${
+          className={`relative overflow-hidden mx-auto max-w-[1380px] rounded-full transition-all duration-300 border ${
             scrolled
               ? 'bg-[#FAF8F3]/90 backdrop-blur-xl border-[#1A1714]/12 shadow-[0_10px_34px_-12px_rgba(26,23,20,0.12)]'
               : 'bg-[#FAF8F3]/75 backdrop-blur-md border-[#1A1714]/8 shadow-[0_4px_20px_-8px_rgba(26,23,20,0.06)]'
           }`}
         >
+          <GoldScrollThread />
           <div className="flex h-[62px] sm:h-[64px] items-center justify-between gap-2 px-3 sm:px-7">
             {/* Left Zone: Royal Bespoke Logo + Compact Menu Trigger on Mobile */}
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -180,15 +182,17 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span>Custom Stitch</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => onOpenModal('booking')}
-                className="inline-flex items-center gap-1 sm:gap-2 rounded-full bg-[#1A1714] px-2.5 sm:px-5 py-2 sm:py-2.5 font-sans-ui text-[9.5px] sm:text-[11px] font-semibold uppercase tracking-[0.09em] sm:tracking-[0.15em] text-[#FAF8F3] hover:bg-[#9B7843] transition-colors duration-250 cursor-pointer shadow-sm whitespace-nowrap shrink-0"
-              >
-                <span className="sm:hidden">Book Fitting</span>
-                <span className="hidden sm:inline">Book a Fitting</span>
-                <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
-              </button>
+              <MagneticWrap strength={0.12}>
+                <button
+                  type="button"
+                  onClick={() => onOpenModal('booking')}
+                  className="luxury-sheen inline-flex items-center gap-1 sm:gap-2 rounded-full bg-[#1A1714] px-2.5 sm:px-5 py-2 sm:py-2.5 font-sans-ui text-[9.5px] sm:text-[11px] font-semibold uppercase tracking-[0.09em] sm:tracking-[0.15em] text-[#FAF8F3] hover:bg-[#9B7843] transition-colors duration-250 cursor-pointer shadow-sm whitespace-nowrap shrink-0"
+                >
+                  <span className="sm:hidden">Book Fitting</span>
+                  <span className="hidden sm:inline">Book a Fitting</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                </button>
+              </MagneticWrap>
 
               <button
                 type="button"

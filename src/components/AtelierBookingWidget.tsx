@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { SHOP_INFO } from '../data/atelierData';
 import { trackEvent } from '../utils/analytics';
+import { MagneticWrap } from './ui/LuxuryPrimitives';
 
 export type BookingMode = 'booking' | 'call' | 'custom' | 'swatches';
 
@@ -654,6 +655,42 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
       {/* Mode 1: Fitting Appointment */}
       {mode === 'booking' && (
         <>
+          {/* Origin UI 3-Step Visual Progress Rail */}
+          <div className="grid grid-cols-3 gap-2 rounded-2xl bg-[#F3EFE6]/75 border border-[#1A1714]/10 p-2 font-sans-ui text-[10px] font-semibold uppercase tracking-[0.12em]">
+            <div className="flex items-center justify-center gap-1.5 rounded-xl bg-[#FAF8F3] border border-[#9B7843]/35 py-1.5 px-2 text-[#1A1714]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#9B7843]" />
+              <span>1. Date &amp; Mode</span>
+            </div>
+            <div
+              className={`flex items-center justify-center gap-1.5 rounded-xl py-1.5 px-2 transition-colors ${
+                selectedTime
+                  ? 'bg-[#FAF8F3] border border-[#9B7843]/35 text-[#1A1714]'
+                  : 'text-[#7B7368]'
+              }`}
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  selectedTime ? 'bg-[#9B7843]' : 'bg-[#1A1714]/20'
+                }`}
+              />
+              <span>2. Time Slot</span>
+            </div>
+            <div
+              className={`flex items-center justify-center gap-1.5 rounded-xl py-1.5 px-2 transition-colors ${
+                fullName.trim() && phone.trim()
+                  ? 'bg-[#FAF8F3] border border-[#9B7843]/35 text-[#1A1714]'
+                  : 'text-[#7B7368]'
+              }`}
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  fullName.trim() && phone.trim() ? 'bg-[#9B7843]' : 'bg-[#1A1714]/20'
+                }`}
+              />
+              <span>3. Details</span>
+            </div>
+          </div>
+
           <div>
             <p className="font-sans-ui text-[10px] font-semibold uppercase tracking-[0.18em] text-[#7B7368] mb-2.5">
               1 · Appointment Type
@@ -1001,16 +1038,24 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
             aria-label="Full name"
             className="w-full rounded-xl border border-[#1A1714]/15 bg-[#FAF8F3] px-4 py-3 font-sans-ui text-[13.5px] text-[#1A1714] placeholder:text-[#7B7368]/75 focus:border-[#9B7843] focus:outline-none"
           />
-          <input
-            type="tel"
-            required
-            maxLength={24}
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="Phone / WhatsApp *"
-            aria-label="Phone or WhatsApp number"
-            className="w-full rounded-xl border border-[#1A1714]/15 bg-[#FAF8F3] px-4 py-3 font-sans-ui text-[13.5px] text-[#1A1714] placeholder:text-[#7B7368]/75 focus:border-[#9B7843] focus:outline-none"
-          />
+          <div className="flex w-full rounded-xl border border-[#1A1714]/15 bg-[#FAF8F3] focus-within:border-[#9B7843] overflow-hidden">
+            <span
+              className="inline-flex items-center px-3 font-sans-ui text-[12px] font-semibold text-[#575048] bg-[#F3EFE6] border-r border-[#1A1714]/12 select-none shrink-0"
+              aria-hidden="true"
+            >
+              IN +91
+            </span>
+            <input
+              type="tel"
+              required
+              maxLength={24}
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="Phone / WhatsApp *"
+              aria-label="Phone or WhatsApp number"
+              className="w-full bg-transparent px-3.5 py-3 font-sans-ui text-[13.5px] text-[#1A1714] placeholder:text-[#7B7368]/75 focus:outline-none"
+            />
+          </div>
           <input
             type="email"
             maxLength={160}
@@ -1059,28 +1104,30 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
         <p className="font-sans-ui text-[12px] font-medium text-[#8A2C2C]">{errorMsg}</p>
       )}
 
-      <button
-        type="submit"
-        disabled={submitting}
-        className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#1A1714] px-6 py-4 font-sans-ui text-[11.5px] font-semibold uppercase tracking-[0.18em] text-[#FAF8F3] hover:bg-[#9B7843] transition-colors cursor-pointer shadow-md disabled:opacity-60"
-      >
-        {submitting ? (
-          <Loader2 className="w-4 h-4 animate-spin" />
-        ) : (
-          <Calendar className="w-4 h-4" />
-        )}
-        <span>
-          {submitting
-            ? 'Confirming with Atelier...'
-            : mode === 'booking'
-            ? 'Confirm Atelier Appointment'
-            : mode === 'call'
-            ? 'Request Master Cutter Callback'
-            : mode === 'custom'
-            ? 'Submit Custom Stitch Brief'
-            : 'Request Swatch Recommendation'}
-        </span>
-      </button>
+      <MagneticWrap className="w-full" strength={0.08}>
+        <button
+          type="submit"
+          disabled={submitting}
+          className="luxury-sheen w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#1A1714] px-6 py-4 font-sans-ui text-[11.5px] font-semibold uppercase tracking-[0.18em] text-[#FAF8F3] hover:bg-[#9B7843] transition-colors cursor-pointer shadow-md disabled:opacity-60"
+        >
+          {submitting ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <Calendar className="w-4 h-4" />
+          )}
+          <span>
+            {submitting
+              ? 'Confirming with Atelier...'
+              : mode === 'booking'
+              ? 'Confirm Atelier Appointment'
+              : mode === 'call'
+              ? 'Request Master Cutter Callback'
+              : mode === 'custom'
+              ? 'Submit Custom Stitch Brief'
+              : 'Request Swatch Recommendation'}
+          </span>
+        </button>
+      </MagneticWrap>
     </form>
   );
 };

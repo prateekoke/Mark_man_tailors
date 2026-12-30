@@ -29,7 +29,11 @@ export const AtelierFaqSection: React.FC = () => {
           {ATELIER_FAQS.map((item, idx) => {
             const isOpen = openIdx === idx;
             return (
-              <div key={item.q} className="py-5">
+              <div
+                key={item.q}
+                className="atelier-accordion-item py-5"
+                data-open={isOpen ? 'true' : 'false'}
+              >
                 <button
                   type="button"
                   aria-expanded={isOpen}
@@ -47,11 +51,13 @@ export const AtelierFaqSection: React.FC = () => {
                     <ChevronDown className="w-4 h-4" />
                   </span>
                 </button>
-                {isOpen && (
-                  <p className="mt-3 pr-8 font-sans-ui text-[14px] leading-relaxed text-[#575048]">
-                    {item.a}
-                  </p>
-                )}
+                <div className="atelier-accordion-content">
+                  <div className="atelier-accordion-inner">
+                    <p className="mt-3 pr-8 font-sans-ui text-[14px] leading-relaxed text-[#575048]">
+                      {item.a}
+                    </p>
+                  </div>
+                </div>
               </div>
             );
           })}

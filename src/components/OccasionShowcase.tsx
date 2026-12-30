@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Clock, Layers } from 'lucide-react';
 import { OCCASIONS, OccasionItem } from '../data/atelierData';
 import { PictureImage } from './PictureImage';
@@ -18,6 +18,36 @@ const FILTERS = [
 
 export const OccasionShowcase: React.FC<OccasionShowcaseProps> = ({ onCommissionLook }) => {
   const [selectedFilter, setSelectedFilter] = useState<(typeof FILTERS)[number]>('All');
+  const railRef = useRef<HTMLDivElement | null>(null);
+  const btnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [pillRect, setPillRect] = useState<{
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+    ready: boolean;
+  }>({ left: 0, top: 0, width: 0, height: 0, ready: false });
+
+  const syncIndicator = useCallback(() => {
+    const activeBtn = btnRefs.current[selectedFilter];
+    if (!activeBtn) return;
+    setPillRect({
+      left: activeBtn.offsetLeft,
+      top: activeBtn.offsetTop,
+      width: activeBtn.offsetWidth,
+      height: activeBtn.offsetHeight,
+      ready: true,
+    });
+  }, [selectedFilter]);
+
+  useLayoutEffect(() => {
+    syncIndicator();
+  }, [syncIndicator]);
+
+  useEffect(() => {
+    window.addEventListener('resize', syncIndicator, { passive: true });
+    return () => window.removeEventListener('resize', syncIndicator);
+  }, [syncIndicator]);
 
   const filtered =
     selectedFilter === 'All'
@@ -43,25 +73,41 @@ export const OccasionShowcase: React.FC<OccasionShowcaseProps> = ({ onCommission
             </p>
           </div>
 
-          {/* Interactive Category Pills */}
+          {/* Interactive Category Pills with Smooth Gliding Pill Indicator */}
           <div
+            ref={railRef}
             role="tablist"
             aria-label="Filter garments by occasion"
-            className="flex flex-wrap gap-2"
+            className="relative inline-flex flex-wrap gap-1.5 rounded-3xl sm:rounded-full bg-[#F3EFE6] border border-[#1A1714]/10 p-1.5"
           >
+            {pillRect.ready && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute rounded-full bg-[#1A1714] shadow-sm transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{
+                  left: 0,
+                  top: 0,
+                  width: `${pillRect.width}px`,
+                  height: `${pillRect.height}px`,
+                  transform: `translate3d(${pillRect.left}px, ${pillRect.top}px, 0)`,
+                }}
+              />
+            )}
+
             {FILTERS.map((filter) => {
               const active = selectedFilter === filter;
               return (
                 <button
                   key={filter}
+                  ref={(el) => {
+                    btnRefs.current[filter] = el;
+                  }}
                   role="tab"
                   aria-selected={active}
                   type="button"
                   onClick={() => setSelectedFilter(filter)}
-                  className={`rounded-full px-4 py-2 font-sans-ui text-[11px] font-semibold uppercase tracking-[0.14em] transition-all duration-200 cursor-pointer border ${
-                    active
-                      ? 'bg-[#1A1714] text-[#FAF8F3] border-[#1A1714] shadow-sm'
-                      : 'bg-[#F3EFE6] text-[#575048] border-[#1A1714]/10 hover:border-[#9B7843] hover:text-[#1A1714]'
+                  className={`relative z-10 rounded-full px-4 py-2 font-sans-ui text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors duration-200 cursor-pointer ${
+                    active ? 'text-[#FAF8F3]' : 'text-[#575048] hover:text-[#1A1714]'
                   }`}
                 >
                   {filter}

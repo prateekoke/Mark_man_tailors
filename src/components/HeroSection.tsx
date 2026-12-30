@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { ArrowUpRight, Scissors, Sparkles, Star } from 'lucide-react';
 import { assetUrl, SHOP_INFO } from '../data/atelierData';
 import { PictureImage } from './PictureImage';
+import { MagneticWrap, NumberTicker } from './ui/LuxuryPrimitives';
 
 interface HeroSectionProps {
   onOpenModal: (mode: 'booking' | 'call' | 'custom' | 'swatches', prefill?: string) => void;
@@ -166,14 +167,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
 
             {/* Primary & Secondary Magnetic CTAs */}
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
-              <button
-                type="button"
-                onClick={() => onOpenModal('booking')}
-                className="group inline-flex items-center gap-2.5 rounded-full bg-[#1A1714] px-7 py-3.5 font-sans-ui text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FAF8F3] hover:bg-[#9B7843] transition-colors duration-250 cursor-pointer shadow-[0_14px_30px_-10px_rgba(26,23,20,0.35)]"
-              >
-                <span>Schedule a Fitting</span>
-                <ArrowUpRight className="w-4 h-4 transition-transform duration-250 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </button>
+              <MagneticWrap>
+                <button
+                  type="button"
+                  onClick={() => onOpenModal('booking')}
+                  className="luxury-sheen group inline-flex items-center gap-2.5 rounded-full bg-[#1A1714] px-7 py-3.5 font-sans-ui text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FAF8F3] hover:bg-[#9B7843] transition-colors duration-250 cursor-pointer shadow-[0_14px_30px_-10px_rgba(26,23,20,0.35)]"
+                >
+                  <span>Schedule a Fitting</span>
+                  <ArrowUpRight className="w-4 h-4 transition-transform duration-250 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </button>
+              </MagneticWrap>
 
               <button
                 type="button"
@@ -199,7 +202,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
             <div className="mt-11 pt-7 border-t border-[#1A1714]/12 grid grid-cols-2 sm:grid-cols-4 gap-6 max-w-[560px]">
               <div>
                 <p className="font-serif-editorial text-[2rem] font-medium leading-none text-[#1A1714]">
-                  25+
+                  <NumberTicker value={25} suffix="+" />
                 </p>
                 <p className="mt-1.5 font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#7B7368]">
                   Years of Cutting
@@ -207,7 +210,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
               </div>
               <div>
                 <p className="font-serif-editorial text-[2rem] font-medium leading-none text-[#1A1714]">
-                  18k+
+                  <NumberTicker value={18} suffix="k+" />
                 </p>
                 <p className="mt-1.5 font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#7B7368]">
                   Garments Stitched
@@ -215,7 +218,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
               </div>
               <div>
                 <p className="font-serif-editorial text-[2rem] font-medium leading-none text-[#1A1714]">
-                  12
+                  <NumberTicker value={12} />
                 </p>
                 <p className="mt-1.5 font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#7B7368]">
                   Imported Mills
@@ -223,7 +226,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
               </div>
               <div>
                 <p className="font-serif-editorial text-[2rem] font-medium leading-none text-[#1A1714] inline-flex items-center gap-1">
-                  4.9 <Star className="w-4 h-4 fill-[#9B7843] text-[#9B7843]" />
+                  <NumberTicker value={4.9} decimals={1} />{' '}
+                  <Star className="w-4 h-4 fill-[#9B7843] text-[#9B7843]" />
                 </p>
                 <p className="mt-1.5 font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#7B7368]">
                   Client Rating
