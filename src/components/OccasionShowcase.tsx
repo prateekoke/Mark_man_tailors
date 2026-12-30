@@ -58,8 +58,8 @@ export const OccasionShowcase: React.FC<OccasionShowcaseProps> = ({ onCommission
     <section id="occasions" className="scroll-mt-24 py-20 sm:py-28 px-4 sm:px-8 bg-[#FAF8F3]">
       <div className="mx-auto max-w-[1380px]">
         {/* Architectural Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-10 border-b border-[#1A1714]/12">
-          <div className="max-w-[600px]">
+        <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 pb-10 border-b border-[#1A1714]/12">
+          <div className="max-w-[540px]">
             <p className="font-sans-ui text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#9B7843] mb-3">
               The Portfolio · Occasions & Silhouettes
             </p>
@@ -78,7 +78,7 @@ export const OccasionShowcase: React.FC<OccasionShowcaseProps> = ({ onCommission
             ref={railRef}
             role="tablist"
             aria-label="Filter garments by occasion"
-            className="relative inline-flex flex-wrap gap-1.5 rounded-3xl sm:rounded-full bg-[#F3EFE6] border border-[#1A1714]/10 p-1.5"
+            className="relative inline-flex flex-wrap gap-1 rounded-2xl xl:rounded-full bg-[#F3EFE6] border border-[#1A1714]/10 p-1.5"
           >
             {pillRect.ready && (
               <span
@@ -106,7 +106,7 @@ export const OccasionShowcase: React.FC<OccasionShowcaseProps> = ({ onCommission
                   aria-selected={active}
                   type="button"
                   onClick={() => setSelectedFilter(filter)}
-                  className={`relative z-10 rounded-full px-4 py-2 font-sans-ui text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors duration-200 cursor-pointer ${
+                  className={`relative z-10 rounded-full px-3.5 py-2 font-sans-ui text-[10.5px] font-semibold uppercase tracking-[0.11em] whitespace-nowrap transition-colors duration-200 cursor-pointer ${
                     active ? 'text-[#FAF8F3]' : 'text-[#575048] hover:text-[#1A1714]'
                   }`}
                 >

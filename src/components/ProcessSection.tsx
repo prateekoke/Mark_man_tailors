@@ -49,6 +49,7 @@ export const ProcessSection: React.FC = () => {
 
   useEffect(() => {
     let rafId = 0;
+    let lastScrollY = window.scrollY;
 
     const updateFromScroll = () => {
       rafId = 0;
@@ -81,8 +82,11 @@ export const ProcessSection: React.FC = () => {
     };
 
     const onScroll = () => {
-      // Scrolling clears temporary pointer override so timeline tracks wheel/touch smoothly
-      setHoverStep((prev) => (prev !== null ? null : prev));
+      // Only clear active pointer hover if user meaningfully scrolled (> 4px)
+      if (Math.abs(window.scrollY - lastScrollY) > 4) {
+        lastScrollY = window.scrollY;
+        setHoverStep((prev) => (prev !== null ? null : prev));
+      }
       if (!rafId) rafId = requestAnimationFrame(updateFromScroll);
     };
 
@@ -182,6 +186,7 @@ export const ProcessSection: React.FC = () => {
                   ref={(el) => {
                     stepRowRefs.current[idx] = el;
                   }}
+                  onMouseEnter={() => setHoverStep(idx)}
                   onPointerMove={() => setHoverStep(idx)}
                   onClick={() => setHoverStep(idx)}
                   className={`group relative py-6 sm:py-7 pr-3 sm:pr-5 pl-0 transition-colors duration-250 cursor-pointer flex items-start gap-3 sm:gap-4 ${

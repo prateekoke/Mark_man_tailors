@@ -225,6 +225,7 @@ interface ClothOpticalLensProps {
   imageScale?: number;
   specular?: boolean;
   zoom?: number;
+  topSafeHeight?: number;
   bottomSafeHeight?: number;
   children: React.ReactNode;
   className?: string;
@@ -244,6 +245,7 @@ export const ClothOpticalLens: React.FC<ClothOpticalLensProps> = ({
   imageScale = 1,
   specular = false,
   zoom = 2.6,
+  topSafeHeight = 88,
   bottomSafeHeight = 165,
   children,
   className = '',
@@ -282,8 +284,11 @@ export const ClothOpticalLens: React.FC<ClothOpticalLensProps> = ({
       const x = clientX - rect.left;
       const y = clientY - rect.top;
 
-      // Avoid covering interactive/readable spec card near the bottom
-      if (bottomSafeHeight > 0 && y > rect.height - bottomSafeHeight) {
+      // Avoid covering top control buttons or readable bottom spec card
+      if (
+        (topSafeHeight > 0 && y < topSafeHeight) ||
+        (bottomSafeHeight > 0 && y > rect.height - bottomSafeHeight)
+      ) {
         setHovering(false);
         return;
       }
@@ -299,7 +304,7 @@ export const ClothOpticalLens: React.FC<ClothOpticalLensProps> = ({
       });
       setHovering(true);
     },
-    [bottomSafeHeight]
+    [topSafeHeight, bottomSafeHeight]
   );
 
   const loupeSize = 152;

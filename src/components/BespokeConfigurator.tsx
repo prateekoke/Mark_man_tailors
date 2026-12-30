@@ -309,7 +309,7 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                   )}
 
                   {/* Interactive Loupe Magnification Controls + Hover Cue */}
-                  <div className="absolute top-14 right-4 z-30 flex items-center gap-1.5 rounded-full bg-[#FAF8F3]/92 backdrop-blur-md border border-[#1A1714]/12 p-1 shadow-sm">
+                  <div className="absolute top-14 right-4 z-40 flex items-center gap-1.5 rounded-full bg-[#FAF8F3]/92 backdrop-blur-md border border-[#1A1714]/12 p-1 shadow-sm">
                     <span className="hidden sm:inline px-2 font-sans-ui text-[8.5px] font-semibold uppercase tracking-[0.12em] text-[#575048]">
                       Zoom
                     </span>
