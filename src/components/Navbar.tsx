@@ -8,6 +8,7 @@ interface NavbarProps {
   onOpenModal: (mode: 'booking' | 'call' | 'custom' | 'swatches', prefill?: string) => void;
   onNavigate?: (href: string) => void;
   drawerOpen?: boolean;
+  overlayLocked?: boolean;
   onDrawerOpenChange?: (open: boolean) => void;
 }
 
@@ -24,6 +25,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenModal,
   onNavigate,
   drawerOpen: controlledDrawerOpen,
+  overlayLocked = false,
   onDrawerOpenChange,
 }) => {
   const [scrolled, setScrolled] = useState(false);
@@ -91,14 +93,16 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
   };
 
+  const headerLocked = drawerOpen || overlayLocked;
+
   return (
     <>
       <header
-        inert={drawerOpen}
-        aria-hidden={drawerOpen || undefined}
+        inert={headerLocked}
+        aria-hidden={headerLocked || undefined}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           scrolled ? 'pt-2.5 px-3 sm:px-6' : 'pt-4 px-3 sm:px-6'
-        } ${drawerOpen ? 'pointer-events-none select-none' : ''}`}
+        } ${headerLocked ? 'pointer-events-none select-none' : ''}`}
       >
         <div
           className={`relative overflow-hidden mx-auto max-w-[1380px] rounded-full transition-all duration-300 border ${

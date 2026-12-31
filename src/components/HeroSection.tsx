@@ -29,7 +29,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
   return (
     <section
       id="top"
-      className="relative min-h-[92vh] pt-24 sm:pt-28 pb-10 sm:pb-14 overflow-hidden bg-gradient-to-b from-[#FAF8F3] via-[#F4EFE6] to-[#FAF8F3] linen-grain"
+      className="relative min-h-[100svh] flex items-center pt-24 sm:pt-28 pb-12 sm:pb-16 overflow-hidden bg-gradient-to-b from-[#FAF8F3] via-[#F4EFE6] to-[#FAF8F3] linen-grain"
     >
       {/* Plane 1: Architectural Sunlit Halo */}
       <div
@@ -40,20 +40,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
         <div className="absolute bottom-10 left-[5%] w-[420px] h-[420px] rounded-full bg-[#EFE7D8]/70 blur-3xl" />
       </div>
 
-      {/* Plane 2: Monumental Behind-the-Subject Masthead Typography (Creates static 3D depth) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-[102px] sm:top-[116px] lg:top-[96px] z-0 flex justify-center select-none"
-      >
-        <div className="w-full max-w-[1440px] px-4 sm:px-8 flex flex-col items-center lg:items-end">
-          <span className="font-serif-editorial font-light tracking-[-0.03em] text-[clamp(3.6rem,13.2vw,12rem)] leading-[0.84] text-[#1A1714]/[0.075] whitespace-nowrap">
+      <div className="relative z-10 w-full mx-auto max-w-[1380px] px-4 sm:px-8">
+        {/* Plane 2: Monumental Behind-the-Subject Masthead Typography (Anchored right behind portrait upper arch) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 -top-6 sm:-top-8 lg:-top-5 z-0 flex justify-center lg:justify-end px-4 sm:px-8 select-none"
+        >
+          <span className="font-serif-editorial font-light tracking-[-0.03em] text-[clamp(3.6rem,12.5vw,11.2rem)] leading-[0.84] text-[#1A1714]/[0.15] whitespace-nowrap">
             MARK MAN
           </span>
         </div>
-      </div>
 
-      <div className="relative z-10 mx-auto max-w-[1380px] px-4 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center min-h-[74vh]">
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
           {/* Left Editorial Typography Column (Plane 4 Foreground) */}
           <div className="lg:col-span-6 xl:col-span-6 relative z-20 pt-4 lg:pt-0">
             {/* Eyebrow Laurel Crest */}
@@ -172,7 +170,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 top-[13%] z-10 flex justify-center overflow-hidden select-none"
               >
-                <span className="font-serif-editorial italic font-light text-[4.6rem] sm:text-[6.4rem] tracking-[-0.03em] text-[#FAF8F3]/95 drop-shadow-[0_2px_18px_rgba(26,23,20,0.16)] leading-none">
+                <span className="font-serif-editorial italic font-normal text-[4.6rem] sm:text-[6.4rem] tracking-[-0.03em] text-[#FAF8F3] [text-shadow:0_4px_26px_rgba(26,23,20,0.36)] leading-none">
                   Bespoke
                 </span>
               </div>

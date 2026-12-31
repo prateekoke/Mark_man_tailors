@@ -15,7 +15,8 @@ import { ClientNotesSection } from './components/ClientNotesSection';
 import { VisitAtelierSection } from './components/VisitAtelierSection';
 import { AtelierFaqSection } from './components/AtelierFaqSection';
 import { Footer } from './components/Footer';
-import { BookingMode } from './components/AtelierBookingWidget';
+import type { BookingMode } from './components/AtelierBookingWidget';
+import { AtelierModals } from './components/AtelierModals';
 import { OccasionItem } from './data/atelierData';
 import { trackEvent } from './utils/analytics';
 
@@ -23,12 +24,9 @@ const loadConfigurator = () =>
   import('./components/BespokeConfigurator').then((m) => ({ default: m.BespokeConfigurator }));
 const loadBookingSection = () =>
   import('./components/BookingSection').then((m) => ({ default: m.BookingSection }));
-const loadAtelierModals = () =>
-  import('./components/AtelierModals').then((m) => ({ default: m.AtelierModals }));
 
 const BespokeConfigurator = lazy(loadConfigurator);
 const BookingSection = lazy(loadBookingSection);
-const AtelierModals = lazy(loadAtelierModals);
 
 const SectionFallback = ({ id, bgClass }: { id: string; bgClass: string }) => (
   <section id={id} aria-busy="true" className={`py-20 sm:py-28 px-4 sm:px-8 ${bgClass}`}>
@@ -37,6 +35,7 @@ const SectionFallback = ({ id, bgClass }: { id: string; bgClass: string }) => (
 );
 
 export function App() {
+  const [arrivalCtaOpen, setArrivalCtaOpen] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [modalMode, setModalMode] = useState<BookingMode>('booking');
@@ -76,9 +75,6 @@ export function App() {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
     };
-    const modalTimer = window.setTimeout(() => {
-      void loadAtelierModals();
-    }, 350);
 
     const preloadChunks = () => {
       void loadConfigurator();
@@ -88,21 +84,19 @@ export function App() {
     if (typeof win.requestIdleCallback === 'function') {
       const id = win.requestIdleCallback(preloadChunks, { timeout: 1500 });
       return () => {
-        window.clearTimeout(modalTimer);
         win.cancelIdleCallback?.(id);
       };
     }
 
     const timer = window.setTimeout(preloadChunks, 900);
     return () => {
-      window.clearTimeout(modalTimer);
       window.clearTimeout(timer);
     };
   }, []);
 
-  // Lock background scroll & pause Lenis cleanly when modal or side drawer is open
+  // Lock background scroll & pause Lenis cleanly when modal, side drawer, or arrival CTA is open
   useEffect(() => {
-    if (!modalOpen && !drawerOpen) {
+    if (!modalOpen && !drawerOpen && !arrivalCtaOpen) {
       document.body.style.overflow = '';
       document.documentElement.style.overflow = '';
       lenisRef.current?.start();
@@ -116,7 +110,8 @@ export function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (modalOpen) setModalOpen(false);
-        if (drawerOpen) setDrawerOpen(false);
+        else if (drawerOpen) setDrawerOpen(false);
+        else if (arrivalCtaOpen) setArrivalCtaOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -126,7 +121,7 @@ export function App() {
       window.removeEventListener('keydown', onKeyDown);
       lenisRef.current?.start();
     };
-  }, [modalOpen, drawerOpen]);
+  }, [modalOpen, drawerOpen, arrivalCtaOpen]);
 
   const scrollToSection = useCallback((href: string) => {
     // Unlock root overflow & resume Lenis immediately when navigating out of an open drawer
@@ -181,6 +176,7 @@ export function App() {
 
   const handleOpenModal = (mode: BookingMode, prefill?: string) => {
     trackEvent('open_concierge_modal', { mode, has_prefill: Boolean(prefill) });
+    setArrivalCtaOpen(false);
     setModalMode(mode);
     setPrefillNote(prefill ?? '');
     setModalOpen(true);
@@ -202,7 +198,7 @@ export function App() {
     handleOpenModal('custom', summary);
   };
 
-  const isBackgroundLocked = modalOpen || drawerOpen;
+  const isBackgroundLocked = arrivalCtaOpen || modalOpen || drawerOpen;
 
   return (
     <div className="min-h-screen bg-[#FAF8F3] text-[#1A1714]">
@@ -210,6 +206,7 @@ export function App() {
         onOpenModal={handleOpenModal}
         onNavigate={scrollToSection}
         drawerOpen={drawerOpen}
+        overlayLocked={arrivalCtaOpen || modalOpen}
         onDrawerOpenChange={setDrawerOpen}
       />
 
@@ -244,19 +241,19 @@ export function App() {
         <Footer onOpenModal={handleOpenModal} onNavigate={scrollToSection} />
       </div>
 
-      <Suspense fallback={null}>
-        <AtelierModals
-          modalOpen={modalOpen}
-          drawerOpen={drawerOpen}
-          modalMode={modalMode}
-          prefillNote={prefillNote}
-          onModeChange={setModalMode}
-          onCloseModal={() => setModalOpen(false)}
-          onOpenModal={handleOpenModal}
-          calendarVersion={calendarVersion}
-          onBookingConfirmed={() => setCalendarVersion((v) => v + 1)}
-        />
-      </Suspense>
+      <AtelierModals
+        arrivalCtaOpen={arrivalCtaOpen}
+        onCloseArrivalCta={() => setArrivalCtaOpen(false)}
+        modalOpen={modalOpen}
+        drawerOpen={drawerOpen}
+        modalMode={modalMode}
+        prefillNote={prefillNote}
+        onModeChange={setModalMode}
+        onCloseModal={() => setModalOpen(false)}
+        onOpenModal={handleOpenModal}
+        calendarVersion={calendarVersion}
+        onBookingConfirmed={() => setCalendarVersion((v) => v + 1)}
+      />
 
       <Analytics />
       <SpeedInsights />

@@ -1,11 +1,18 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Calendar, PhoneCall, Scissors, Sparkles, X } from 'lucide-react';
-import { AtelierBookingWidget, BookingMode } from './AtelierBookingWidget';
+import React, { Suspense, lazy, useEffect, useRef } from 'react';
+import { Calendar, Clock, MapPin, PhoneCall, Scissors, Sparkles, X } from 'lucide-react';
+import type { BookingMode } from './AtelierBookingWidget';
 import { SHOP_INFO } from '../data/atelierData';
 import { RoyalLogo } from './RoyalLogo';
 import { trackEvent } from '../utils/analytics';
 
+const loadBookingWidget = () =>
+  import('./AtelierBookingWidget').then((m) => ({ default: m.AtelierBookingWidget }));
+
+const AtelierBookingWidget = lazy(loadBookingWidget);
+
 interface AtelierModalsProps {
+  arrivalCtaOpen: boolean;
+  onCloseArrivalCta: () => void;
   modalOpen: boolean;
   drawerOpen?: boolean;
   modalMode: BookingMode;
@@ -18,13 +25,15 @@ interface AtelierModalsProps {
 }
 
 /**
- * 1. Arrival & Scroll Luxury CTA Pop-Up:
- *    Gracefully invites visitors ~2 seconds after arriving on the website (or on
- *    early scroll), staying light, editorial, and dismissible—never spammy.
- * 2. Persistent Minimal Floating Atelier Concierge Pill
- * 3. Full Unified Concierge Sheet Modal (Vonder-inspired rounded top sheet)
+ * 1. First-Load Full-Screen Booking CTA Overlay:
+ *    Appears immediately on website load over a lightly blurred view of the hero
+ *    so only the bespoke booking invitation stands in focus. Once cut/closed by the
+ *    visitor, it never pops up again during their session.
+ * 2. Full Unified Concierge Sheet Modal (lazy-loads AtelierBookingWidget cleanly)
  */
 export const AtelierModals: React.FC<AtelierModalsProps> = ({
+  arrivalCtaOpen,
+  onCloseArrivalCta,
   modalOpen,
   drawerOpen = false,
   modalMode,
@@ -35,9 +44,24 @@ export const AtelierModals: React.FC<AtelierModalsProps> = ({
   calendarVersion = 0,
   onBookingConfirmed,
 }) => {
-  const [ctaPopupVisible, setCtaPopupVisible] = useState(false);
-  const [ctaDismissed, setCtaDismissed] = useState(false);
+  const arrivalCloseBtnRef = useRef<HTMLButtonElement | null>(null);
   const modalCloseBtnRef = useRef<HTMLButtonElement | null>(null);
+  const arrivalTrackedRef = useRef(false);
+
+  useEffect(() => {
+    if (arrivalCtaOpen && !arrivalTrackedRef.current) {
+      arrivalTrackedRef.current = true;
+      trackEvent('cta_popup_shown', { trigger: 'initial_load' });
+    }
+  }, [arrivalCtaOpen]);
+
+  // Warm the interactive booking widget bundle quietly during idle time
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      void loadBookingWidget();
+    }, 250);
+    return () => window.clearTimeout(t);
+  }, []);
 
   useEffect(() => {
     if (modalOpen) {
@@ -47,127 +71,137 @@ export const AtelierModals: React.FC<AtelierModalsProps> = ({
   }, [modalOpen]);
 
   useEffect(() => {
-    if (ctaDismissed || modalOpen || ctaPopupVisible) return;
+    if (arrivalCtaOpen && !modalOpen && !drawerOpen) {
+      const t = window.setTimeout(() => arrivalCloseBtnRef.current?.focus(), 40);
+      return () => window.clearTimeout(t);
+    }
+  }, [arrivalCtaOpen, modalOpen, drawerOpen]);
 
-    const showPopup = (trigger: 'arrival' | 'scroll') => {
-      setCtaPopupVisible(true);
-      trackEvent('cta_popup_shown', { trigger });
-    };
-
-    // Pop up gracefully shortly after visitor arrives at the website (~1.8s)
-    const arrivalTimer = window.setTimeout(() => {
-      showPopup('arrival');
-    }, 1800);
-
-    // Or appear immediately if they start scrolling down right away
-    const onScroll = () => {
-      if (window.scrollY > 140) {
-        window.clearTimeout(arrivalTimer);
-        showPopup('scroll');
-      }
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.clearTimeout(arrivalTimer);
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, [ctaDismissed, modalOpen, ctaPopupVisible]);
-
-  const dismissPopup = () => {
-    setCtaPopupVisible(false);
-    setCtaDismissed(true);
+  const handleArrivalAction = (mode: BookingMode) => {
+    onCloseArrivalCta();
+    onOpenModal(mode);
   };
 
   return (
     <>
-      {/* Appropriate Scroll-Triggered Atelier CTA Pop-Up (Light Ivory & Antique Gold Card) */}
-      {ctaPopupVisible && !ctaDismissed && !modalOpen && !drawerOpen && (
+      {/* First-Load Full-Screen Booking CTA Overlay with Subtle Background Blur */}
+      {arrivalCtaOpen && !modalOpen && !drawerOpen && (
         <div
           role="dialog"
-          aria-label="Private Atelier Concierge Invitation"
-          className="cta-popup-enter fixed bottom-20 right-4 sm:right-6 z-40 w-[calc(100%-32px)] max-w-[375px] rounded-[1.75rem] bg-[#FAF8F3] border border-[#9B7843]/50 p-5 shadow-[0_28px_70px_-14px_rgba(26,23,20,0.32)]"
+          aria-modal="true"
+          aria-label="Private Atelier Booking Invitation"
+          className="fixed inset-0 z-[95] flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
         >
-          <div className="flex items-start justify-between gap-3">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#F3EFE6] border border-[#9B7843]/30 px-3 py-1">
-              <Sparkles className="w-3 h-3 text-[#9B7843]" />
-              <span className="font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#9B7843]">
-                Private Atelier Concierge
-              </span>
+          {/* Slight frosted backdrop keeping the Hero page softly visible */}
+          <div
+            className="fixed inset-0 bg-[#1A1714]/20 backdrop-blur-[3px]"
+            onClick={onCloseArrivalCta}
+          />
+
+          <div
+            data-lenis-prevent
+            className="cta-popup-enter relative z-10 w-full max-w-[660px] max-h-[90vh] overflow-y-auto overscroll-contain atelier-scroll rounded-[2rem] bg-[#FAF8F3]/98 border border-[#9B7843]/40 p-6 sm:p-9 shadow-[0_32px_90px_-18px_rgba(26,23,20,0.34)]"
+          >
+            {/* Header Row with Prominent Cut/Close Control */}
+            <div className="flex items-center justify-between gap-4 pb-5 border-b border-[#1A1714]/10">
+              <RoyalLogo compact />
+              <button
+                ref={arrivalCloseBtnRef}
+                type="button"
+                onClick={onCloseArrivalCta}
+                aria-label="Close booking popup"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#1A1714]/18 bg-[#F3EFE6] px-4 py-2 font-sans-ui text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#1A1714] hover:border-[#9B7843] transition-colors cursor-pointer"
+              >
+                <span>Close</span>
+                <X className="w-3.5 h-3.5" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={dismissPopup}
-              aria-label="Dismiss invitation"
-              className="w-7 h-7 rounded-full border border-[#1A1714]/15 bg-[#F3EFE6] flex items-center justify-center text-[#575048] hover:text-[#1A1714] cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
+
+            <div className="mt-6">
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#F3EFE6] border border-[#9B7843]/30 px-3.5 py-1">
+                <Sparkles className="w-3 h-3 text-[#9B7843]" />
+                <span className="font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#9B7843]">
+                  Private Atelier Booking · Gumti No. 5, Kanpur
+                </span>
+              </div>
+
+              <h2 className="mt-4 font-serif-editorial text-[2.1rem] sm:text-[2.75rem] font-normal leading-[1.06] tracking-[-0.02em] text-[#1A1714]">
+                Schedule a fitting, book a call, or brief a{' '}
+                <span className="italic font-light text-[#9B7843]">custom stitch.</span>
+              </h2>
+
+              <p className="mt-3.5 font-sans-ui text-[14px] sm:text-[15px] leading-relaxed text-[#575048]">
+                Every booking goes directly to Master Cutter{' '}
+                <strong className="text-[#1A1714]">{SHOP_INFO.owner}</strong>—reserve a 1-on-1
+                posture mapping & imported cloth consultation before a single shear touches fabric.
+              </p>
+
+              {/* Quick Studio Assurance Info */}
+              <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-2xl bg-[#F3EFE6]/85 border border-[#1A1714]/10 p-4">
+                <div className="flex items-start gap-2.5">
+                  <MapPin className="w-4 h-4 text-[#9B7843] shrink-0 mt-0.5" />
+                  <p className="font-sans-ui text-[12px] leading-snug text-[#575048]">
+                    <strong className="block text-[#1A1714] font-semibold">
+                      In-Studio, Kanpur Home Visit & NRI Video
+                    </strong>
+                    {SHOP_INFO.addressLine1}, {SHOP_INFO.addressLine2}
+                  </p>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <Clock className="w-4 h-4 text-[#9B7843] shrink-0 mt-0.5" />
+                  <p className="font-sans-ui text-[12px] leading-snug text-[#575048]">
+                    <strong className="block text-[#1A1714] font-semibold">
+                      Private Fitting Hours
+                    </strong>
+                    {SHOP_INFO.hours[0].day}: {SHOP_INFO.hours[0].time}
+                    <span className="block text-[#7B7368]">
+                      {SHOP_INFO.hours[1].day}: {SHOP_INFO.hours[1].time}
+                    </span>
+                  </p>
+                </div>
+              </div>
+
+              {/* Static Primary & Secondary Actions */}
+              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleArrivalAction('booking')}
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#1A1714] px-6 py-3.5 font-sans-ui text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FAF8F3] hover:bg-[#9B7843] transition-colors cursor-pointer shadow-sm"
+                >
+                  <Calendar className="w-4 h-4" />
+                  <span>Schedule a Fitting</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleArrivalAction('custom')}
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#9B7843]/55 bg-[#F3EFE6] px-6 py-3.5 font-sans-ui text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1A1714] hover:border-[#9B7843] transition-colors cursor-pointer"
+                >
+                  <Scissors className="w-4 h-4 text-[#9B7843]" />
+                  <span>Custom Stitch Brief</span>
+                </button>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#1A1714]/10">
+                <button
+                  type="button"
+                  onClick={() => handleArrivalAction('call')}
+                  className="inline-flex items-center gap-1.5 font-sans-ui text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#575048] hover:text-[#9B7843] transition-colors cursor-pointer"
+                >
+                  <PhoneCall className="w-3.5 h-3.5 text-[#9B7843]" />
+                  <span>Request a Direct Call Back</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onCloseArrivalCta}
+                  className="font-sans-ui text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#7B7368] hover:text-[#1A1714] underline underline-offset-4 decoration-[#1A1714]/25 cursor-pointer"
+                >
+                  Continue to Website
+                </button>
+              </div>
+            </div>
           </div>
-
-          <h3 className="mt-3.5 font-serif-editorial text-[1.6rem] font-medium leading-[1.15] text-[#1A1714]">
-            Have an upcoming wedding, farewell, or custom design in mind?
-          </h3>
-          <p className="mt-1.5 font-sans-ui text-[12.5px] leading-relaxed text-[#575048]">
-            Reserve a 1-on-1 fitting with{' '}
-            <strong className="text-[#1A1714]">{SHOP_INFO.owner}</strong> or share a reference
-            photo for a custom stitch estimate.
-          </p>
-
-          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                dismissPopup();
-                onOpenModal('booking');
-              }}
-              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#1A1714] px-4 py-2.5 font-sans-ui text-[10px] font-semibold uppercase tracking-[0.14em] text-[#FAF8F3] hover:bg-[#9B7843] transition-colors cursor-pointer"
-            >
-              <Calendar className="w-3.5 h-3.5" />
-              <span>Book Fitting</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                dismissPopup();
-                onOpenModal('custom');
-              }}
-              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#9B7843]/50 bg-[#F3EFE6] px-4 py-2.5 font-sans-ui text-[10px] font-semibold uppercase tracking-[0.14em] text-[#1A1714] hover:border-[#9B7843] transition-colors cursor-pointer"
-            >
-              <Scissors className="w-3.5 h-3.5 text-[#9B7843]" />
-              <span>Custom Brief</span>
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              dismissPopup();
-              onOpenModal('call');
-            }}
-            className="mt-2.5 w-full inline-flex items-center justify-center gap-1.5 py-1.5 font-sans-ui text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#7B7368] hover:text-[#1A1714] cursor-pointer"
-          >
-            <PhoneCall className="w-3 h-3 text-[#9B7843]" />
-            <span>Or request a direct call back</span>
-          </button>
-        </div>
-      )}
-
-      {/* Persistent Subtle Quick-Concierge Pill */}
-      {!modalOpen && !drawerOpen && (
-        <div className="fixed bottom-4 right-4 sm:right-6 z-40">
-          <button
-            type="button"
-            onClick={() => onOpenModal('booking')}
-            className="inline-flex items-center gap-2.5 rounded-full bg-[#FAF8F3]/95 backdrop-blur-md border border-[#9B7843]/35 px-4 py-2.5 shadow-[0_14px_35px_-10px_rgba(26,23,20,0.22)] hover:border-[#9B7843] transition-colors cursor-pointer"
-          >
-            <span className="w-2 h-2 rounded-full bg-[#9B7843]" />
-            <span className="font-sans-ui text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#1A1714]">
-              Book / Custom Stitch
-            </span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#9B7843]" />
-          </button>
         </div>
       )}
 
@@ -200,13 +234,21 @@ export const AtelierModals: React.FC<AtelierModalsProps> = ({
               </button>
             </div>
 
-            <AtelierBookingWidget
-              mode={modalMode}
-              onModeChange={onModeChange}
-              prefillNote={prefillNote}
-              calendarVersion={calendarVersion}
-              onBookingConfirmed={onBookingConfirmed}
-            />
+            <Suspense
+              fallback={
+                <div className="py-16 text-center font-sans-ui text-[12px] uppercase tracking-[0.16em] text-[#7B7368]">
+                  Loading Atelier Concierge...
+                </div>
+              }
+            >
+              <AtelierBookingWidget
+                mode={modalMode}
+                onModeChange={onModeChange}
+                prefillNote={prefillNote}
+                calendarVersion={calendarVersion}
+                onBookingConfirmed={onBookingConfirmed}
+              />
+            </Suspense>
           </div>
         </div>
       )}
