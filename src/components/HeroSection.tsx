@@ -141,12 +141,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
           {/* Right Depth-Layered Portrait Stage (Static editorial planes) */}
           <div className="lg:col-span-6 xl:col-span-6 relative flex justify-center lg:justify-end">
             <div className="relative w-full max-w-[490px] aspect-[3/3.9] sm:aspect-[3/3.75]">
-              {/* Plane 2A: Architectural "MARK MAN" Masthead anchored strictly behind portrait arch */}
+              {/* Plane 2A: Unclipped Editorial "MARK MAN" Masthead Crowning Above Portrait Arch */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-2 sm:-top-4 inset-x-0 z-0 flex justify-center select-none"
+                className="pointer-events-none absolute -top-7 sm:-top-10 inset-x-0 z-0 flex justify-center select-none"
               >
-                <span className="font-serif-editorial font-light tracking-[-0.02em] text-[clamp(2.4rem,4.9vw,4.7rem)] leading-none text-[#1A1714]/[0.16] whitespace-nowrap">
+                <span className="font-serif-editorial font-normal tracking-[0.06em] text-[clamp(1.75rem,3.45vw,3.25rem)] leading-none text-[#1A1714]/[0.18] whitespace-nowrap">
                   MARK MAN
                 </span>
               </div>
