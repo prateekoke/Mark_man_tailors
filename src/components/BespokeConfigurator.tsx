@@ -613,10 +613,10 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                         onClick={() => handleSelectShade(shade.id)}
                         aria-label={`Select colour ${shade.name}`}
                         title={shade.name}
-                        className={`relative w-9 h-9 rounded-full transition-transform duration-200 cursor-pointer flex items-center justify-center ${
+                        className={`relative w-9 h-9 rounded-full transition-colors duration-200 cursor-pointer flex items-center justify-center ${
                           selected
-                            ? 'ring-2 ring-[#9B7843] ring-offset-2 ring-offset-[#FAF8F3] scale-105'
-                            : 'hover:scale-105 border border-[#1A1714]/20'
+                            ? 'ring-2 ring-[#9B7843] ring-offset-2 ring-offset-[#FAF8F3]'
+                            : 'border border-[#1A1714]/20 hover:border-[#9B7843]'
                         }`}
                         style={{ backgroundColor: shade.hex }}
                       >

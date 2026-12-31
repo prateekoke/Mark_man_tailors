@@ -1,8 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import { ArrowUpRight, Scissors, Sparkles, Star } from 'lucide-react';
 import { assetUrl, SHOP_INFO } from '../data/atelierData';
 import { PictureImage } from './PictureImage';
-import { MagneticWrap, NumberTicker } from './ui/LuxuryPrimitives';
+import { NumberTicker } from './ui/LuxuryPrimitives';
 
 interface HeroSectionProps {
   onOpenModal: (mode: 'booking' | 'call' | 'custom' | 'swatches', prefill?: string) => void;
@@ -17,89 +17,6 @@ interface HeroSectionProps {
  * Plane 4 (Foreground): Editorial serif headline, laurel seal, live atelier card, and magnetic CTAs
  */
 export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigate }) => {
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const bgMastheadRef = useRef<HTMLDivElement | null>(null);
-  const innerDepthTextRef = useRef<HTMLDivElement | null>(null);
-  const portraitStageRef = useRef<HTMLDivElement | null>(null);
-  const fgCardRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
-
-    let rafId = 0;
-    let active = true;
-    let targetX = 0;
-    let targetY = 0;
-    let currentX = 0;
-    let currentY = 0;
-
-    const tick = () => {
-      rafId = 0;
-      if (!active || document.hidden || window.scrollY > window.innerHeight * 1.15) {
-        return;
-      }
-
-      currentX += (targetX - currentX) * 0.065;
-      currentY += (targetY - currentY) * 0.065;
-
-      const scrollY = Math.min(window.scrollY, 800);
-
-      if (bgMastheadRef.current) {
-        bgMastheadRef.current.style.transform = `translate3d(${currentX * -14}px, ${
-          currentY * -8 + scrollY * 0.14
-        }px, 0)`;
-      }
-      if (innerDepthTextRef.current) {
-        innerDepthTextRef.current.style.transform = `translate3d(${currentX * -11}px, ${
-          currentY * -6 + scrollY * 0.06
-        }px, 0)`;
-      }
-      if (portraitStageRef.current) {
-        portraitStageRef.current.style.transform = `translate3d(${currentX * 7}px, ${
-          currentY * 4 + scrollY * 0.03
-        }px, 0)`;
-      }
-      if (fgCardRef.current) {
-        fgCardRef.current.style.transform = `translate3d(${currentX * 15}px, ${
-          currentY * 9 - scrollY * 0.04
-        }px, 0)`;
-      }
-
-      const settled =
-        Math.abs(targetX - currentX) < 0.002 && Math.abs(targetY - currentY) < 0.002;
-      if (!settled) {
-        rafId = requestAnimationFrame(tick);
-      }
-    };
-
-    const scheduleTick = () => {
-      if (!rafId && active && !document.hidden && window.scrollY <= window.innerHeight * 1.15) {
-        rafId = requestAnimationFrame(tick);
-      }
-    };
-
-    const onPointerMove = (e: PointerEvent) => {
-      const { innerWidth, innerHeight } = window;
-      targetX = (e.clientX / innerWidth - 0.5) * 2;
-      targetY = (e.clientY / innerHeight - 0.5) * 2;
-      scheduleTick();
-    };
-
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('scroll', scheduleTick, { passive: true });
-    document.addEventListener('visibilitychange', scheduleTick);
-    scheduleTick();
-
-    return () => {
-      active = false;
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('scroll', scheduleTick);
-      document.removeEventListener('visibilitychange', scheduleTick);
-      if (rafId) cancelAnimationFrame(rafId);
-    };
-  }, []);
-
   const scrollToShowcase = () => {
     if (onNavigate) {
       onNavigate('#occasions');
@@ -112,7 +29,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
   return (
     <section
       id="top"
-      ref={sectionRef}
       className="relative min-h-[92vh] pt-24 sm:pt-28 pb-10 sm:pb-14 overflow-hidden bg-gradient-to-b from-[#FAF8F3] via-[#F4EFE6] to-[#FAF8F3] linen-grain"
     >
       {/* Plane 1: Architectural Sunlit Halo */}
@@ -124,11 +40,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
         <div className="absolute bottom-10 left-[5%] w-[420px] h-[420px] rounded-full bg-[#EFE7D8]/70 blur-3xl" />
       </div>
 
-      {/* Plane 2: Monumental Behind-the-Subject Masthead Typography (Creates true 3D depth) */}
+      {/* Plane 2: Monumental Behind-the-Subject Masthead Typography (Creates static 3D depth) */}
       <div
-        ref={bgMastheadRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-[102px] sm:top-[116px] lg:top-[96px] z-0 flex justify-center select-none will-change-transform"
+        className="pointer-events-none absolute inset-x-0 top-[102px] sm:top-[116px] lg:top-[96px] z-0 flex justify-center select-none"
       >
         <div className="w-full max-w-[1440px] px-4 sm:px-8 flex flex-col items-center lg:items-end">
           <span className="font-serif-editorial font-light tracking-[-0.03em] text-[clamp(3.6rem,13.2vw,12rem)] leading-[0.84] text-[#1A1714]/[0.075] whitespace-nowrap">
@@ -166,18 +81,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
               between—sculpted in Kanpur from imported Italian, British, Irish, and Japanese cloth.
             </p>
 
-            {/* Primary & Secondary Magnetic CTAs */}
+            {/* Primary & Secondary Static CTAs */}
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
-              <MagneticWrap>
-                <button
-                  type="button"
-                  onClick={() => onOpenModal('booking')}
-                  className="luxury-sheen group inline-flex items-center gap-2.5 rounded-full bg-[#1A1714] px-7 py-3.5 font-sans-ui text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FAF8F3] hover:bg-[#9B7843] transition-colors duration-250 cursor-pointer shadow-[0_14px_30px_-10px_rgba(26,23,20,0.35)]"
-                >
-                  <span>Schedule a Fitting</span>
-                  <ArrowUpRight className="w-4 h-4 transition-transform duration-250 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </button>
-              </MagneticWrap>
+              <button
+                type="button"
+                onClick={() => onOpenModal('booking')}
+                className="inline-flex items-center gap-2.5 rounded-full bg-[#1A1714] px-7 py-3.5 font-sans-ui text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FAF8F3] hover:bg-[#9B7843] transition-colors duration-250 cursor-pointer shadow-[0_14px_30px_-10px_rgba(26,23,20,0.35)]"
+              >
+                <span>Schedule a Fitting</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </button>
 
               <button
                 type="button"
@@ -237,12 +150,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
             </div>
           </div>
 
-          {/* Right Depth-Layered Portrait Stage (Plane 2 Text Behind + Plane 3 Cutout + Plane 4 Foreground Cards) */}
+          {/* Right Depth-Layered Portrait Stage (Static editorial planes) */}
           <div className="lg:col-span-6 xl:col-span-6 relative flex justify-center lg:justify-end">
-            <div
-              ref={portraitStageRef}
-              className="relative w-full max-w-[490px] aspect-[3/3.9] sm:aspect-[3/3.75] will-change-transform"
-            >
+            <div className="relative w-full max-w-[490px] aspect-[3/3.9] sm:aspect-[3/3.75]">
               {/* Soft Ambient Architectural Arch Frame Behind Subject */}
               <div className="absolute inset-4 sm:inset-6 rounded-[2rem] bg-gradient-to-br from-[#EFEAE0] to-[#E5DDD0] border border-[#1A1714]/10 shadow-[0_32px_70px_-24px_rgba(26,23,20,0.18)] overflow-hidden">
                 <PictureImage
@@ -259,9 +169,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
 
               {/* Plane 2B: Giant Overlapping Editorial Serif "Bespoke" Inside Frame Behind Subject Cutout */}
               <div
-                ref={innerDepthTextRef}
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-[13%] z-10 flex justify-center overflow-hidden select-none will-change-transform"
+                className="pointer-events-none absolute inset-x-0 top-[13%] z-10 flex justify-center overflow-hidden select-none"
               >
                 <span className="font-serif-editorial italic font-light text-[4.6rem] sm:text-[6.4rem] tracking-[-0.03em] text-[#FAF8F3]/95 drop-shadow-[0_2px_18px_rgba(26,23,20,0.16)] leading-none">
                   Bespoke
@@ -287,14 +196,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
                 </span>
               </div>
 
-              {/* Plane 4B: Bottom Floating Frosted Atelier Telemetry Card (Moves with foreground parallax) */}
-              <div
-                ref={fgCardRef}
-                className="absolute -bottom-2 sm:bottom-4 left-2 right-2 sm:left-auto sm:-left-6 sm:w-[325px] z-30 rounded-2xl bg-[#FAF8F3]/95 backdrop-blur-xl border border-[#9B7843]/30 p-4 shadow-[0_22px_55px_-14px_rgba(26,23,20,0.25)] will-change-transform"
-              >
+              {/* Plane 4B: Bottom Frosted Atelier Telemetry Card */}
+              <div className="absolute -bottom-2 sm:bottom-4 left-2 right-2 sm:left-auto sm:-left-6 sm:w-[325px] z-30 rounded-2xl bg-[#FAF8F3]/95 backdrop-blur-xl border border-[#9B7843]/30 p-4 shadow-[0_22px_55px_-14px_rgba(26,23,20,0.25)]">
                 <div className="flex items-center justify-between gap-2 mb-1.5">
                   <span className="inline-flex items-center gap-1.5 font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#9B7843]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#9B7843] animate-pulse" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#9B7843]" />
                     On the Cutting Table Now
                   </span>
                   <span className="font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#7B7368]">

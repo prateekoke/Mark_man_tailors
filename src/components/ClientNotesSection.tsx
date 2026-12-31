@@ -34,7 +34,7 @@ export const ClientNotesSection: React.FC = () => {
           {CLIENT_NOTES.map((note) => (
             <SpotlightCard
               key={note.author}
-              className="group flex flex-col justify-between rounded-[1.75rem] bg-[#F3EFE6]/70 border border-[#1A1714]/10 p-7 sm:p-8 hover:bg-[#FAF8F3] hover:border-[#9B7843]/45 hover:-translate-y-0.5 hover:shadow-[0_24px_55px_-20px_rgba(26,23,20,0.14)] transition-all duration-300"
+              className="group flex flex-col justify-between rounded-[1.75rem] bg-[#F3EFE6]/70 border border-[#1A1714]/10 p-7 sm:p-8 hover:bg-[#FAF8F3] hover:border-[#9B7843]/45 hover:shadow-[0_24px_55px_-20px_rgba(26,23,20,0.14)] transition-colors duration-300"
             >
               <div>
                 <div className="flex items-center justify-between mb-6">

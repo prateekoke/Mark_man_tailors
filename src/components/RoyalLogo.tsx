@@ -20,7 +20,7 @@ export const RoyalLogo: React.FC<RoyalLogoProps> = ({ compact = false, className
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
-        className={`shrink-0 transition-transform duration-500 group-hover:scale-[1.03] ${
+        className={`shrink-0 ${
           compact ? 'w-[34px] h-[34px]' : 'w-8 h-8 sm:w-10 sm:h-10'
         }`}
       >

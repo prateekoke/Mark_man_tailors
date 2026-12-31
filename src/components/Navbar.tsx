@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { X, ArrowUpRight, MapPin, Scissors, Calendar } from 'lucide-react';
 import { RoyalLogo } from './RoyalLogo';
 import { SHOP_INFO } from '../data/atelierData';
-import { GoldScrollThread, MagneticWrap } from './ui/LuxuryPrimitives';
+import { GoldScrollThread } from './ui/LuxuryPrimitives';
 
 interface NavbarProps {
   onOpenModal: (mode: 'booking' | 'call' | 'custom' | 'swatches', prefill?: string) => void;
@@ -94,9 +94,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <>
       <header
+        inert={drawerOpen}
+        aria-hidden={drawerOpen || undefined}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           scrolled ? 'pt-2.5 px-3 sm:px-6' : 'pt-4 px-3 sm:px-6'
-        }`}
+        } ${drawerOpen ? 'pointer-events-none select-none' : ''}`}
       >
         <div
           className={`relative overflow-hidden mx-auto max-w-[1380px] rounded-full transition-all duration-300 border ${
@@ -152,13 +154,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                       isActive ? 'text-[#1A1714]' : 'text-[#575048] hover:text-[#1A1714]'
                     }`}
                   >
-                    <span className="word-roll">
-                      <span className="word-roll-inner">
-                        <span>{item.label}</span>
-                        <span className="word-roll-clone text-[#9B7843]" aria-hidden="true">
-                          {item.label}
-                        </span>
-                      </span>
+                    <span className="transition-colors duration-200 group-hover:text-[#9B7843]">
+                      {item.label}
                     </span>
                     <span
                       className={`absolute left-0 right-0 -bottom-0.5 h-[1.5px] bg-[#9B7843] transition-transform duration-300 origin-left ${
@@ -181,17 +178,15 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span>Custom Stitch</span>
               </button>
 
-              <MagneticWrap strength={0.12}>
-                <button
-                  type="button"
-                  onClick={() => onOpenModal('booking')}
-                  className="luxury-sheen inline-flex items-center gap-1 sm:gap-2 rounded-full bg-[#1A1714] px-2.5 sm:px-5 py-2 sm:py-2.5 font-sans-ui text-[9.5px] sm:text-[11px] font-semibold uppercase tracking-[0.09em] sm:tracking-[0.15em] text-[#FAF8F3] hover:bg-[#9B7843] transition-colors duration-250 cursor-pointer shadow-sm whitespace-nowrap shrink-0"
-                >
-                  <span className="sm:hidden">Book Fitting</span>
-                  <span className="hidden sm:inline">Book a Fitting</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
-                </button>
-              </MagneticWrap>
+              <button
+                type="button"
+                onClick={() => onOpenModal('booking')}
+                className="inline-flex items-center gap-1 sm:gap-2 rounded-full bg-[#1A1714] px-2.5 sm:px-5 py-2 sm:py-2.5 font-sans-ui text-[9.5px] sm:text-[11px] font-semibold uppercase tracking-[0.09em] sm:tracking-[0.15em] text-[#FAF8F3] hover:bg-[#9B7843] transition-colors duration-250 cursor-pointer shadow-sm whitespace-nowrap shrink-0"
+              >
+                <span className="sm:hidden">Book Fitting</span>
+                <span className="hidden sm:inline">Book a Fitting</span>
+                <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+              </button>
 
               <button
                 type="button"
@@ -214,13 +209,14 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Vonder-inspired Editorial Side Drawer */}
       <div
-        className={`fixed inset-0 z-[70] transition-opacity duration-300 ${
+        className={`fixed inset-0 z-[90] transition-opacity duration-300 ${
           drawerOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
+        inert={!drawerOpen}
         aria-hidden={!drawerOpen}
       >
         <div
-          className="absolute inset-0 bg-[#1A1714]/25 backdrop-blur-xs"
+          className="absolute inset-0 bg-[#1A1714]/45 backdrop-blur-sm"
           onClick={() => setDrawerOpen(false)}
         />
         <aside

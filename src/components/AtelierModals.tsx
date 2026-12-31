@@ -4,10 +4,10 @@ import { AtelierBookingWidget, BookingMode } from './AtelierBookingWidget';
 import { SHOP_INFO } from '../data/atelierData';
 import { RoyalLogo } from './RoyalLogo';
 import { trackEvent } from '../utils/analytics';
-import { MagneticWrap } from './ui/LuxuryPrimitives';
 
 interface AtelierModalsProps {
   modalOpen: boolean;
+  drawerOpen?: boolean;
   modalMode: BookingMode;
   prefillNote: string;
   onModeChange: (mode: BookingMode) => void;
@@ -26,6 +26,7 @@ interface AtelierModalsProps {
  */
 export const AtelierModals: React.FC<AtelierModalsProps> = ({
   modalOpen,
+  drawerOpen = false,
   modalMode,
   prefillNote,
   onModeChange,
@@ -81,7 +82,7 @@ export const AtelierModals: React.FC<AtelierModalsProps> = ({
   return (
     <>
       {/* Appropriate Scroll-Triggered Atelier CTA Pop-Up (Light Ivory & Antique Gold Card) */}
-      {ctaPopupVisible && !ctaDismissed && !modalOpen && (
+      {ctaPopupVisible && !ctaDismissed && !modalOpen && !drawerOpen && (
         <div
           role="dialog"
           aria-label="Private Atelier Concierge Invitation"
@@ -153,22 +154,20 @@ export const AtelierModals: React.FC<AtelierModalsProps> = ({
         </div>
       )}
 
-      {/* Persistent Subtle Floating Quick-Concierge Pill */}
-      {!modalOpen && (
+      {/* Persistent Subtle Quick-Concierge Pill */}
+      {!modalOpen && !drawerOpen && (
         <div className="fixed bottom-4 right-4 sm:right-6 z-40">
-          <MagneticWrap strength={0.1}>
-            <button
-              type="button"
-              onClick={() => onOpenModal('booking')}
-              className="luxury-sheen group inline-flex items-center gap-2.5 rounded-full bg-[#FAF8F3]/95 backdrop-blur-md border border-[#9B7843]/35 px-4 py-2.5 shadow-[0_14px_35px_-10px_rgba(26,23,20,0.22)] hover:border-[#9B7843] transition-all cursor-pointer"
-            >
-              <span className="w-2 h-2 rounded-full bg-[#9B7843] animate-pulse" />
-              <span className="font-sans-ui text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#1A1714]">
-                Book / Custom Stitch
-              </span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-[#9B7843] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-            </button>
-          </MagneticWrap>
+          <button
+            type="button"
+            onClick={() => onOpenModal('booking')}
+            className="inline-flex items-center gap-2.5 rounded-full bg-[#FAF8F3]/95 backdrop-blur-md border border-[#9B7843]/35 px-4 py-2.5 shadow-[0_14px_35px_-10px_rgba(26,23,20,0.22)] hover:border-[#9B7843] transition-colors cursor-pointer"
+          >
+            <span className="w-2 h-2 rounded-full bg-[#9B7843]" />
+            <span className="font-sans-ui text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#1A1714]">
+              Book / Custom Stitch
+            </span>
+            <ArrowUpRight className="w-3.5 h-3.5 text-[#9B7843]" />
+          </button>
         </div>
       )}
 
@@ -178,7 +177,7 @@ export const AtelierModals: React.FC<AtelierModalsProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label="Mark Man Tailors Atelier Concierge"
-          className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-6"
+          className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-6"
         >
           <div
             className="absolute inset-0 bg-[#1A1714]/35 backdrop-blur-xs"

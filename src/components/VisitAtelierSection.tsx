@@ -132,8 +132,7 @@ export const VisitAtelierSection: React.FC = () => {
                 onClick={() => trackEvent('google_maps_clicked', { location: 'visit_satellite_card' })}
                 className="relative z-10 flex flex-col items-center text-center p-6"
               >
-                <span className="relative flex items-center justify-center w-16 h-16 rounded-full bg-[#FAF8F3] border-2 border-[#9B7843] shadow-xl group-hover:scale-105 transition-transform duration-300">
-                  <span className="absolute inset-0 rounded-full bg-[#9B7843]/25 animate-ping" />
+                <span className="relative flex items-center justify-center w-16 h-16 rounded-full bg-[#FAF8F3] border-2 border-[#9B7843] shadow-xl">
                   <MapPin className="w-7 h-7 text-[#9B7843]" />
                 </span>
 

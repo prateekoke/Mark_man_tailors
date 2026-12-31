@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 import { SHOP_INFO } from '../data/atelierData';
 import { trackEvent } from '../utils/analytics';
-import { MagneticWrap } from './ui/LuxuryPrimitives';
 
 export type BookingMode = 'booking' | 'call' | 'custom' | 'swatches';
 
@@ -1102,30 +1101,28 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
         <p className="font-sans-ui text-[12px] font-medium text-[#8A2C2C]">{errorMsg}</p>
       )}
 
-      <MagneticWrap className="w-full" strength={0.08}>
-        <button
-          type="submit"
-          disabled={submitting}
-          className="luxury-sheen w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#1A1714] px-6 py-4 font-sans-ui text-[11.5px] font-semibold uppercase tracking-[0.18em] text-[#FAF8F3] hover:bg-[#9B7843] transition-colors cursor-pointer shadow-md disabled:opacity-60"
-        >
-          {submitting ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : (
-            <Calendar className="w-4 h-4" />
-          )}
-          <span>
-            {submitting
-              ? 'Confirming with Atelier...'
-              : mode === 'booking'
-              ? 'Confirm Atelier Appointment'
-              : mode === 'call'
-              ? 'Request Master Cutter Callback'
-              : mode === 'custom'
-              ? 'Submit Custom Stitch Brief'
-              : 'Request Swatch Recommendation'}
-          </span>
-        </button>
-      </MagneticWrap>
+      <button
+        type="submit"
+        disabled={submitting}
+        className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#1A1714] px-6 py-4 font-sans-ui text-[11.5px] font-semibold uppercase tracking-[0.18em] text-[#FAF8F3] hover:bg-[#9B7843] transition-colors cursor-pointer shadow-md disabled:opacity-60"
+      >
+        {submitting ? (
+          <Loader2 className="w-4 h-4 animate-spin" />
+        ) : (
+          <Calendar className="w-4 h-4" />
+        )}
+        <span>
+          {submitting
+            ? 'Confirming with Atelier...'
+            : mode === 'booking'
+            ? 'Confirm Atelier Appointment'
+            : mode === 'call'
+            ? 'Request Master Cutter Callback'
+            : mode === 'custom'
+            ? 'Submit Custom Stitch Brief'
+            : 'Request Swatch Recommendation'}
+        </span>
+      </button>
     </form>
   );
 };

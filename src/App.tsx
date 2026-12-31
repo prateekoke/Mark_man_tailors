@@ -103,13 +103,13 @@ export function App() {
   // Lock background scroll & pause Lenis cleanly when modal or side drawer is open
   useEffect(() => {
     if (!modalOpen && !drawerOpen) {
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
       lenisRef.current?.start();
       return;
     }
 
     lenisRef.current?.stop();
-    const prevBodyOverflow = document.body.style.overflow;
-    const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
 
@@ -121,46 +121,62 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = prevBodyOverflow;
-      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
       window.removeEventListener('keydown', onKeyDown);
       lenisRef.current?.start();
     };
   }, [modalOpen, drawerOpen]);
 
   const scrollToSection = useCallback((href: string) => {
-    if (href === '#top') {
-      if (lenisRef.current) {
-        lenisRef.current.scrollTo(0, { duration: 1.0 });
-      } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+    // Unlock root overflow & resume Lenis immediately when navigating out of an open drawer
+    document.body.style.overflow = '';
+    document.documentElement.style.overflow = '';
+    lenisRef.current?.start();
+
+    const performScroll = () => {
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+      lenisRef.current?.start();
+      lenisRef.current?.resize();
+
+      if (href === '#top') {
+        if (lenisRef.current) {
+          lenisRef.current.scrollTo(0, { duration: 1.0, force: true });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        return;
       }
-      return;
-    }
 
-    const el = document.querySelector(href) as HTMLElement | null;
-    if (!el) return;
+      const el = document.querySelector(href) as HTMLElement | null;
+      if (!el) return;
 
-    // Measure the inner content wrapper (excluding outer py-20/py-28 section padding)
-    // so the actual heading & focal grid land centered in the usable viewport
-    const targetEl = (el.firstElementChild as HTMLElement) ?? el;
-    const rect = targetEl.getBoundingClientRect();
-    const contentTop = rect.top + window.scrollY;
-    const contentHeight = rect.height;
-    const vh = window.innerHeight;
-    const navClearance = 86;
-    const usableH = Math.max(320, vh - navClearance);
+      // Measure the inner content wrapper (excluding outer py-20/py-28 section padding)
+      // so the actual heading & focal grid land centered in the usable viewport
+      const targetEl = (el.firstElementChild as HTMLElement) ?? el;
+      const rect = targetEl.getBoundingClientRect();
+      const contentTop = rect.top + window.scrollY;
+      const contentHeight = rect.height;
+      const vh = window.innerHeight;
+      const navClearance = 86;
+      const usableH = Math.max(320, vh - navClearance);
 
-    const targetY =
-      contentHeight <= usableH
-        ? Math.max(0, contentTop - navClearance - (usableH - contentHeight) / 2)
-        : Math.max(0, contentTop - navClearance - 20);
+      const targetY =
+        contentHeight <= usableH
+          ? Math.max(0, contentTop - navClearance - (usableH - contentHeight) / 2)
+          : Math.max(0, contentTop - navClearance - 20);
 
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(targetY, { duration: 1.05 });
-    } else {
-      window.scrollTo({ top: targetY, behavior: 'smooth' });
-    }
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(targetY, { duration: 1.05, force: true });
+      } else {
+        window.scrollTo({ top: targetY, behavior: 'smooth' });
+      }
+    };
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(performScroll);
+    });
   }, []);
 
   const handleOpenModal = (mode: BookingMode, prefill?: string) => {
@@ -186,6 +202,8 @@ export function App() {
     handleOpenModal('custom', summary);
   };
 
+  const isBackgroundLocked = modalOpen || drawerOpen;
+
   return (
     <div className="min-h-screen bg-[#FAF8F3] text-[#1A1714]">
       <Navbar
@@ -195,34 +213,41 @@ export function App() {
         onDrawerOpenChange={setDrawerOpen}
       />
 
-      <main>
-        <HeroSection onOpenModal={handleOpenModal} onNavigate={scrollToSection} />
-        <MillMarquee />
-        <ScrollStatement onOpenModal={handleOpenModal} />
-        <OccasionShowcase onCommissionLook={handleCommissionLook} />
-        <Suspense fallback={<SectionFallback id="configurator" bgClass="bg-[#F3EFE6]/70 border-y border-[#1A1714]/10" />}>
-          <BespokeConfigurator onSendConfigBrief={handleConfigBrief} />
-        </Suspense>
-        <CraftsmanshipSection onOpenModal={handleOpenModal} />
-        <ImportedFabricsSection onOpenModal={handleOpenModal} />
-        <ProcessSection />
-        <ServicesSection onOpenModal={handleOpenModal} />
-        <ClientNotesSection />
-        <Suspense fallback={<SectionFallback id="book" bgClass="bg-[#F3EFE6]/70 border-y border-[#1A1714]/10" />}>
-          <BookingSection
-            calendarVersion={calendarVersion}
-            onBookingConfirmed={() => setCalendarVersion((v) => v + 1)}
-          />
-        </Suspense>
-        <VisitAtelierSection />
-        <AtelierFaqSection />
-      </main>
+      <div
+        inert={isBackgroundLocked}
+        aria-hidden={isBackgroundLocked || undefined}
+        className={isBackgroundLocked ? 'pointer-events-none select-none' : undefined}
+      >
+        <main>
+          <HeroSection onOpenModal={handleOpenModal} onNavigate={scrollToSection} />
+          <MillMarquee />
+          <ScrollStatement onOpenModal={handleOpenModal} />
+          <OccasionShowcase onCommissionLook={handleCommissionLook} />
+          <Suspense fallback={<SectionFallback id="configurator" bgClass="bg-[#F3EFE6]/70 border-y border-[#1A1714]/10" />}>
+            <BespokeConfigurator onSendConfigBrief={handleConfigBrief} />
+          </Suspense>
+          <CraftsmanshipSection onOpenModal={handleOpenModal} />
+          <ImportedFabricsSection onOpenModal={handleOpenModal} />
+          <ProcessSection />
+          <ServicesSection onOpenModal={handleOpenModal} />
+          <ClientNotesSection />
+          <Suspense fallback={<SectionFallback id="book" bgClass="bg-[#F3EFE6]/70 border-y border-[#1A1714]/10" />}>
+            <BookingSection
+              calendarVersion={calendarVersion}
+              onBookingConfirmed={() => setCalendarVersion((v) => v + 1)}
+            />
+          </Suspense>
+          <VisitAtelierSection />
+          <AtelierFaqSection />
+        </main>
 
-      <Footer onOpenModal={handleOpenModal} onNavigate={scrollToSection} />
+        <Footer onOpenModal={handleOpenModal} onNavigate={scrollToSection} />
+      </div>
 
       <Suspense fallback={null}>
         <AtelierModals
           modalOpen={modalOpen}
+          drawerOpen={drawerOpen}
           modalMode={modalMode}
           prefillNote={prefillNote}
           onModeChange={setModalMode}

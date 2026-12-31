@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowUpRight, Sparkles } from 'lucide-react';
 import { IMPORTED_FABRICS } from '../data/atelierData';
-import { MagneticWrap, SpotlightCard } from './ui/LuxuryPrimitives';
+import { SpotlightCard } from './ui/LuxuryPrimitives';
 
 interface ImportedFabricsSectionProps {
   onOpenModal: (mode: 'booking' | 'call' | 'custom' | 'swatches', prefill?: string) => void;
@@ -36,7 +36,7 @@ export const ImportedFabricsSection: React.FC<ImportedFabricsSectionProps> = ({ 
           {IMPORTED_FABRICS.map((fabric) => (
             <SpotlightCard
               key={fabric.id}
-              className="group flex flex-col justify-between rounded-[1.5rem] bg-[#FAF8F3] border border-[#1A1714]/10 p-5 hover:border-[#9B7843]/55 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_24px_55px_-20px_rgba(26,23,20,0.16)]"
+              className="group flex flex-col justify-between rounded-[1.5rem] bg-[#FAF8F3] border border-[#1A1714]/10 p-5 hover:border-[#9B7843]/55 transition-colors duration-300 hover:shadow-[0_24px_55px_-20px_rgba(26,23,20,0.16)]"
             >
               <div>
                 {/* Tactile Multi-Layer Woven Swatch Block */}
@@ -45,7 +45,7 @@ export const ImportedFabricsSection: React.FC<ImportedFabricsSectionProps> = ({ 
                   style={{ backgroundColor: fabric.swatchHex }}
                 >
                   <div
-                    className="absolute inset-0 opacity-30 transition-transform duration-700 group-hover:scale-105"
+                    className="absolute inset-0 opacity-30"
                     style={{
                       backgroundImage:
                         fabric.id === 'harris-tweed'
@@ -120,16 +120,14 @@ export const ImportedFabricsSection: React.FC<ImportedFabricsSectionProps> = ({ 
               </p>
             </div>
 
-            <MagneticWrap className="w-full mt-6" strength={0.1}>
-              <button
-                type="button"
-                onClick={() => onOpenModal('swatches')}
-                className="luxury-sheen w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#1A1714] px-4 py-3 font-sans-ui text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#FAF8F3] hover:bg-[#9B7843] transition-colors cursor-pointer"
-              >
-                <span>Request Swatches</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-            </MagneticWrap>
+            <button
+              type="button"
+              onClick={() => onOpenModal('swatches')}
+              className="mt-6 w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#1A1714] px-4 py-3 font-sans-ui text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#FAF8F3] hover:bg-[#9B7843] transition-colors cursor-pointer"
+            >
+              <span>Request Swatches</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </button>
           </SpotlightCard>
         </div>
       </div>

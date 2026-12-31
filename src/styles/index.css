@@ -67,7 +67,7 @@
 
 .group:hover .word-roll-inner,
 .word-roll:hover .word-roll-inner {
-  transform: translateY(-100%);
+  transform: none;
 }
 
 /* Smooth architectural rule draw */
@@ -161,22 +161,6 @@
 
 .luxury-sheen {
   position: relative;
-  overflow: hidden;
-}
-
-.luxury-sheen::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  width: 42%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(226, 198, 146, 0.28),
-    transparent
-  );
-  animation: luxurySheenSweep 4.2s ease-in-out infinite;
-  pointer-events: none;
 }
 
 .atelier-accordion-content {
@@ -207,10 +191,6 @@
   .hero-fade-up,
   .cta-popup-enter {
     animation: none;
-  }
-  .luxury-sheen::after {
-    animation: none;
-    display: none;
   }
   .atelier-accordion-content {
     transition: none;

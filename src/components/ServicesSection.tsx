@@ -34,7 +34,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onOpenModal })
           {SERVICES.map((svc) => (
             <SpotlightCard
               key={svc.id}
-              className={`group flex flex-col justify-between rounded-[1.6rem] p-7 border transition-all duration-300 hover:-translate-y-0.5 ${
+              className={`group flex flex-col justify-between rounded-[1.6rem] p-7 border transition-colors duration-300 ${
                 svc.featured
                   ? 'bg-gradient-to-br from-[#FBF7EE] to-[#F1E6D2] border-[#9B7843]/55 shadow-[0_22px_50px_-20px_rgba(155,120,67,0.22)]'
                   : 'bg-[#FAF8F3] border-[#1A1714]/10 hover:border-[#9B7843]/50 hover:shadow-[0_22px_50px_-20px_rgba(26,23,20,0.14)]'
@@ -46,7 +46,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onOpenModal })
                     className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all duration-300 ${
                       svc.featured
                         ? 'bg-[#9B7843] text-[#FAF8F3] border-[#9B7843] shadow-xs'
-                        : 'bg-[#F3EFE6] text-[#1A1714] border-[#1A1714]/12 group-hover:border-[#9B7843] group-hover:text-[#9B7843] group-hover:scale-105'
+                        : 'bg-[#F3EFE6] text-[#1A1714] border-[#1A1714]/12 group-hover:border-[#9B7843] group-hover:text-[#9B7843]'
                     }`}
                   >
                     {SERVICE_ICONS[svc.id]}
@@ -75,7 +75,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onOpenModal })
                   <span className="border-b border-[#1A1714]/30 pb-0.5 group-hover:border-[#9B7843] transition-colors">
                     {svc.actionLabel ?? 'Book consultation'}
                   </span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-[#9B7843] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#9B7843]" />
                 </button>
               </div>
             </SpotlightCard>
