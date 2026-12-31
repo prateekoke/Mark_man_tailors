@@ -1,27 +1,112 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { assetUrl, PROCESS_STEPS } from '../data/atelierData';
+import { assetUrl, IMPORTED_MILLS, PROCESS_STEPS } from '../data/atelierData';
 import { PictureImage } from './PictureImage';
 
-const PROCESS_STAGE_PHOTOS = [
-  {
-    src: assetUrl('images/process-consultation.jpg'),
-    alt: 'Master Cutter Mahesh Gupta inspecting imported cloth swatches and posture ledger at the teak cutting table',
-  },
-  {
-    src: assetUrl('images/process-basted-fitting.jpg'),
-    alt: 'First basted canvas fitting with tailor white chalk marks and hand-tacked lapel seams in the mirror',
-  },
-  {
-    src: assetUrl('images/process-final-press.jpg'),
-    alt: 'Finished hand-pressed bespoke menswear presented on sculpted cedar hangers and breathable cotton bags',
-  },
-];
+/**
+ * Architectural 30-Point Measurement & Posture Diagram Plate (Step 02 · Day 1-2)
+ * Unique editorial visual matching "Over 30 anatomical measurements plus shoulder slope..."
+ */
+const MeasurePosturePlate: React.FC = () => (
+  <div className="w-full h-full bg-gradient-to-br from-[#FBF8F1] via-[#F4EEE2] to-[#EBE2D0] p-6 pt-16 pb-28 flex flex-col justify-between">
+    <div className="my-auto flex flex-col items-center">
+      <svg
+        viewBox="0 0 280 250"
+        className="w-full max-w-[260px] h-auto"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        {/* Posture plumb line */}
+        <line x1="140" y1="10" x2="140" y2="236" stroke="#9B7843" strokeOpacity="0.45" strokeDasharray="3 4" strokeWidth="1.2" />
+        {/* Stylized Tailored Torso Pattern */}
+        <path
+          d="M112 28 C124 22, 156 22, 168 28 L216 54 L232 138 L194 146 L186 226 H94 L86 146 L48 138 L64 54 L112 28Z"
+          fill="#FAF8F3"
+          fillOpacity="0.7"
+          stroke="#1A1714"
+          strokeWidth="1.5"
+        />
+        {/* Shoulder Slope Measurement Line */}
+        <line x1="64" y1="54" x2="112" y2="28" stroke="#9B7843" strokeWidth="1.6" />
+        <line x1="168" y1="28" x2="216" y2="54" stroke="#9B7843" strokeWidth="1.6" />
+        {/* Chest Balance Tape */}
+        <path d="M84 96 C116 108, 164 108, 196 96" stroke="#9B7843" strokeWidth="1.8" />
+        {/* Waist Suppression Tape */}
+        <path d="M90 144 C118 152, 162 152, 190 144" stroke="#1A1714" strokeOpacity="0.55" strokeDasharray="4 3" strokeWidth="1.3" />
+        {/* Callout Anchors */}
+        <circle cx="88" cy="41" r="3.5" fill="#9B7843" />
+        <circle cx="140" cy="103" r="3.5" fill="#9B7843" />
+        <circle cx="192" cy="145" r="3.5" fill="#9B7843" />
+        <circle cx="140" cy="24" r="3" fill="#1A1714" />
+        {/* Crisp Architectural Labels */}
+        <text x="16" y="42" fill="#9B7843" fontSize="8.5" fontFamily="sans-serif" fontWeight="700" letterSpacing="1">SLOPE</text>
+        <text x="206" y="99" fill="#1A1714" fontSize="8.5" fontFamily="sans-serif" fontWeight="700" letterSpacing="1">CHEST</text>
+        <text x="200" y="148" fill="#575048" fontSize="8.5" fontFamily="sans-serif" fontWeight="700" letterSpacing="1">WAIST</text>
+        <text x="150" y="218" fill="#9B7843" fontSize="8.5" fontFamily="sans-serif" fontWeight="700" letterSpacing="1.2">STANCE AXIS</text>
+      </svg>
 
-function stagePhotoIndex(stepIdx: number): number {
-  if (stepIdx <= 2) return 0; // Steps 01-03: Consultation, Measure, Cloth Selection
-  if (stepIdx === 3) return 1; // Step 04: First Basted Fitting
-  return 2; // Steps 05-06: Hand-Finish, Press & Care Delivery
-}
+      <div className="mt-3 grid grid-cols-3 gap-2 w-full max-w-[300px] text-center">
+        {[
+          { val: '30+', lbl: 'Metrics' },
+          { val: '1:1', lbl: 'Slope Map' },
+          { val: '0.5cm', lbl: 'Tolerance' },
+        ].map((stat) => (
+          <div
+            key={stat.lbl}
+            className="rounded-xl bg-[#FAF8F3]/90 border border-[#1A1714]/10 py-2 px-1.5"
+          >
+            <p className="font-serif-editorial text-[1.15rem] font-medium text-[#1A1714] leading-none">
+              {stat.val}
+            </p>
+            <p className="font-sans-ui text-[8.5px] font-semibold uppercase tracking-[0.14em] text-[#9B7843] mt-1">
+              {stat.lbl}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+/**
+ * Daylight Mill Cloth Bolt Archive Plate (Step 03 · Day 2-4)
+ * Unique visual showcase for "Inspect over 45 imported European, British, and Japanese bolts..."
+ */
+const MillBoltSelectorPlate: React.FC = () => (
+  <div className="w-full h-full bg-gradient-to-br from-[#F7F3EA] via-[#EFE8D8] to-[#E6DCC7] p-6 pt-16 pb-28 flex flex-col justify-center">
+    <div className="space-y-2.5 max-w-[320px] mx-auto w-full">
+      <p className="font-sans-ui text-[9px] font-semibold uppercase tracking-[0.18em] text-[#9B7843]">
+        45+ House Bolts · Natural Daylight Archive
+      </p>
+      {IMPORTED_MILLS.slice(0, 5).map((mill, idx) => {
+        const colors = ['#1E2A3B', '#3E3C39', '#D6CBB8', '#142038', '#64242C'];
+        return (
+          <div
+            key={mill.city}
+            className="flex items-center justify-between gap-3 rounded-xl bg-[#FAF8F3]/95 border border-[#1A1714]/10 px-3 py-2 shadow-2xs"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span
+                className="w-7 h-7 rounded-lg border border-[#1A1714]/15 shrink-0 shadow-inner"
+                style={{ backgroundColor: colors[idx] }}
+              />
+              <div className="min-w-0">
+                <p className="font-serif-editorial text-[1.05rem] font-medium text-[#1A1714] leading-none truncate">
+                  {mill.city}, {mill.country}
+                </p>
+                <p className="font-sans-ui text-[9.5px] text-[#7B7368] mt-1 truncate">
+                  {mill.specialty}
+                </p>
+              </div>
+            </div>
+            <span className="font-sans-ui text-[8.5px] font-semibold uppercase tracking-[0.14em] text-[#9B7843] shrink-0">
+              Bolt {idx + 1}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+);
 
 export const ProcessSection: React.FC = () => {
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -41,9 +126,7 @@ export const ProcessSection: React.FC = () => {
   }>({ trackTop: 34, trackSpan: 480, dotRatios: [0, 0.2, 0.4, 0.6, 0.8, 1] });
 
   const activeStep = hoverStep !== null ? hoverStep : scrollStep;
-  const activePhotoIdx = stagePhotoIndex(activeStep);
 
-  // Silky 60/120fps damped glide for the golden needle line (always stops squarely inside the active dot)
   const animateSpineTo = useCallback((nextTarget: number, immediate = false) => {
     targetRatioRef.current = nextTarget;
 
@@ -175,6 +258,61 @@ export const ProcessSection: React.FC = () => {
     };
   }, []);
 
+  const stageSlides: { key: string; render: () => React.ReactNode }[] = [
+    {
+      key: 'step-01-consultation',
+      render: () => (
+        <PictureImage
+          src={assetUrl('images/process-consultation.jpg')}
+          alt="Private consultation ledger, brass shears and swatch books at Mark Man Tailors"
+          loading="lazy"
+          className="w-full h-full object-cover object-center"
+        />
+      ),
+    },
+    {
+      key: 'step-02-measure',
+      render: () => <MeasurePosturePlate />,
+    },
+    {
+      key: 'step-03-cloth',
+      render: () => <MillBoltSelectorPlate />,
+    },
+    {
+      key: 'step-04-fitting',
+      render: () => (
+        <PictureImage
+          src={assetUrl('images/process-basted-fitting.jpg')}
+          alt="First basted fitting with chalk marks and white basting stitches on chest canvas"
+          loading="lazy"
+          className="w-full h-full object-cover object-center"
+        />
+      ),
+    },
+    {
+      key: 'step-05-handfinish',
+      render: () => (
+        <PictureImage
+          src={assetUrl('images/craft-lapel-detail.jpg')}
+          alt="Hand-worked Milanese silk buttonhole, pick-stitched lapel edge and horn cuff buttons"
+          loading="lazy"
+          className="w-full h-full object-cover object-center"
+        />
+      ),
+    },
+    {
+      key: 'step-06-delivery',
+      render: () => (
+        <PictureImage
+          src={assetUrl('images/process-final-press.jpg')}
+          alt="Delivered suits on wooden cedar hangers with breathable cotton garment bags"
+          loading="lazy"
+          className="w-full h-full object-cover object-center"
+        />
+      ),
+    },
+  ];
+
   return (
     <section
       id="process"
@@ -182,7 +320,7 @@ export const ProcessSection: React.FC = () => {
     >
       <div className="mx-auto max-w-[1380px]">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
-          {/* Sticky Context-Authentic Atelier Process Photograph Column */}
+          {/* Sticky 6-Stage Unique Context Visual Column */}
           <div className="lg:col-span-5 lg:sticky lg:top-28">
             <p className="font-sans-ui text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#9B7843] mb-3">
               The Process · Atelier Rhythm
@@ -194,20 +332,15 @@ export const ProcessSection: React.FC = () => {
 
             <div className="relative rounded-[2rem] bg-[#F3EFE6] border border-[#1A1714]/10 p-3.5 shadow-[0_24px_60px_-24px_rgba(26,23,20,0.14)]">
               <div className="aspect-[3/3.4] rounded-[1.5rem] overflow-hidden bg-[#EAE3D5] relative">
-                {PROCESS_STAGE_PHOTOS.map((photo, pIdx) => (
+                {stageSlides.map((slide, sIdx) => (
                   <div
-                    key={photo.src}
-                    aria-hidden={pIdx !== activePhotoIdx}
+                    key={slide.key}
+                    aria-hidden={sIdx !== activeStep}
                     className={`absolute inset-0 transition-opacity duration-400 ease-out will-change-[opacity] ${
-                      pIdx === activePhotoIdx ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                      sIdx === activeStep ? 'opacity-100' : 'opacity-0 pointer-events-none'
                     }`}
                   >
-                    <PictureImage
-                      src={photo.src}
-                      alt={photo.alt}
-                      loading="lazy"
-                      className="w-full h-full object-cover object-center"
-                    />
+                    {slide.render()}
                   </div>
                 ))}
 
@@ -231,13 +364,13 @@ export const ProcessSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Unbroken Dot-Snapped Timeline (z-20 spine above row background, z-30 crisp dots) */}
+          {/* Right Unbroken Dot-Snapped Timeline */}
           <div
             ref={listRef}
             onMouseLeave={() => setHoverStep(null)}
             className="lg:col-span-7 relative border-t border-b border-[#1A1714]/12 divide-y divide-[#1A1714]/12"
           >
-            {/* Unbroken Vertical Track Rendered cleanly ABOVE row hover tints (z-20) */}
+            {/* Unbroken Vertical Track Rendered Above Row Hover Tints (z-20) */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute left-[13px] sm:left-[17px] z-20 w-[2px] rounded-full bg-[#1A1714]/12 overflow-hidden"
@@ -266,7 +399,6 @@ export const ProcessSection: React.FC = () => {
                     isCurrent ? 'bg-[#F3EFE6]/75' : 'hover:bg-[#F3EFE6]/45'
                   }`}
                 >
-                  {/* Shared Spine Gutter Column (z-30 sits cleanly over the gold spine with zero white notches on passed beads) */}
                   <div className="relative z-30 w-7 sm:w-9 shrink-0 flex justify-center pt-2.5">
                     <span
                       ref={(el) => {

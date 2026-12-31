@@ -10,7 +10,6 @@ import {
   Sparkles,
 } from 'lucide-react';
 import {
-  assetUrl,
   CONFIGURATOR_CLOTHS,
   CONFIGURATOR_LAPELS,
   CONFIGURATOR_SHADES,
@@ -24,7 +23,7 @@ interface BespokeConfiguratorProps {
   onSendConfigBrief: (summary: string) => void;
 }
 
-type StudioAngleId = 'front' | 'stance' | 'lapel' | 'craft' | 'macro';
+type StudioAngleId = 'front' | 'stance' | 'lapel' | 'macro';
 
 const STUDIO_ANGLES: {
   id: StudioAngleId;
@@ -55,17 +54,10 @@ const STUDIO_ANGLES: {
     transformClass: 'scale-[1.58] origin-[50%_26%] object-top',
   },
   {
-    id: 'craft',
-    code: '04',
-    label: 'Tailoring Craft',
-    caption: 'Hand-felled lapel edge, pick-stitching & brass shears',
-    transformClass: 'scale-100 object-center',
-  },
-  {
     id: 'macro',
-    code: '05',
+    code: '04',
     label: 'Cloth Macro & Spec',
-    caption: '12× woven textile close-up & full mill specification',
+    caption: 'Real-time 2.6× woven textile optical loupe & mill spec',
     transformClass: 'scale-100 object-center',
   },
 ];
@@ -188,7 +180,7 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
     setShadeId(next.nativeShade);
     setClothId(next.nativeCloth);
     setLapelId(next.nativeLapel);
-    if (angleIdx === 3 || angleIdx === 4) setAngleIdx(0);
+    if (angleIdx === 3) setAngleIdx(0);
   };
 
   const cycleSilhouette = (dir: -1 | 1) => {
@@ -208,7 +200,6 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
         setLapelId(CONFIGURATOR_SILHOUETTES[targetIdx].nativeLapel);
       }
     }
-    if (angleIdx === 3) setAngleIdx(0);
   };
 
   const handleSelectLapel = (nextLapelId: string) => {
@@ -256,25 +247,26 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
             <span className="italic font-light text-[#9B7843]">Cut completes it.</span>
           </h2>
           <p className="mt-4 font-sans-ui text-[12px] sm:text-[13px] font-semibold uppercase tracking-[0.18em] text-[#7B7368]">
-            Choose Garment Colour · Inspect 5 Studio Angles · Explore Macro Cloth Texture & Specs
+            Choose Garment Colour · Inspect 4 Bespoke Views · Optical Cloth Weave Magnifier
           </p>
         </div>
 
         {/* Interactive Stage */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          {/* Left 5-Angle Multi-View Studio Preview Card */}
+          {/* Left 4-Angle Multi-View Studio Preview Card */}
           <div className="lg:col-span-5 flex flex-col rounded-[2rem] bg-[#FAF8F3] border border-[#1A1714]/10 p-4 sm:p-5 shadow-[0_24px_60px_-24px_rgba(26,23,20,0.12)]">
             <div className="relative flex-1 min-h-[450px] rounded-[1.5rem] overflow-hidden bg-[#EAE3D5]">
               {activeAngle.id === 'macro' ? (
-                /* ANGLE 05: INTERACTIVE OPTICAL LOUPE MACRO CLOTH CLOSE-UP + SPEC SHEET */
+                /* ANGLE 04: INTERACTIVE OPTICAL LOUPE MACRO CLOTH CLOSE-UP + SPEC SHEET */
                 <ClothOpticalLens
                   imageSrc={activeCloth.macroImage}
                   imageAlt={`${activeCloth.name} macro cloth texture in ${activeShade.name}`}
                   tintHex={activeShade.tintHex}
+                  tintOpacity={activeShade.id === 'ivory' || activeShade.id === 'sand' ? 0.92 : 0.78}
                   brightnessFilter={
                     activeShade.id === 'ivory' || activeShade.id === 'sand'
-                      ? 'brightness(1.06) contrast(1.06)'
-                      : 'brightness(0.95) contrast(1.12)'
+                      ? 'brightness(1.06) contrast(1.08)'
+                      : 'brightness(1.12) contrast(1.22)'
                   }
                   imageScale={1.05}
                   specular={isSilkOrVelvet}
@@ -290,14 +282,15 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                     style={{
                       filter:
                         activeShade.id === 'ivory' || activeShade.id === 'sand'
-                          ? 'brightness(1.06) contrast(1.06)'
-                          : 'brightness(0.95) contrast(1.12)',
+                          ? 'brightness(1.06) contrast(1.08)'
+                          : 'brightness(1.12) contrast(1.22)',
                     }}
                   />
                   <div
                     className="absolute inset-0 transition-colors duration-300"
                     style={{
                       backgroundColor: activeShade.tintHex,
+                      opacity: activeShade.id === 'ivory' || activeShade.id === 'sand' ? 0.92 : 0.78,
                       mixBlendMode: 'multiply',
                     }}
                   />
@@ -382,35 +375,8 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                     </div>
                   </div>
                 </ClothOpticalLens>
-              ) : activeAngle.id === 'craft' ? (
-                /* ANGLE 04: HAND-FELLED TAILORING DETAIL WITH OPTICAL LOUPE */
-                <ClothOpticalLens
-                  imageSrc={assetUrl('images/craft-lapel-detail.jpg')}
-                  imageAlt={`Hand-felled lapel and Milanese buttonhole for ${activeSilhouette.name}`}
-                  zoom={lensZoom}
-                  bottomSafeHeight={115}
-                  className="w-full h-full overflow-hidden"
-                >
-                  <PictureImage
-                    src={assetUrl('images/craft-lapel-detail.jpg')}
-                    alt={`Hand-felled lapel and seam finish for ${activeSilhouette.name}`}
-                    loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-700"
-                  />
-                  <div className="absolute inset-x-3.5 bottom-3.5 z-20 rounded-2xl bg-[#FAF8F3]/94 backdrop-blur-md border border-[#1A1714]/12 p-4">
-                    <p className="font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#9B7843]">
-                      04 · Hand-Felled Construction & Seam Finish
-                    </p>
-                    <p className="font-serif-editorial text-[1.35rem] font-medium text-[#1A1714] mt-0.5">
-                      {activeLapel.stitch} · {activeCloth.name}
-                    </p>
-                    <p className="font-sans-ui text-[11.5px] text-[#575048] mt-0.5">
-                      {activeSilhouette.fitNote}
-                    </p>
-                  </div>
-                </ClothOpticalLens>
               ) : (
-                /* ANGLES 01–03: 100% NATURAL UNTOUCHED EDITORIAL STUDIO PHOTOGRAPHY */
+                /* ANGLES 01–03: 100% NATURAL SILHOUETTE-SPECIFIC STUDIO VIEWS */
                 <>
                   <PictureImage
                     src={activeSilhouette.photo}
@@ -422,7 +388,7 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                   {/* Floating Mini Macro Cloth Lens Pill */}
                   <button
                     type="button"
-                    onClick={() => setAngleIdx(4)}
+                    onClick={() => setAngleIdx(3)}
                     title="Inspect Close-Up Cloth Texture & Spec"
                     className="group/lens absolute bottom-24 right-3.5 z-20 flex items-center gap-2 rounded-full bg-[#FAF8F3]/95 backdrop-blur-md border border-[#1A1714]/15 p-1.5 pr-3 shadow-lg hover:border-[#9B7843] transition-all cursor-pointer"
                   >
@@ -499,7 +465,7 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                     <ChevronLeft className="w-3.5 h-3.5" />
                   </button>
                   <span className="px-1.5 font-sans-ui text-[9px] font-semibold uppercase tracking-[0.14em] text-[#575048]">
-                    View {angleIdx + 1}/5
+                    View {angleIdx + 1}/{STUDIO_ANGLES.length}
                   </span>
                   <button
                     type="button"
@@ -525,7 +491,7 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                 </span>
               </div>
 
-              <div className="grid grid-cols-5 gap-2">
+              <div className="grid grid-cols-4 gap-2.5">
                 {STUDIO_ANGLES.map((ang, idx) => {
                   const selected = idx === angleIdx;
                   return (
@@ -547,22 +513,25 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                               alt={ang.label}
                               loading="lazy"
                               className="w-full h-full object-cover"
+                              style={{
+                                filter:
+                                  activeShade.id === 'ivory' || activeShade.id === 'sand'
+                                    ? 'brightness(1.06) contrast(1.08)'
+                                    : 'brightness(1.12) contrast(1.22)',
+                              }}
                             />
                             <div
                               className="absolute inset-0"
                               style={{
                                 backgroundColor: activeShade.tintHex,
+                                opacity:
+                                  activeShade.id === 'ivory' || activeShade.id === 'sand'
+                                    ? 0.92
+                                    : 0.78,
                                 mixBlendMode: 'multiply',
                               }}
                             />
                           </>
-                        ) : ang.id === 'craft' ? (
-                          <PictureImage
-                            src={assetUrl('images/craft-lapel-detail.jpg')}
-                            alt={ang.label}
-                            loading="lazy"
-                            className="w-full h-full object-cover"
-                          />
                         ) : (
                           <PictureImage
                             src={activeSilhouette.photo}
@@ -675,7 +644,7 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                 </p>
                 <button
                   type="button"
-                  onClick={() => setAngleIdx(4)}
+                  onClick={() => setAngleIdx(3)}
                   className="inline-flex items-center gap-1.5 font-sans-ui text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9B7843] hover:text-[#1A1714] transition-colors cursor-pointer"
                 >
                   <Layers className="w-3.5 h-3.5" />
@@ -691,7 +660,7 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                       type="button"
                       onClick={() => {
                         setClothId(cloth.id);
-                        setAngleIdx(4);
+                        setAngleIdx(3);
                       }}
                       className={`text-left rounded-xl p-3 border transition-all duration-200 cursor-pointer ${
                         selected

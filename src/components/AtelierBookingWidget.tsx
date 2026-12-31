@@ -1,6 +1,7 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Calendar,
+  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -235,6 +236,7 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
     syncedLive: boolean;
   } | null>(null);
   const [copiedSummary, setCopiedSummary] = useState(false);
+  const fullNameInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (prefillNote) {
@@ -655,40 +657,32 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
       {/* Mode 1: Fitting Appointment */}
       {mode === 'booking' && (
         <>
-          {/* Origin UI 3-Step Visual Progress Rail */}
+          {/* Origin UI 3-Step Visual Progress Rail (all 3 pills styled cleanly; checks mark completed inputs) */}
           <div className="grid grid-cols-3 gap-2 rounded-2xl bg-[#F3EFE6]/75 border border-[#1A1714]/10 p-2 font-sans-ui text-[10px] font-semibold uppercase tracking-[0.12em]">
-            <div className="flex items-center justify-center gap-1.5 rounded-xl bg-[#FAF8F3] border border-[#9B7843]/35 py-1.5 px-2 text-[#1A1714]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#9B7843]" />
+            <div className="flex items-center justify-center gap-1.5 rounded-xl bg-[#FAF8F3] border border-[#9B7843]/40 py-1.5 px-2 text-[#1A1714] shadow-2xs">
+              <Check className="w-3 h-3 text-[#9B7843] shrink-0" />
               <span>1. Date &amp; Mode</span>
             </div>
-            <div
-              className={`flex items-center justify-center gap-1.5 rounded-xl py-1.5 px-2 transition-colors ${
-                selectedTime
-                  ? 'bg-[#FAF8F3] border border-[#9B7843]/35 text-[#1A1714]'
-                  : 'text-[#7B7368]'
-              }`}
-            >
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  selectedTime ? 'bg-[#9B7843]' : 'bg-[#1A1714]/20'
-                }`}
-              />
+            <div className="flex items-center justify-center gap-1.5 rounded-xl bg-[#FAF8F3] border border-[#9B7843]/40 py-1.5 px-2 text-[#1A1714] shadow-2xs">
+              {selectedTime ? (
+                <Check className="w-3 h-3 text-[#9B7843] shrink-0" />
+              ) : (
+                <span className="w-1.5 h-1.5 rounded-full bg-[#9B7843]" />
+              )}
               <span>2. Time Slot</span>
             </div>
-            <div
-              className={`flex items-center justify-center gap-1.5 rounded-xl py-1.5 px-2 transition-colors ${
-                fullName.trim() && phone.trim()
-                  ? 'bg-[#FAF8F3] border border-[#9B7843]/35 text-[#1A1714]'
-                  : 'text-[#7B7368]'
-              }`}
+            <button
+              type="button"
+              onClick={() => fullNameInputRef.current?.focus()}
+              className="flex items-center justify-center gap-1.5 rounded-xl bg-[#FAF8F3] border border-[#9B7843]/40 py-1.5 px-2 text-[#1A1714] shadow-2xs hover:border-[#9B7843] transition-colors cursor-pointer"
             >
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  fullName.trim() && phone.trim() ? 'bg-[#9B7843]' : 'bg-[#1A1714]/20'
-                }`}
-              />
+              {fullName.trim() && phone.trim() ? (
+                <Check className="w-3 h-3 text-[#9B7843] shrink-0" />
+              ) : (
+                <span className="w-1.5 h-1.5 rounded-full bg-[#9B7843] animate-pulse" />
+              )}
               <span>3. Details</span>
-            </div>
+            </button>
           </div>
 
           <div>
@@ -1032,6 +1026,7 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input
+            ref={fullNameInputRef}
             type="text"
             required
             maxLength={100}

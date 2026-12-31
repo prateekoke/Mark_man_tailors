@@ -221,6 +221,7 @@ interface ClothOpticalLensProps {
   imageSrc: string;
   imageAlt?: string;
   tintHex?: string;
+  tintOpacity?: number;
   brightnessFilter?: string;
   imageScale?: number;
   specular?: boolean;
@@ -241,6 +242,7 @@ export const ClothOpticalLens: React.FC<ClothOpticalLensProps> = ({
   imageSrc,
   imageAlt = '',
   tintHex,
+  tintOpacity = 0.82,
   brightnessFilter,
   imageScale = 1,
   specular = false,
@@ -360,7 +362,11 @@ export const ClothOpticalLens: React.FC<ClothOpticalLensProps> = ({
           {tintHex && (
             <div
               className="absolute inset-0"
-              style={{ backgroundColor: tintHex, mixBlendMode: 'multiply' }}
+              style={{
+                backgroundColor: tintHex,
+                opacity: tintOpacity,
+                mixBlendMode: 'multiply',
+              }}
             />
           )}
           {specular && (

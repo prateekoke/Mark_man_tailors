@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, ArrowUpRight, MapPin, Scissors, Calendar } from 'lucide-react';
 import { RoyalLogo } from './RoyalLogo';
-import { assetUrl, SHOP_INFO } from '../data/atelierData';
-import { PictureImage } from './PictureImage';
+import { SHOP_INFO } from '../data/atelierData';
 import { GoldScrollThread, MagneticWrap } from './ui/LuxuryPrimitives';
 
 interface NavbarProps {
@@ -243,20 +242,15 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             </div>
 
-            {/* Dual Visual Cards inside Drawer */}
+            {/* Quick Editorial Atelier Shortcuts inside Drawer (Zero Photo Duplication) */}
             <div className="grid grid-cols-2 gap-3 my-6">
               <button
                 type="button"
                 onClick={() => scrollToHref('#book')}
-                className="group text-left rounded-2xl bg-[#FAF8F3] border border-[#1A1714]/10 p-2.5 hover:border-[#9B7843] transition-colors cursor-pointer"
+                className="group text-left rounded-2xl bg-[#FAF8F3] border border-[#1A1714]/10 p-3.5 hover:border-[#9B7843] transition-colors cursor-pointer"
               >
-                <div className="aspect-[4/4.2] rounded-xl overflow-hidden bg-[#EAE3D5] mb-2">
-                  <PictureImage
-                    src={assetUrl('images/process-consultation.jpg')}
-                    alt="Private Atelier Consultation & Cloth Selection"
-                    loading="lazy"
-                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                  />
+                <div className="w-9 h-9 rounded-full bg-[#F3EFE6] border border-[#9B7843]/30 flex items-center justify-center text-[#9B7843] mb-3 group-hover:bg-[#9B7843] group-hover:text-[#FAF8F3] transition-colors">
+                  <Calendar className="w-4 h-4" />
                 </div>
                 <span className="font-serif-editorial text-[16px] font-medium text-[#1A1714] block">
                   Book a Fitting
@@ -269,15 +263,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => scrollToHref('#configurator')}
-                className="group text-left rounded-2xl bg-[#FAF8F3] border border-[#1A1714]/10 p-2.5 hover:border-[#9B7843] transition-colors cursor-pointer"
+                className="group text-left rounded-2xl bg-[#FAF8F3] border border-[#1A1714]/10 p-3.5 hover:border-[#9B7843] transition-colors cursor-pointer"
               >
-                <div className="aspect-[4/4.2] rounded-xl overflow-hidden bg-[#EAE3D5] mb-2">
-                  <PictureImage
-                    src={assetUrl('images/craft-lapel-detail.jpg')}
-                    alt="Hand-Felled Bespoke Tailoring"
-                    loading="lazy"
-                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                  />
+                <div className="w-9 h-9 rounded-full bg-[#F3EFE6] border border-[#9B7843]/30 flex items-center justify-center text-[#9B7843] mb-3 group-hover:bg-[#9B7843] group-hover:text-[#FAF8F3] transition-colors">
+                  <Scissors className="w-4 h-4" />
                 </div>
                 <span className="font-serif-editorial text-[16px] font-medium text-[#1A1714] block">
                   Suit Configurator
