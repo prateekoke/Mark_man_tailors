@@ -112,14 +112,14 @@ export const Navbar: React.FC<NavbarProps> = ({
           }`}
         >
           <GoldScrollThread />
-          <div className="flex h-[62px] sm:h-[64px] items-center justify-between gap-2 px-3 sm:px-7">
-            {/* Left Zone: Royal Bespoke Logo + Compact Menu Trigger on Mobile */}
-            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div className="flex h-[62px] sm:h-[64px] items-center justify-between gap-2 px-3 sm:px-6 xl:px-7">
+            {/* Left Zone: Royal Bespoke Logo + Compact Menu Trigger on Mobile/Tablet */}
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0 xl:shrink-0">
               <button
                 type="button"
                 onClick={() => setDrawerOpen(true)}
                 aria-label="Open Atelier Menu"
-                className="lg:hidden inline-flex shrink-0 items-center justify-center w-9 h-9 rounded-full border border-[#1A1714]/15 bg-[#F3EFE6] text-[#1A1714] hover:border-[#9B7843] transition-colors cursor-pointer"
+                className="xl:hidden inline-flex shrink-0 items-center justify-center w-9 h-9 rounded-full border border-[#1A1714]/15 bg-[#F3EFE6] text-[#1A1714] hover:border-[#9B7843] transition-colors cursor-pointer"
               >
                 <span className="grid grid-cols-2 gap-[3px]" aria-hidden="true">
                   <span className="w-1 h-1 rounded-full bg-[#1A1714]" />
@@ -135,7 +135,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   e.preventDefault();
                   scrollToHref('#top');
                 }}
-                className="group focus:outline-none min-w-0 shrink"
+                className="group focus:outline-none min-w-0 shrink xl:shrink-0"
                 aria-label="Mark Man Tailors Home"
               >
                 <RoyalLogo />
@@ -143,7 +143,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             {/* Center Zone: Consistent, Evenly Spaced Editorial Navigation */}
-            <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-4 xl:gap-7">
+            <nav aria-label="Primary Navigation" className="hidden xl:flex items-center gap-5 2xl:gap-8">
               {NAV_LINKS.map((item) => {
                 const isActive = `#${activeSection}` === item.href;
                 return (
@@ -154,7 +154,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       e.preventDefault();
                       scrollToHref(item.href);
                     }}
-                    className={`group relative py-1 font-sans-ui text-[10.5px] xl:text-[11px] font-semibold uppercase tracking-[0.14em] xl:tracking-[0.16em] transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`group relative py-1 font-sans-ui text-[10.5px] 2xl:text-[11px] font-semibold uppercase tracking-[0.13em] 2xl:tracking-[0.16em] transition-colors cursor-pointer whitespace-nowrap ${
                       isActive ? 'text-[#1A1714]' : 'text-[#575048] hover:text-[#1A1714]'
                     }`}
                   >
@@ -196,7 +196,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 type="button"
                 onClick={() => setDrawerOpen(true)}
                 aria-label="Open Full Atelier Drawer"
-                className="hidden lg:inline-flex items-center gap-2 rounded-full border border-[#1A1714]/15 bg-[#F3EFE6]/90 px-3.5 py-2 font-sans-ui text-[10px] font-semibold uppercase tracking-[0.16em] text-[#1A1714] hover:border-[#9B7843] transition-colors cursor-pointer"
+                className="hidden xl:inline-flex items-center gap-2 rounded-full border border-[#1A1714]/15 bg-[#F3EFE6]/90 px-3.5 py-2 font-sans-ui text-[10px] font-semibold uppercase tracking-[0.16em] text-[#1A1714] hover:border-[#9B7843] transition-colors cursor-pointer"
               >
                 <span>Menu</span>
                 <span className="grid grid-cols-2 gap-[2.5px]" aria-hidden="true">
