@@ -54,8 +54,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
               </span>
             </div>
 
-            {/* Monumental Editorial Display Headline */}
-            <h1 className="hero-fade-up font-serif-editorial text-[3.1rem] sm:text-[4.45rem] xl:text-[5.45rem] font-normal leading-[0.95] tracking-[-0.028em] text-[#1A1714]">
+            {/* Monumental Editorial Display Headline (Stays 3 balanced lines across 1280px–1920px) */}
+            <h1 className="hero-fade-up font-serif-editorial text-[3.1rem] sm:text-[4.2rem] xl:text-[4.85rem] 2xl:text-[5.4rem] font-normal leading-[0.95] tracking-[-0.028em] text-[#1A1714]">
               Cut for the{' '}
               <span className="italic font-light text-[#9B7843]">moment.</span>
               <br />
@@ -155,16 +155,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
           {/* Right Grounded Seamless Bespoke Model Stage (Zero cards, boxes, or borders) */}
           <div className="lg:col-span-6 xl:col-span-6 relative self-end flex justify-center lg:justify-end">
             <div className="relative w-full max-w-[540px] lg:max-w-[600px] flex justify-center lg:justify-end items-end pt-8 lg:pt-12">
-              {/* Soft Luminous Sunlit Ivory Cyclorama Halo Behind Dark Suit */}
+              {/* Soft Luminous Sunlit Alabaster Cyclorama Halo Behind Dark Suit */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-10 top-[14%] bottom-[8%] rounded-full bg-[radial-gradient(circle_at_55%_45%,rgba(255,253,249,0.92)_0%,rgba(234,219,194,0.34)_52%,transparent_75%)] blur-2xl z-0"
+                className="pointer-events-none absolute inset-x-4 top-[10%] bottom-[6%] rounded-full bg-[radial-gradient(ellipse_at_55%_45%,rgba(255,254,251,0.92)_0%,rgba(243,237,225,0.28)_54%,transparent_76%)] blur-2xl z-0"
               />
 
               {/* Big, Softly Blurred "MARK MAN" Watermark Behind Subject Crown — Strictly Contained in Right Column */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-2 sm:top-0 lg:-top-1 xl:top-0 inset-x-0 lg:inset-x-auto lg:right-0 z-0 flex justify-center lg:justify-end select-none"
+                className="pointer-events-none absolute -top-2 sm:top-0 lg:top-5 xl:top-6 inset-x-0 lg:inset-x-auto lg:right-0 z-0 flex justify-center lg:justify-end select-none"
               >
                 <span className="font-serif-editorial font-light tracking-[-0.03em] text-[clamp(3.2rem,11vw,5.4rem)] lg:text-[clamp(4.1rem,6.6vw,7.4rem)] leading-[0.84] text-[#1A1714]/[0.115] blur-[1.6px] whitespace-nowrap">
                   MARK MAN
@@ -177,7 +177,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
                 alt="Model wearing a bespoke double-breasted midnight charcoal wool suit tailored by Mark Man Tailors"
                 fetchPriority="high"
                 decoding="async"
-                className="relative z-20 w-auto max-w-full h-[480px] sm:h-[580px] lg:h-[78vh] xl:h-[81vh] max-h-[750px] object-contain object-bottom select-none"
+                className="relative z-20 w-auto max-w-full h-[480px] sm:h-[580px] lg:h-[81vh] xl:h-[84vh] max-h-[780px] object-contain object-bottom select-none"
                 style={{
                   maskImage:
                     'linear-gradient(to bottom, #000 0%, #000 89%, rgba(0, 0, 0, 0.56) 96%, transparent 100%)',

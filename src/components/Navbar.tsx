@@ -143,7 +143,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             {/* Center Zone: Consistent, Evenly Spaced Editorial Navigation */}
-            <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-7 xl:gap-9">
+            <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-4 xl:gap-7">
               {NAV_LINKS.map((item) => {
                 const isActive = `#${activeSection}` === item.href;
                 return (
@@ -154,7 +154,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       e.preventDefault();
                       scrollToHref(item.href);
                     }}
-                    className={`group relative py-1 font-sans-ui text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors cursor-pointer ${
+                    className={`group relative py-1 font-sans-ui text-[10.5px] xl:text-[11px] font-semibold uppercase tracking-[0.14em] xl:tracking-[0.16em] transition-colors cursor-pointer whitespace-nowrap ${
                       isActive ? 'text-[#1A1714]' : 'text-[#575048] hover:text-[#1A1714]'
                     }`}
                   >
@@ -171,12 +171,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               })}
             </nav>
 
-            {/* Right Zone: Custom Stitch Link + Magnetic Book Fitting Pill + Desktop Atelier Menu */}
-            <div className="flex items-center gap-2.5 sm:gap-4">
+            {/* Right Zone: Custom Stitch Link + Book Fitting Pill + Desktop Atelier Menu */}
+            <div className="flex items-center gap-2 sm:gap-3.5 shrink-0">
               <button
                 type="button"
                 onClick={() => onOpenModal('custom')}
-                className="hidden sm:inline-flex items-center gap-1.5 font-sans-ui text-[11px] font-semibold uppercase tracking-[0.15em] text-[#575048] hover:text-[#9B7843] transition-colors cursor-pointer px-2 py-1.5"
+                className="hidden sm:inline-flex items-center gap-1.5 font-sans-ui text-[10.5px] xl:text-[11px] font-semibold uppercase tracking-[0.13em] xl:tracking-[0.15em] text-[#575048] hover:text-[#9B7843] transition-colors cursor-pointer px-2 py-1.5 whitespace-nowrap"
               >
                 <Scissors className="w-3.5 h-3.5 text-[#9B7843]" />
                 <span>Custom Stitch</span>
