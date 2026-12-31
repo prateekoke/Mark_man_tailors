@@ -25,8 +25,12 @@ function stagePhotoIndex(stepIdx: number): number {
 
 export const ProcessSection: React.FC = () => {
   const listRef = useRef<HTMLDivElement | null>(null);
+  const spineFillRef = useRef<HTMLDivElement | null>(null);
   const dotRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const scrollStepRef = useRef(0);
+  const targetRatioRef = useRef(0);
+  const currentRatioRef = useRef(0);
+  const animRafRef = useRef(0);
 
   const [scrollStep, setScrollStep] = useState(0);
   const [hoverStep, setHoverStep] = useState<number | null>(null);
@@ -37,8 +41,54 @@ export const ProcessSection: React.FC = () => {
   }>({ trackTop: 34, trackSpan: 480, dotRatios: [0, 0.2, 0.4, 0.6, 0.8, 1] });
 
   const activeStep = hoverStep !== null ? hoverStep : scrollStep;
-  const activeRatio = geometry.dotRatios[activeStep] ?? 0;
   const activePhotoIdx = stagePhotoIndex(activeStep);
+
+  // Silky 60/120fps damped glide for the golden needle line (always stops squarely inside the active dot)
+  const animateSpineTo = useCallback((nextTarget: number, immediate = false) => {
+    targetRatioRef.current = nextTarget;
+
+    const applyTransform = (ratio: number) => {
+      if (spineFillRef.current) {
+        spineFillRef.current.style.transform = `scale3d(1, ${ratio.toFixed(4)}, 1)`;
+      }
+    };
+
+    if (immediate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (animRafRef.current) cancelAnimationFrame(animRafRef.current);
+      animRafRef.current = 0;
+      currentRatioRef.current = nextTarget;
+      applyTransform(nextTarget);
+      return;
+    }
+
+    if (animRafRef.current) return;
+
+    const stepFrame = () => {
+      const diff = targetRatioRef.current - currentRatioRef.current;
+      if (Math.abs(diff) < 0.0012) {
+        currentRatioRef.current = targetRatioRef.current;
+        applyTransform(targetRatioRef.current);
+        animRafRef.current = 0;
+        return;
+      }
+      currentRatioRef.current += diff * 0.22;
+      applyTransform(currentRatioRef.current);
+      animRafRef.current = requestAnimationFrame(stepFrame);
+    };
+
+    animRafRef.current = requestAnimationFrame(stepFrame);
+  }, []);
+
+  useEffect(() => {
+    const targetRatio = geometry.dotRatios[activeStep] ?? 0;
+    animateSpineTo(targetRatio);
+  }, [activeStep, geometry.dotRatios, animateSpineTo]);
+
+  useEffect(() => {
+    return () => {
+      if (animRafRef.current) cancelAnimationFrame(animRafRef.current);
+    };
+  }, []);
 
   const measureGeometry = useCallback(() => {
     const listEl = listRef.current;
@@ -88,7 +138,8 @@ export const ProcessSection: React.FC = () => {
       for (let i = 0; i < PROCESS_STEPS.length; i++) {
         const dot = dotRefs.current[i];
         if (!dot) continue;
-        const dotCenterY = dot.getBoundingClientRect().top + dot.getBoundingClientRect().height * 0.5;
+        const dotRect = dot.getBoundingClientRect();
+        const dotCenterY = dotRect.top + dotRect.height * 0.5;
         const dist = Math.abs(dotCenterY - focalViewportY);
         if (dist < minDist) {
           minDist = dist;
@@ -96,7 +147,6 @@ export const ProcessSection: React.FC = () => {
         }
       }
 
-      // Snap to step 0 before section reaches focal zone
       if (listRect.top > focalViewportY) {
         closestIdx = 0;
       }
@@ -148,7 +198,7 @@ export const ProcessSection: React.FC = () => {
                   <div
                     key={photo.src}
                     aria-hidden={pIdx !== activePhotoIdx}
-                    className={`absolute inset-0 transition-opacity duration-500 ease-out ${
+                    className={`absolute inset-0 transition-opacity duration-400 ease-out will-change-[opacity] ${
                       pIdx === activePhotoIdx ? 'opacity-100' : 'opacity-0 pointer-events-none'
                     }`}
                   >
@@ -162,13 +212,13 @@ export const ProcessSection: React.FC = () => {
                 ))}
 
                 <div className="relative z-10 pointer-events-none h-full flex flex-col justify-between p-4">
-                  <div className="self-start rounded-full bg-[#FAF8F3]/95 backdrop-blur-md border border-[#1A1714]/12 px-4 py-1.5 shadow-sm">
+                  <div className="self-start rounded-full bg-[#FAF8F3]/95 border border-[#1A1714]/12 px-4 py-1.5 shadow-sm">
                     <span className="font-sans-ui text-[10px] font-semibold uppercase tracking-[0.18em] text-[#1A1714]">
                       Step {PROCESS_STEPS[activeStep].num} of 06 · {PROCESS_STEPS[activeStep].timing}
                     </span>
                   </div>
 
-                  <div className="rounded-2xl bg-[#FAF8F3]/95 backdrop-blur-md border border-[#1A1714]/12 p-3.5 shadow-lg">
+                  <div className="rounded-2xl bg-[#FAF8F3]/95 border border-[#1A1714]/12 p-3.5 shadow-lg">
                     <p className="font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#9B7843]">
                       Current Stage · {PROCESS_STEPS[activeStep].timing}
                     </p>
@@ -181,24 +231,25 @@ export const ProcessSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Dot-Snapped GPU Timeline (Always stops squarely in the active dot) */}
+          {/* Right Unbroken Dot-Snapped Timeline (z-20 spine above row background, z-30 crisp dots) */}
           <div
             ref={listRef}
             onMouseLeave={() => setHoverStep(null)}
             className="lg:col-span-7 relative border-t border-b border-[#1A1714]/12 divide-y divide-[#1A1714]/12"
           >
-            {/* Background Hairline Spine Track + Silky Dot-Snapping Gold Fill */}
+            {/* Unbroken Vertical Track Rendered cleanly ABOVE row hover tints (z-20) */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute left-[13px] sm:left-[17px] w-[2px] rounded-full bg-[#1A1714]/10 overflow-hidden"
+              className="pointer-events-none absolute left-[13px] sm:left-[17px] z-20 w-[2px] rounded-full bg-[#1A1714]/12 overflow-hidden"
               style={{
                 top: `${geometry.trackTop}px`,
                 height: `${geometry.trackSpan}px`,
               }}
             >
               <div
-                className="h-full w-full origin-top rounded-full bg-gradient-to-b from-[#9B7843] to-[#C4A26B] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
-                style={{ transform: `scaleY(${activeRatio.toFixed(4)})` }}
+                ref={spineFillRef}
+                className="h-full w-full origin-top rounded-full bg-gradient-to-b from-[#9B7843] via-[#B48E54] to-[#9B7843] will-change-transform"
+                style={{ transform: 'scale3d(1, 0, 1)' }}
               />
             </div>
 
@@ -211,23 +262,23 @@ export const ProcessSection: React.FC = () => {
                   key={step.num}
                   onMouseEnter={() => setHoverStep(idx)}
                   onClick={() => setHoverStep(idx)}
-                  className={`group relative py-6 sm:py-7 pr-3 sm:pr-5 pl-0 transition-colors duration-250 cursor-pointer flex items-start gap-3 sm:gap-4 ${
+                  className={`group relative z-10 py-6 sm:py-7 pr-3 sm:pr-5 pl-0 transition-colors duration-200 cursor-pointer flex items-start gap-3 sm:gap-4 ${
                     isCurrent ? 'bg-[#F3EFE6]/75' : 'hover:bg-[#F3EFE6]/45'
                   }`}
                 >
-                  {/* Shared Aligned Spine Gutter Column */}
-                  <div className="relative z-10 w-7 sm:w-9 shrink-0 flex justify-center pt-2.5">
+                  {/* Shared Spine Gutter Column (z-30 sits cleanly over the gold spine with zero white notches on passed beads) */}
+                  <div className="relative z-30 w-7 sm:w-9 shrink-0 flex justify-center pt-2.5">
                     <span
                       ref={(el) => {
                         dotRefs.current[idx] = el;
                       }}
                       aria-hidden="true"
-                      className={`block w-3 h-3 rounded-full border-2 transition-all duration-250 ${
+                      className={`block w-2.5 h-2.5 rounded-full transition-transform duration-250 ease-out ${
                         isCurrent
-                          ? 'bg-[#9B7843] border-[#FAF8F3] ring-4 ring-[#9B7843]/25 scale-115'
+                          ? 'bg-[#9B7843] ring-2 ring-[#FAF8F3] shadow-[0_0_0_5px_rgba(155,120,67,0.22)] scale-125'
                           : dotPassed
-                          ? 'bg-[#9B7843] border-[#FAF8F3]'
-                          : 'bg-[#FAF8F3] border-[#1A1714]/25'
+                          ? 'bg-[#9B7843]'
+                          : 'bg-[#FAF8F3] ring-2 ring-[#1A1714]/25'
                       }`}
                     />
                   </div>
