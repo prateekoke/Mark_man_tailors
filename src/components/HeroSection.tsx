@@ -41,16 +41,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
       </div>
 
       <div className="relative z-10 w-full mx-auto max-w-[1380px] px-4 sm:px-8">
-        {/* Plane 2: Monumental Behind-the-Subject Masthead Typography (Anchored right behind portrait upper arch) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 -top-6 sm:-top-8 lg:-top-5 z-0 flex justify-center lg:justify-end px-4 sm:px-8 select-none"
-        >
-          <span className="font-serif-editorial font-light tracking-[-0.03em] text-[clamp(3.6rem,12.5vw,11.2rem)] leading-[0.84] text-[#1A1714]/[0.15] whitespace-nowrap">
-            MARK MAN
-          </span>
-        </div>
-
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
           {/* Left Editorial Typography Column (Plane 4 Foreground) */}
           <div className="lg:col-span-6 xl:col-span-6 relative z-20 pt-4 lg:pt-0">
@@ -151,8 +141,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
           {/* Right Depth-Layered Portrait Stage (Static editorial planes) */}
           <div className="lg:col-span-6 xl:col-span-6 relative flex justify-center lg:justify-end">
             <div className="relative w-full max-w-[490px] aspect-[3/3.9] sm:aspect-[3/3.75]">
+              {/* Plane 2A: Architectural "MARK MAN" Masthead anchored strictly behind portrait arch */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-2 sm:-top-4 inset-x-0 z-0 flex justify-center select-none"
+              >
+                <span className="font-serif-editorial font-light tracking-[-0.02em] text-[clamp(2.4rem,4.9vw,4.7rem)] leading-none text-[#1A1714]/[0.16] whitespace-nowrap">
+                  MARK MAN
+                </span>
+              </div>
+
               {/* Soft Ambient Architectural Arch Frame Behind Subject */}
-              <div className="absolute inset-4 sm:inset-6 rounded-[2rem] bg-gradient-to-br from-[#EFEAE0] to-[#E5DDD0] border border-[#1A1714]/10 shadow-[0_32px_70px_-24px_rgba(26,23,20,0.18)] overflow-hidden">
+              <div className="absolute inset-4 sm:inset-6 z-[1] rounded-[2rem] bg-gradient-to-br from-[#EFEAE0] to-[#E5DDD0] border border-[#1A1714]/10 shadow-[0_32px_70px_-24px_rgba(26,23,20,0.18)] overflow-hidden">
                 <PictureImage
                   src={assetUrl('images/hero-gentleman.jpg')}
                   alt=""
