@@ -41,6 +41,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
       </div>
 
       <div className="relative z-10 w-full mx-auto max-w-[1380px] px-4 sm:px-8">
+        {/* Plane 2: Monumental Behind-the-Subject Masthead Typography (Original editorial scale, confined clear of left headline) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none hidden lg:flex absolute -top-10 right-0 z-0 justify-end px-4 sm:px-8 select-none"
+        >
+          <span className="font-serif-editorial font-light tracking-[-0.03em] text-[clamp(4.6rem,7.4vw,7.8rem)] leading-[0.84] text-[#1A1714]/[0.115] whitespace-nowrap">
+            MARK MAN
+          </span>
+        </div>
+
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
           {/* Left Editorial Typography Column (Plane 4 Foreground) */}
           <div className="lg:col-span-6 xl:col-span-6 relative z-20 pt-4 lg:pt-0">
@@ -141,12 +151,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
           {/* Right Depth-Layered Portrait Stage (Static editorial planes) */}
           <div className="lg:col-span-6 xl:col-span-6 relative flex justify-center lg:justify-end">
             <div className="relative w-full max-w-[490px] aspect-[3/3.9] sm:aspect-[3/3.75]">
-              {/* Plane 2A: Unclipped Editorial "MARK MAN" Masthead Crowning Above Portrait Arch */}
+              {/* Mobile/Tablet Plane 2A: Subtle Behind-Arch Masthead */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-7 sm:-top-10 inset-x-0 z-0 flex justify-center select-none"
+                className="pointer-events-none lg:hidden absolute -top-5 inset-x-0 z-0 flex justify-center select-none"
               >
-                <span className="font-serif-editorial font-normal tracking-[0.06em] text-[clamp(1.75rem,3.45vw,3.25rem)] leading-none text-[#1A1714]/[0.18] whitespace-nowrap">
+                <span className="font-serif-editorial font-light tracking-[-0.03em] text-[clamp(2.6rem,9vw,4.6rem)] leading-[0.84] text-[#1A1714]/[0.115] whitespace-nowrap">
                   MARK MAN
                 </span>
               </div>
