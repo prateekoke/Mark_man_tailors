@@ -674,7 +674,7 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
             <button
               type="button"
               onClick={() => fullNameInputRef.current?.focus()}
-              className="flex items-center justify-center gap-1.5 rounded-xl bg-[#FAF8F3] border border-[#9B7843]/40 py-1.5 px-2 text-[#1A1714] shadow-2xs hover:border-[#9B7843] transition-colors cursor-pointer"
+              className="flex items-center justify-center gap-1.5 rounded-xl bg-[#FAF8F3] border border-[#9B7843]/40 py-1.5 px-2 text-[#1A1714] uppercase tracking-[0.12em] shadow-2xs hover:border-[#9B7843] transition-colors cursor-pointer"
             >
               {fullName.trim() && phone.trim() ? (
                 <Check className="w-3 h-3 text-[#9B7843] shrink-0" />
