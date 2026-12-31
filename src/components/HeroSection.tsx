@@ -27,7 +27,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
   return (
     <section
       id="top"
-      className="relative lg:min-h-[calc(100svh-56px)] flex items-center pt-24 pb-10 sm:pb-12 lg:pt-20 lg:pb-6 overflow-hidden bg-gradient-to-b from-[#FAF8F3] via-[#F6F1E8] to-[#FAF8F3] linen-grain"
+      className="relative lg:min-h-[calc(100svh-56px)] flex items-center pt-24 pb-8 sm:pb-10 lg:pt-20 lg:pb-4 overflow-hidden bg-gradient-to-b from-[#FAF8F3] via-[#F6F1E8] to-[#FAF8F3] linen-grain"
     >
       {/* Subtle Ambient Sunlit Plaster Glows */}
       <div
@@ -105,23 +105,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
 
           {/* Right Column: Sculpted Classical Archway Portrait Stage (Zero Pills, Banners, or Catalog Clutter) */}
           <div className="lg:col-span-6 relative z-10 flex flex-col items-center lg:items-end">
-            <div className="relative w-full max-w-[430px] sm:max-w-[460px] lg:max-w-[475px] flex flex-col items-center">
-              {/* Softly Blurred "MARK MAN / TAILORS" Rising Behind the Sculpted Arch Crown */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-6 sm:-top-8 inset-x-0 z-0 flex flex-col items-center select-none"
-              >
-                <span className="font-serif-editorial font-light tracking-[0.04em] text-[clamp(2.8rem,9vw,4.6rem)] lg:text-[clamp(3.3rem,4.7vw,4.9rem)] leading-[0.84] text-[#1A1714]/[0.1] blur-[1.3px] whitespace-nowrap">
-                  MARK MAN
-                </span>
-                <span className="mt-1 font-serif-editorial italic font-light tracking-[0.34em] text-[clamp(1.35rem,4.5vw,2.2rem)] lg:text-[clamp(1.6rem,2.4vw,2.5rem)] leading-none text-[#9B7843]/[0.24] blur-[1px] whitespace-nowrap">
-                  TAILORS
-                </span>
-              </div>
-
+            <div className="relative w-full max-w-[430px] sm:max-w-[460px] lg:max-w-[465px] flex flex-col items-center">
               {/* Architectural Archway Frame — Seamless Warm Parchment Matting Without Rigid Boxes */}
-              <div className="relative z-10 mt-6 sm:mt-8 w-full rounded-t-[260px] rounded-b-[1.75rem] bg-[#F3EFE6]/85 border border-[#9B7843]/25 p-2.5 sm:p-3 shadow-[0_30px_70px_-28px_rgba(26,23,20,0.16)]">
-                <div className="w-full aspect-[3/3.9] lg:aspect-auto lg:h-[calc(100svh-196px)] lg:min-h-[470px] lg:max-h-[620px] rounded-t-[248px] rounded-b-[1.35rem] overflow-hidden bg-[#EAE3D5]">
+              <div className="relative z-10 mt-1 sm:mt-2 lg:mt-2 w-full rounded-t-[260px] rounded-b-[1.75rem] bg-[#F3EFE6]/85 border border-[#9B7843]/25 p-2.5 sm:p-3 shadow-[0_30px_70px_-28px_rgba(26,23,20,0.16)]">
+                <div className="relative w-full aspect-[3/3.9] lg:aspect-auto lg:h-[calc(100svh-220px)] lg:min-h-[395px] lg:max-h-[595px] rounded-t-[248px] rounded-b-[1.35rem] overflow-hidden bg-[#EAE3D5]">
                   <PictureImage
                     src={assetUrl('images/hero-bandhgala.jpg')}
                     alt="Gentleman standing in warm atelier sunlight wearing a bespoke midnight navy royal bandhgala crafted by Mark Man Tailors"
@@ -129,11 +116,24 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
                     decoding="async"
                     className="w-full h-full object-cover object-top"
                   />
+
+                  {/* Softly Debossed & Blurred "MARK MAN / TAILORS" Crowned Gently Across Upper Plaster Vault */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-[4.5%] sm:top-[5%] z-10 flex flex-col items-center select-none px-4"
+                  >
+                    <span className="font-serif-editorial font-light tracking-[0.06em] text-[clamp(1.75rem,5.2vw,2.65rem)] lg:text-[clamp(1.95rem,2.65vw,2.75rem)] leading-[0.88] text-[#1A1714]/[0.16] blur-[0.85px] whitespace-nowrap">
+                      MARK MAN
+                    </span>
+                    <span className="mt-1 font-serif-editorial italic font-light tracking-[0.34em] text-[clamp(0.9rem,2.6vw,1.3rem)] lg:text-[clamp(0.95rem,1.25vw,1.35rem)] leading-none text-[#9B7843]/[0.34] blur-[0.65px] whitespace-nowrap">
+                      TAILORS
+                    </span>
+                  </div>
                 </div>
               </div>
 
               {/* Whisper-Quiet Curatorial Plate Signature Under Archway (Bare Typography, Zero Card Box) */}
-              <div className="w-full flex items-center justify-between gap-4 px-2 pt-3 font-sans-ui text-[9px] font-semibold uppercase tracking-[0.18em] text-[#7B7368]">
+              <div className="w-full flex items-center justify-between gap-4 px-2 pt-2.5 font-sans-ui text-[9px] font-semibold uppercase tracking-[0.18em] text-[#7B7368]">
                 <span>Gumti No. 5 · Kanpur</span>
                 <span className="font-serif-editorial italic normal-case tracking-normal text-[12px] text-[#9B7843]">
                   House Signature Silhouette
