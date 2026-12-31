@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight, Scissors, Sparkles, Star } from 'lucide-react';
+import { ArrowUpRight, Scissors, Star } from 'lucide-react';
 import { assetUrl, SHOP_INFO } from '../data/atelierData';
 import { PictureImage } from './PictureImage';
 import { NumberTicker } from './ui/LuxuryPrimitives';
@@ -10,11 +10,10 @@ interface HeroSectionProps {
 }
 
 /**
- * 4-Plane Editorial Depth Hero (Inspired by vonder.ai's Magazine Cover Z-Stack):
- * Plane 1: Luminous alabaster plaster & woven linen light backdrop
- * Plane 2 (Behind Subject): Monumental "MARK MAN" serif masthead with reverse depth parallax
- * Plane 3 (Subject): Cutout editorial portrait overlapping the masthead in 3D space
- * Plane 4 (Foreground): Editorial serif headline, laurel seal, live atelier card, and magnetic CTAs
+ * Editorial Portfolio Hero:
+ * - Soft blurred monumental "MARK MAN" serif backdrop strictly clear of left headline
+ * - Borderless, shadowless transparent bespoke menswear model portrait dissolving cleanly
+ *   into the warm alabaster ivory canvas (no cards, borders, or order-stage boxes)
  */
 export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigate }) => {
   const scrollToShowcase = () => {
@@ -41,12 +40,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
       </div>
 
       <div className="relative z-10 w-full mx-auto max-w-[1380px] px-4 sm:px-8">
-        {/* Plane 2: Monumental Behind-the-Subject Masthead Typography (Original editorial scale, confined clear of left headline) */}
+        {/* Plane 2: Big, softly blurred "MARK MAN" backdrop strictly clear of left headline */}
         <div
           aria-hidden="true"
-          className="pointer-events-none hidden lg:flex absolute -top-10 right-0 z-0 justify-end px-4 sm:px-8 select-none"
+          className="pointer-events-none hidden lg:flex absolute -top-4 xl:-top-6 right-0 z-0 justify-end px-4 sm:px-8 select-none"
         >
-          <span className="font-serif-editorial font-light tracking-[-0.03em] text-[clamp(4.6rem,7.4vw,7.8rem)] leading-[0.84] text-[#1A1714]/[0.115] whitespace-nowrap">
+          <span className="font-serif-editorial font-light tracking-[-0.03em] text-[clamp(4.4rem,7.4vw,7.8rem)] leading-[0.84] text-[#1A1714]/[0.125] blur-[1.4px] whitespace-nowrap">
             MARK MAN
           </span>
         </div>
@@ -148,83 +147,39 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
             </div>
           </div>
 
-          {/* Right Depth-Layered Portrait Stage (Static editorial planes) */}
+          {/* Right Seamless Blended Bespoke Model Stage (Zero rigid borders, cards, or shadows) */}
           <div className="lg:col-span-6 xl:col-span-6 relative flex justify-center lg:justify-end">
-            <div className="relative w-full max-w-[490px] aspect-[3/3.9] sm:aspect-[3/3.75]">
-              {/* Mobile/Tablet Plane 2A: Subtle Behind-Arch Masthead */}
+            <div className="relative w-full max-w-[480px] lg:max-w-[520px] flex justify-center">
+              {/* Soft Ambient Sunlit Radial Studio Aura */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none lg:hidden absolute -top-5 inset-x-0 z-0 flex justify-center select-none"
+                className="pointer-events-none absolute inset-x-10 top-[14%] bottom-[12%] rounded-full bg-[#EADBC2]/40 blur-3xl z-0"
+              />
+
+              {/* Mobile/Tablet Blurred "MARK MAN" Watermark Behind Upper Model */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none lg:hidden absolute top-2 inset-x-0 z-0 flex justify-center select-none"
               >
-                <span className="font-serif-editorial font-light tracking-[-0.03em] text-[clamp(2.6rem,9vw,4.6rem)] leading-[0.84] text-[#1A1714]/[0.115] whitespace-nowrap">
+                <span className="font-serif-editorial font-light tracking-[-0.03em] text-[clamp(2.8rem,10vw,4.8rem)] leading-[0.84] text-[#1A1714]/[0.125] blur-[1.2px] whitespace-nowrap">
                   MARK MAN
                 </span>
               </div>
 
-              {/* Soft Ambient Architectural Arch Frame Behind Subject */}
-              <div className="absolute inset-4 sm:inset-6 z-[1] rounded-[2rem] bg-gradient-to-br from-[#EFEAE0] to-[#E5DDD0] border border-[#1A1714]/10 shadow-[0_32px_70px_-24px_rgba(26,23,20,0.18)] overflow-hidden">
-                <PictureImage
-                  src={assetUrl('images/hero-gentleman.jpg')}
-                  alt=""
-                  aria-hidden="true"
-                  fetchPriority="high"
-                  decoding="async"
-                  className="w-full h-full object-cover object-top opacity-95 scale-[1.01]"
-                />
-                {/* Subtle ivory gradient fade at top & bottom for seamless editorial blend */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#1A1714]/15 via-transparent to-[#FAF8F3]/20" />
-              </div>
-
-              {/* Plane 2B: Giant Overlapping Editorial Serif "Bespoke" Inside Frame Behind Subject Cutout */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-[13%] z-10 flex justify-center overflow-hidden select-none"
-              >
-                <span className="font-serif-editorial italic font-normal text-[4.6rem] sm:text-[6.4rem] tracking-[-0.03em] text-[#FAF8F3] [text-shadow:0_4px_26px_rgba(26,23,20,0.36)] leading-none">
-                  Bespoke
-                </span>
-              </div>
-
-              {/* Plane 3: Subject Cutout Layer (Sits IN FRONT OF the "Bespoke" text so his head overlaps the letters!) */}
-              <div className="pointer-events-none absolute inset-4 sm:inset-6 z-20 rounded-[2rem] overflow-hidden">
-                <PictureImage
-                  src={assetUrl('images/hero-gentleman-cutout.png')}
-                  alt="Gentleman wearing a bespoke midnight-navy wool bandhgala tailored by Mark Man Tailors"
-                  fetchPriority="high"
-                  decoding="async"
-                  className="w-full h-full object-cover object-top scale-[1.01]"
-                />
-              </div>
-
-              {/* Plane 4A: Top-Left Floating Atelier Distinction Tag */}
-              <div className="hidden sm:flex absolute -left-4 lg:-left-8 top-12 z-30 items-center gap-2.5 rounded-full bg-[#FAF8F3]/95 backdrop-blur-md border border-[#1A1714]/12 px-4 py-2 shadow-lg">
-                <Sparkles className="w-3.5 h-3.5 text-[#9B7843]" />
-                <span className="font-sans-ui text-[10px] font-semibold uppercase tracking-[0.16em] text-[#1A1714]">
-                  Gumti No. 5 · Kanpur
-                </span>
-              </div>
-
-              {/* Plane 4B: Bottom Frosted Atelier Telemetry Card */}
-              <div className="absolute -bottom-2 sm:bottom-4 left-2 right-2 sm:left-auto sm:-left-6 sm:w-[325px] z-30 rounded-2xl bg-[#FAF8F3]/95 backdrop-blur-xl border border-[#9B7843]/30 p-4 shadow-[0_22px_55px_-14px_rgba(26,23,20,0.25)]">
-                <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <span className="inline-flex items-center gap-1.5 font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#9B7843]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#9B7843]" />
-                    On the Cutting Table Now
-                  </span>
-                  <span className="font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#7B7368]">
-                    Stage 4 / 6
-                  </span>
-                </div>
-                <p className="font-serif-editorial text-[1.28rem] font-medium text-[#1A1714] leading-snug">
-                  Midnight Bandhgala in Super 150s
-                </p>
-                <p className="font-sans-ui text-[11.5px] text-[#575048] mt-0.5">
-                  Biella Merino · Hand-felled lapels · Final fitting Thursday
-                </p>
-                <div className="mt-3 h-[3px] w-full rounded-full bg-[#EAE3D5] overflow-hidden">
-                  <div className="h-full w-2/3 rounded-full bg-[#9B7843]" />
-                </div>
-              </div>
+              {/* Seamless Transparent Cutout Model Dissolving Naturally Into Ivory Backdrop */}
+              <PictureImage
+                src={assetUrl('images/hero-model-cutout.png')}
+                alt="Model wearing a bespoke double-breasted midnight charcoal wool suit tailored by Mark Man Tailors"
+                fetchPriority="high"
+                decoding="async"
+                className="relative z-20 w-auto max-w-full max-h-[540px] sm:max-h-[620px] lg:max-h-[72vh] object-contain select-none"
+                style={{
+                  maskImage:
+                    'linear-gradient(to bottom, #000 0%, #000 78%, rgba(0, 0, 0, 0.48) 91%, transparent 100%)',
+                  WebkitMaskImage:
+                    'linear-gradient(to bottom, #000 0%, #000 78%, rgba(0, 0, 0, 0.48) 91%, transparent 100%)',
+                }}
+              />
             </div>
           </div>
         </div>
