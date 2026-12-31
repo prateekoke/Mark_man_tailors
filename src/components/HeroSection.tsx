@@ -10,10 +10,10 @@ interface HeroSectionProps {
 }
 
 const ATELIER_CHAPTERS = [
-  { num: '01', label: '6 Occasion Silhouettes', href: '#occasions' },
-  { num: '02', label: '3D Suit Studio', href: '#configurator' },
-  { num: '03', label: '12× Cloth Loupe', href: '#fabrics' },
-  { num: '04', label: 'Reserve Fitting', href: '#book' },
+  { num: '01', label: 'Lookbook', href: '#occasions' },
+  { num: '02', label: 'Suit Studio', href: '#configurator' },
+  { num: '03', label: '12× Cloth Lab', href: '#fabrics' },
+  { num: '04', label: 'Book Fitting', href: '#book' },
 ];
 
 /**
@@ -35,7 +35,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
   return (
     <section
       id="top"
-      className="relative lg:min-h-[calc(100svh-55px)] flex flex-col justify-end lg:justify-between pt-24 sm:pt-26 lg:pt-20 pb-0 overflow-hidden bg-gradient-to-b from-[#FAF8F3] via-[#F5F0E7] to-[#FAF8F3] linen-grain"
+      className="relative lg:min-h-[calc(100svh-56px)] flex flex-col justify-end lg:justify-between pt-24 sm:pt-26 lg:pt-20 pb-0 overflow-hidden bg-gradient-to-b from-[#FAF8F3] via-[#F5F0E7] to-[#FAF8F3] linen-grain"
     >
       {/* Subtle Ambient Sunlit Plaster Glows */}
       <div
@@ -163,9 +163,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
               </div>
             </div>
 
-            {/* Interactive Scroll-Hook Chapter Index — Teases Tools Below the Fold */}
-            <div className="mt-5 sm:mt-6 pt-3.5 border-t border-[#1A1714]/8 flex flex-wrap items-center gap-x-4 gap-y-2 max-w-[570px]">
-              <span className="font-sans-ui text-[9px] font-semibold uppercase tracking-[0.18em] text-[#9B7843]">
+            {/* Interactive Scroll-Hook Chapter Index — Single-Line Teaser of Tools Below */}
+            <div className="mt-5 sm:mt-6 pt-3.5 border-t border-[#1A1714]/8 flex flex-wrap items-center gap-x-3.5 sm:gap-x-4 gap-y-2 max-w-[610px]">
+              <span className="font-sans-ui text-[9px] font-semibold uppercase tracking-[0.18em] text-[#9B7843] whitespace-nowrap">
                 Scroll to explore
               </span>
               {ATELIER_CHAPTERS.map((chapter) => (
@@ -186,33 +186,33 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
 
           {/* Right Grounded Seamless Bespoke Model Stage + Monumental MARK MAN TAILORS Backdrop */}
           <div className="lg:col-span-6 xl:col-span-6 relative self-end flex justify-center lg:justify-end">
-            <div className="relative w-full max-w-[540px] lg:max-w-[600px] flex justify-center lg:justify-end items-end pt-6 lg:pt-8">
+            <div className="relative w-full max-w-[540px] lg:max-w-[610px] flex justify-center items-end pt-5 lg:pt-6">
               {/* Soft Luminous Sunlit Alabaster Cyclorama Halo Behind Dark Suit */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-4 top-[8%] bottom-[6%] rounded-full bg-[radial-gradient(ellipse_at_55%_45%,rgba(255,254,251,0.92)_0%,rgba(243,237,225,0.28)_54%,transparent_76%)] blur-2xl z-0"
               />
 
-              {/* Big, Softly Blurred Two-Tier "MARK MAN TAILORS" Backdrop Behind Model Crown & Shoulders */}
+              {/* Big, Softly Blurred Two-Tier "MARK MAN / TAILORS" Backdrop Centered Behind Silhouette */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-1 sm:top-0 lg:top-2 xl:top-3 inset-x-0 lg:inset-x-auto lg:right-0 z-0 flex flex-col items-center lg:items-end select-none"
+                className="pointer-events-none absolute -top-1 sm:top-0 lg:top-2 inset-x-0 z-0 flex flex-col items-center select-none"
               >
-                <span className="font-serif-editorial font-light tracking-[-0.03em] text-[clamp(3rem,10.5vw,5rem)] lg:text-[clamp(3.8rem,6.3vw,6.9rem)] leading-[0.84] text-[#1A1714]/[0.115] blur-[1.5px] whitespace-nowrap">
+                <span className="font-serif-editorial font-light tracking-[-0.03em] text-[clamp(3rem,10.5vw,5rem)] lg:text-[clamp(3.6rem,5.9vw,6.4rem)] leading-[0.84] text-[#1A1714]/[0.115] blur-[1.5px] whitespace-nowrap">
                   MARK MAN
                 </span>
-                <span className="mt-1 sm:mt-1.5 font-serif-editorial italic font-light tracking-[0.18em] sm:tracking-[0.22em] text-[clamp(1.75rem,5.8vw,2.9rem)] lg:text-[clamp(2.15rem,3.6vw,4rem)] leading-[0.9] text-[#9B7843]/[0.24] blur-[1.2px] whitespace-nowrap">
+                <span className="mt-1 sm:mt-1.5 font-serif-editorial italic font-light tracking-[0.3em] sm:tracking-[0.34em] text-[clamp(1.75rem,5.6vw,2.8rem)] lg:text-[clamp(2.1rem,3.45vw,3.85rem)] leading-[0.9] text-[#9B7843]/[0.24] blur-[1.2px] whitespace-nowrap">
                   TAILORS
                 </span>
               </div>
 
-              {/* Grounded Transparent Cutout Model — Sharp Suit & Hand, Soft Seam Dissolve into Mill Marquee */}
+              {/* Grounded Transparent Cutout Model — Fits 100% Above Marquee Within First Viewport */}
               <PictureImage
                 src={assetUrl('images/hero-model-cutout.png')}
                 alt="Model wearing a bespoke double-breasted midnight charcoal wool suit tailored by Mark Man Tailors"
                 fetchPriority="high"
                 decoding="async"
-                className="relative z-20 w-auto max-w-full h-[430px] sm:h-[540px] lg:h-[calc(100svh-140px)] max-h-[730px] object-contain object-bottom select-none"
+                className="relative z-20 w-auto max-w-full h-[430px] sm:h-[540px] lg:h-[calc(100svh-166px)] max-h-[730px] object-contain object-bottom select-none"
                 style={{
                   maskImage:
                     'linear-gradient(to bottom, #000 0%, #000 89%, rgba(0, 0, 0, 0.56) 96%, transparent 100%)',
