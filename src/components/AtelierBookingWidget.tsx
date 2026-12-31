@@ -758,8 +758,9 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
                     onClick={() => {
                       const next = Math.max(0, monthIdx - 1);
                       setMonthIdx(next);
-                      if (next === 0 && selectedDay < nowIst.day) {
-                        setSelectedDay(nowIst.day);
+                      const minValidDay = hasOpenSlotToday ? nowIst.day : nowIst.day + 1;
+                      if (next === 0 && selectedDay < minValidDay) {
+                        setSelectedDay(Math.min(months[0].days, minValidDay));
                       }
                     }}
                     disabled={monthIdx === 0}
@@ -805,7 +806,9 @@ export const AtelierBookingWidget: React.FC<AtelierBookingWidgetProps> = ({
                   ))}
                   {Array.from({ length: activeMonth.days }).map((_, idx) => {
                     const day = idx + 1;
-                    const isPast = monthIdx === 0 && day < nowIst.day;
+                    const isPast =
+                      monthIdx === 0 &&
+                      (day < nowIst.day || (day === nowIst.day && !hasOpenSlotToday));
                     const isSunday = (idx + activeMonth.startOffset) % 7 === 6;
                     const selected = selectedDay === day;
                     return (

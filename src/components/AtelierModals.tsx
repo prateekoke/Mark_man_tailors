@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Calendar, PhoneCall, Scissors, Sparkles, X } from 'lucide-react';
 import { AtelierBookingWidget, BookingMode } from './AtelierBookingWidget';
 import { SHOP_INFO } from '../data/atelierData';
@@ -36,6 +36,14 @@ export const AtelierModals: React.FC<AtelierModalsProps> = ({
 }) => {
   const [ctaPopupVisible, setCtaPopupVisible] = useState(false);
   const [ctaDismissed, setCtaDismissed] = useState(false);
+  const modalCloseBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (modalOpen) {
+      const t = window.setTimeout(() => modalCloseBtnRef.current?.focus(), 40);
+      return () => window.clearTimeout(t);
+    }
+  }, [modalOpen]);
 
   useEffect(() => {
     if (ctaDismissed || modalOpen || ctaPopupVisible) return;
@@ -183,6 +191,7 @@ export const AtelierModals: React.FC<AtelierModalsProps> = ({
             <div className="flex items-center justify-between gap-4 pb-5 mb-6 border-b border-[#1A1714]/10">
               <RoyalLogo compact />
               <button
+                ref={modalCloseBtnRef}
                 type="button"
                 onClick={onCloseModal}
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#1A1714]/15 bg-[#F3EFE6] px-3.5 py-1.5 font-sans-ui text-[10px] font-semibold uppercase tracking-[0.16em] text-[#1A1714] hover:border-[#9B7843] transition-colors cursor-pointer"

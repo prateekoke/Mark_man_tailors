@@ -243,26 +243,26 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             </div>
 
-            {/* Dual Visual Cards inside Drawer (inspired by vonder.ai) */}
+            {/* Dual Visual Cards inside Drawer */}
             <div className="grid grid-cols-2 gap-3 my-6">
               <button
                 type="button"
-                onClick={() => scrollToHref('#occasions')}
+                onClick={() => scrollToHref('#book')}
                 className="group text-left rounded-2xl bg-[#FAF8F3] border border-[#1A1714]/10 p-2.5 hover:border-[#9B7843] transition-colors cursor-pointer"
               >
                 <div className="aspect-[4/4.2] rounded-xl overflow-hidden bg-[#EAE3D5] mb-2">
                   <PictureImage
-                    src={assetUrl('images/occasion-wedding.jpg')}
-                    alt="Bespoke Sherwanis"
+                    src={assetUrl('images/process-consultation.jpg')}
+                    alt="Private Atelier Consultation & Cloth Selection"
                     loading="lazy"
-                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
                 <span className="font-serif-editorial text-[16px] font-medium text-[#1A1714] block">
-                  Wedding & Ritual
+                  Book a Fitting
                 </span>
                 <span className="font-sans-ui text-[9px] uppercase tracking-[0.14em] text-[#7B7368]">
-                  Sherwanis · Bandhgalas
+                  Consultation · Cloth
                 </span>
               </button>
 
@@ -273,10 +273,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <div className="aspect-[4/4.2] rounded-xl overflow-hidden bg-[#EAE3D5] mb-2">
                   <PictureImage
-                    src={assetUrl('images/occasion-office.jpg')}
-                    alt="Bespoke Suits"
+                    src={assetUrl('images/craft-lapel-detail.jpg')}
+                    alt="Hand-Felled Bespoke Tailoring"
                     loading="lazy"
-                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
                 <span className="font-serif-editorial text-[16px] font-medium text-[#1A1714] block">

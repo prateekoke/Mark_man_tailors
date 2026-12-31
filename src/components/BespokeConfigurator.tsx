@@ -52,7 +52,7 @@ const STUDIO_ANGLES: {
     code: '03',
     label: 'Collar & Lapel',
     caption: 'Neck-down focus on collar/lapel roll & button stance',
-    transformClass: 'scale-[1.72] origin-[50%_74%]',
+    transformClass: 'scale-[1.58] origin-[50%_26%] object-top',
   },
   {
     id: 'craft',
@@ -186,7 +186,9 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
     const next = CONFIGURATOR_SILHOUETTES[nextIdx];
     setSilhouetteIdx(nextIdx);
     setShadeId(next.nativeShade);
+    setClothId(next.nativeCloth);
     setLapelId(next.nativeLapel);
+    if (angleIdx === 3 || angleIdx === 4) setAngleIdx(0);
   };
 
   const cycleSilhouette = (dir: -1 | 1) => {
@@ -202,6 +204,7 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
       const targetIdx = CONFIGURATOR_SILHOUETTES.findIndex((s) => s.id === shade.silhouetteId);
       if (targetIdx !== -1) {
         setSilhouetteIdx(targetIdx);
+        setClothId(CONFIGURATOR_SILHOUETTES[targetIdx].nativeCloth);
         setLapelId(CONFIGURATOR_SILHOUETTES[targetIdx].nativeLapel);
       }
     }
@@ -215,6 +218,7 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
       const targetIdx = CONFIGURATOR_SILHOUETTES.findIndex((s) => s.id === lapel.silhouetteId);
       if (targetIdx !== -1) {
         setSilhouetteIdx(targetIdx);
+        setClothId(CONFIGURATOR_SILHOUETTES[targetIdx].nativeCloth);
         setShadeId(CONFIGURATOR_SILHOUETTES[targetIdx].nativeShade);
       }
     }
@@ -381,14 +385,14 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
               ) : activeAngle.id === 'craft' ? (
                 /* ANGLE 04: HAND-FELLED TAILORING DETAIL WITH OPTICAL LOUPE */
                 <ClothOpticalLens
-                  imageSrc={assetUrl('images/craft-atelier.jpg')}
-                  imageAlt={`Hand-felled lapel and seam finish for ${activeSilhouette.name}`}
+                  imageSrc={assetUrl('images/craft-lapel-detail.jpg')}
+                  imageAlt={`Hand-felled lapel and Milanese buttonhole for ${activeSilhouette.name}`}
                   zoom={lensZoom}
                   bottomSafeHeight={115}
                   className="w-full h-full overflow-hidden"
                 >
                   <PictureImage
-                    src={assetUrl('images/craft-atelier.jpg')}
+                    src={assetUrl('images/craft-lapel-detail.jpg')}
                     alt={`Hand-felled lapel and seam finish for ${activeSilhouette.name}`}
                     loading="lazy"
                     className="w-full h-full object-cover transition-transform duration-700"
@@ -485,22 +489,25 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                   {activeSilhouette.tag}
                 </span>
 
-                <div className="pointer-events-auto flex items-center gap-1.5">
+                <div className="pointer-events-auto inline-flex items-center gap-1 rounded-full bg-[#FAF8F3]/94 backdrop-blur-md border border-[#1A1714]/12 p-1 shadow-sm">
                   <button
                     type="button"
                     onClick={() => cycleAngle(-1)}
                     aria-label="Previous angle"
-                    className="w-8 h-8 rounded-full bg-[#FAF8F3]/94 backdrop-blur-md border border-[#1A1714]/12 flex items-center justify-center text-[#1A1714] hover:border-[#9B7843] transition-colors cursor-pointer"
+                    className="w-7 h-7 rounded-full flex items-center justify-center text-[#1A1714] hover:bg-[#F3EFE6] transition-colors cursor-pointer"
                   >
-                    <ChevronLeft className="w-4 h-4" />
+                    <ChevronLeft className="w-3.5 h-3.5" />
                   </button>
+                  <span className="px-1.5 font-sans-ui text-[9px] font-semibold uppercase tracking-[0.14em] text-[#575048]">
+                    View {angleIdx + 1}/5
+                  </span>
                   <button
                     type="button"
                     onClick={() => cycleAngle(1)}
                     aria-label="Next angle"
-                    className="w-8 h-8 rounded-full bg-[#FAF8F3]/94 backdrop-blur-md border border-[#1A1714]/12 flex items-center justify-center text-[#1A1714] hover:border-[#9B7843] transition-colors cursor-pointer"
+                    className="w-7 h-7 rounded-full flex items-center justify-center text-[#1A1714] hover:bg-[#F3EFE6] transition-colors cursor-pointer"
                   >
-                    <ChevronRight className="w-4 h-4" />
+                    <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
@@ -551,7 +558,7 @@ export const BespokeConfigurator: React.FC<BespokeConfiguratorProps> = ({ onSend
                           </>
                         ) : ang.id === 'craft' ? (
                           <PictureImage
-                            src={assetUrl('images/craft-atelier.jpg')}
+                            src={assetUrl('images/craft-lapel-detail.jpg')}
                             alt={ang.label}
                             loading="lazy"
                             className="w-full h-full object-cover"

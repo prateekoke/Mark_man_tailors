@@ -306,8 +306,9 @@ export const CONFIGURATOR_SILHOUETTES = [
     fittings: 2,
     tag: 'SIGNATURE',
     nativeShade: 'midnight',
+    nativeCloth: 'biella-150',
     nativeLapel: 'mandarin',
-    photo: assetUrl('images/hero-gentleman.jpg'),
+    photo: assetUrl('images/studio-bandhgala.jpg'),
     fitNote: 'High-armhole structured shoulder with hand-padded mandarin collar.',
   },
   {
@@ -317,8 +318,9 @@ export const CONFIGURATOR_SILHOUETTES = [
     fittings: 2,
     tag: 'EXECUTIVE',
     nativeShade: 'charcoal',
+    nativeCloth: 'huddersfield',
     nativeLapel: 'peak',
-    photo: assetUrl('images/occasion-office.jpg'),
+    photo: assetUrl('images/studio-double-breasted.jpg'),
     fitNote: '6×2 Savile button stance with sweeping peak lapels & twin vents.',
   },
   {
@@ -328,8 +330,9 @@ export const CONFIGURATOR_SILHOUETTES = [
     fittings: 3,
     tag: 'WEDDING',
     nativeShade: 'ivory',
+    nativeCloth: 'banarasi-silk',
     nativeLapel: 'mandarin',
-    photo: assetUrl('images/occasion-wedding.jpg'),
+    photo: assetUrl('images/studio-sherwani.jpg'),
     fitNote: 'Full architectural block cut to carry intricate hand-embroidery effortlessly.',
   },
   {
@@ -339,8 +342,9 @@ export const CONFIGURATOR_SILHOUETTES = [
     fittings: 2,
     tag: 'PARTY',
     nativeShade: 'velvet',
+    nativeCloth: 'como-velvet',
     nativeLapel: 'shawl',
-    photo: assetUrl('images/occasion-party.jpg'),
+    photo: assetUrl('images/studio-velvet-dinner.jpg'),
     fitNote: 'Italian silk-pile velvet with continuous silk satin shawl facing.',
   },
   {
@@ -350,8 +354,9 @@ export const CONFIGURATOR_SILHOUETTES = [
     fittings: 2,
     tag: 'FAREWELL',
     nativeShade: 'sand',
+    nativeCloth: 'huddersfield',
     nativeLapel: 'notch',
-    photo: assetUrl('images/occasion-farewell.jpg'),
+    photo: assetUrl('images/studio-three-piece.jpg'),
     fitNote: 'Lapelled horseshoe waistcoat beneath a lightly roped tailored jacket.',
   },
   {
@@ -361,8 +366,9 @@ export const CONFIGURATOR_SILHOUETTES = [
     fittings: 1,
     tag: 'FESTIVE',
     nativeShade: 'oxblood',
+    nativeCloth: 'banarasi-silk',
     nativeLapel: 'mandarin',
-    photo: assetUrl('images/occasion-festive.jpg'),
+    photo: assetUrl('images/studio-nehru-kurta.jpg'),
     fitNote: 'Contoured waist suppression with antique brass buttons & crisp cuff pitch.',
   },
 ];
@@ -437,9 +443,9 @@ export const CONFIGURATOR_CLOTHS = [
 
 export const CONFIGURATOR_SHADES = [
   { id: 'midnight', name: 'Midnight Indigo', hex: '#1B2432', tintHex: '#22334D', silhouetteId: 'bandhgala' },
-  { id: 'velvet', name: 'Midnight Sapphire', hex: '#0F1B2E', tintHex: '#152540', silhouetteId: 'velvet-dinner' },
   { id: 'charcoal', name: 'Savile Charcoal', hex: '#373634', tintHex: '#3B3A39', silhouetteId: 'double-breasted' },
   { id: 'ivory', name: 'Champagne Ivory', hex: '#EDE6D6', tintHex: '#EFE6D5', silhouetteId: 'sherwani' },
+  { id: 'velvet', name: 'Midnight Sapphire', hex: '#0F1B2E', tintHex: '#152540', silhouetteId: 'velvet-dinner' },
   { id: 'sand', name: 'Travertine Sand', hex: '#C7B89E', tintHex: '#CEBEA3', silhouetteId: 'three-piece' },
   { id: 'oxblood', name: 'Heritage Oxblood', hex: '#5E2128', tintHex: '#6F222C', silhouetteId: 'nehru-kurta' },
 ];

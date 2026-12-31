@@ -2,21 +2,43 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { assetUrl, PROCESS_STEPS } from '../data/atelierData';
 import { PictureImage } from './PictureImage';
 
+const PROCESS_STAGE_PHOTOS = [
+  {
+    src: assetUrl('images/process-consultation.jpg'),
+    alt: 'Master Cutter Mahesh Gupta inspecting imported cloth swatches and posture ledger at the teak cutting table',
+  },
+  {
+    src: assetUrl('images/process-basted-fitting.jpg'),
+    alt: 'First basted canvas fitting with tailor white chalk marks and hand-tacked lapel seams in the mirror',
+  },
+  {
+    src: assetUrl('images/process-final-press.jpg'),
+    alt: 'Finished hand-pressed bespoke menswear presented on sculpted cedar hangers and breathable cotton bags',
+  },
+];
+
+function stagePhotoIndex(stepIdx: number): number {
+  if (stepIdx <= 2) return 0; // Steps 01-03: Consultation, Measure, Cloth Selection
+  if (stepIdx === 3) return 1; // Step 04: First Basted Fitting
+  return 2; // Steps 05-06: Hand-Finish, Press & Care Delivery
+}
+
 export const ProcessSection: React.FC = () => {
   const listRef = useRef<HTMLDivElement | null>(null);
   const dotRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const stepRowRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const scrollStepRef = useRef(0);
 
   const [scrollStep, setScrollStep] = useState(0);
   const [hoverStep, setHoverStep] = useState<number | null>(null);
   const [geometry, setGeometry] = useState<{
     trackTop: number;
     trackSpan: number;
-    dotOffsets: number[];
-  }>({ trackTop: 34, trackSpan: 480, dotOffsets: [] });
-  const [scrollFillPx, setScrollFillPx] = useState(0);
+    dotRatios: number[];
+  }>({ trackTop: 34, trackSpan: 480, dotRatios: [0, 0.2, 0.4, 0.6, 0.8, 1] });
 
   const activeStep = hoverStep !== null ? hoverStep : scrollStep;
+  const activeRatio = geometry.dotRatios[activeStep] ?? 0;
+  const activePhotoIdx = stagePhotoIndex(activeStep);
 
   const measureGeometry = useCallback(() => {
     const listEl = listRef.current;
@@ -34,7 +56,8 @@ export const ProcessSection: React.FC = () => {
     if (offsets.length >= 2) {
       const top = offsets[0];
       const span = Math.max(1, offsets[offsets.length - 1] - top);
-      setGeometry({ trackTop: top, trackSpan: span, dotOffsets: offsets });
+      const ratios = offsets.map((y) => Math.max(0, Math.min(1, (y - top) / span)));
+      setGeometry({ trackTop: top, trackSpan: span, dotRatios: ratios });
     }
   }, []);
 
@@ -56,33 +79,35 @@ export const ProcessSection: React.FC = () => {
       const listEl = listRef.current;
       if (!listEl) return;
 
-      const offsets = geometry.dotOffsets;
-      if (offsets.length < 2) {
-        measureGeometry();
-        return;
-      }
-
       const listRect = listEl.getBoundingClientRect();
-      // Viewport focal beam sits slightly above center so steps progress naturally as you read
-      const focusLocalY = window.innerHeight * 0.5 - listRect.top;
-      const startY = offsets[0];
-      const endY = offsets[offsets.length - 1];
-      const clampedFill = Math.max(0, Math.min(endY - startY, focusLocalY - startY));
-      setScrollFillPx(clampedFill);
+      const focalViewportY = window.innerHeight * 0.46;
 
-      // Determine which step knot the scroll focal line has reached cleanly
-      let nextStep = 0;
-      for (let i = 0; i < offsets.length; i++) {
-        const threshold = i === 0 ? startY : (offsets[i - 1] + offsets[i]) * 0.5;
-        if (focusLocalY >= threshold) {
-          nextStep = i;
+      let closestIdx = 0;
+      let minDist = Infinity;
+
+      for (let i = 0; i < PROCESS_STEPS.length; i++) {
+        const dot = dotRefs.current[i];
+        if (!dot) continue;
+        const dotCenterY = dot.getBoundingClientRect().top + dot.getBoundingClientRect().height * 0.5;
+        const dist = Math.abs(dotCenterY - focalViewportY);
+        if (dist < minDist) {
+          minDist = dist;
+          closestIdx = i;
         }
       }
-      setScrollStep(nextStep);
+
+      // Snap to step 0 before section reaches focal zone
+      if (listRect.top > focalViewportY) {
+        closestIdx = 0;
+      }
+
+      if (closestIdx !== scrollStepRef.current) {
+        scrollStepRef.current = closestIdx;
+        setScrollStep(closestIdx);
+      }
     };
 
     const onScroll = () => {
-      // Only clear active pointer hover if user meaningfully scrolled (> 4px)
       if (Math.abs(window.scrollY - lastScrollY) > 4) {
         lastScrollY = window.scrollY;
         setHoverStep((prev) => (prev !== null ? null : prev));
@@ -98,13 +123,7 @@ export const ProcessSection: React.FC = () => {
       window.removeEventListener('resize', updateFromScroll);
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [geometry.dotOffsets, measureGeometry]);
-
-  // Compute exact gold thread fill height in pixels: either up to hovered knot or continuous scroll
-  const displayFillPx =
-    hoverStep !== null && geometry.dotOffsets[hoverStep] !== undefined
-      ? Math.max(0, geometry.dotOffsets[hoverStep] - geometry.trackTop)
-      : scrollFillPx;
+  }, []);
 
   return (
     <section
@@ -113,7 +132,7 @@ export const ProcessSection: React.FC = () => {
     >
       <div className="mx-auto max-w-[1380px]">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
-          {/* Sticky Editorial Photograph Column */}
+          {/* Sticky Context-Authentic Atelier Process Photograph Column */}
           <div className="lg:col-span-5 lg:sticky lg:top-28">
             <p className="font-sans-ui text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#9B7843] mb-3">
               The Process · Atelier Rhythm
@@ -125,38 +144,50 @@ export const ProcessSection: React.FC = () => {
 
             <div className="relative rounded-[2rem] bg-[#F3EFE6] border border-[#1A1714]/10 p-3.5 shadow-[0_24px_60px_-24px_rgba(26,23,20,0.14)]">
               <div className="aspect-[3/3.4] rounded-[1.5rem] overflow-hidden bg-[#EAE3D5] relative">
-                <PictureImage
-                  src={assetUrl('images/occasion-farewell.jpg')}
-                  alt="Bespoke three-piece suit final fitting at Mark Man Tailors"
-                  loading="lazy"
-                  className="w-full h-full object-cover object-top"
-                />
-                <div className="absolute top-4 left-4 rounded-full bg-[#FAF8F3]/94 backdrop-blur-md border border-[#1A1714]/12 px-4 py-1.5 shadow-sm transition-all duration-300">
-                  <span className="font-sans-ui text-[10px] font-semibold uppercase tracking-[0.18em] text-[#1A1714]">
-                    Step {PROCESS_STEPS[activeStep].num} of 06 · {PROCESS_STEPS[activeStep].timing}
-                  </span>
-                </div>
+                {PROCESS_STAGE_PHOTOS.map((photo, pIdx) => (
+                  <div
+                    key={photo.src}
+                    aria-hidden={pIdx !== activePhotoIdx}
+                    className={`absolute inset-0 transition-opacity duration-500 ease-out ${
+                      pIdx === activePhotoIdx ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                    }`}
+                  >
+                    <PictureImage
+                      src={photo.src}
+                      alt={photo.alt}
+                      loading="lazy"
+                      className="w-full h-full object-cover object-center"
+                    />
+                  </div>
+                ))}
 
-                {/* Live Mini StepCaption Overlay at Bottom */}
-                <div className="absolute inset-x-3.5 bottom-3.5 rounded-2xl bg-[#FAF8F3]/94 backdrop-blur-md border border-[#1A1714]/12 p-3.5 shadow-lg transition-all duration-300">
-                  <p className="font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#9B7843]">
-                    Current Stage · {PROCESS_STEPS[activeStep].timing}
-                  </p>
-                  <p className="font-serif-editorial text-[1.25rem] font-medium text-[#1A1714] mt-0.5">
-                    {PROCESS_STEPS[activeStep].title}
-                  </p>
+                <div className="relative z-10 pointer-events-none h-full flex flex-col justify-between p-4">
+                  <div className="self-start rounded-full bg-[#FAF8F3]/95 backdrop-blur-md border border-[#1A1714]/12 px-4 py-1.5 shadow-sm">
+                    <span className="font-sans-ui text-[10px] font-semibold uppercase tracking-[0.18em] text-[#1A1714]">
+                      Step {PROCESS_STEPS[activeStep].num} of 06 · {PROCESS_STEPS[activeStep].timing}
+                    </span>
+                  </div>
+
+                  <div className="rounded-2xl bg-[#FAF8F3]/95 backdrop-blur-md border border-[#1A1714]/12 p-3.5 shadow-lg">
+                    <p className="font-sans-ui text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#9B7843]">
+                      Current Stage · {PROCESS_STEPS[activeStep].timing}
+                    </p>
+                    <p className="font-serif-editorial text-[1.25rem] font-medium text-[#1A1714] mt-0.5">
+                      {PROCESS_STEPS[activeStep].title}
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Right Dot-Aligned Scroll & Hover Synchronized Timeline */}
+          {/* Right Dot-Snapped GPU Timeline (Always stops squarely in the active dot) */}
           <div
             ref={listRef}
             onMouseLeave={() => setHoverStep(null)}
             className="lg:col-span-7 relative border-t border-b border-[#1A1714]/12 divide-y divide-[#1A1714]/12"
           >
-            {/* Exact Dot-Center Hairline Spine Track (left-3.5 => center 15px in 28px dot column) */}
+            {/* Background Hairline Spine Track + Silky Dot-Snapping Gold Fill */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute left-[13px] sm:left-[17px] w-[2px] rounded-full bg-[#1A1714]/10 overflow-hidden"
@@ -166,28 +197,19 @@ export const ProcessSection: React.FC = () => {
               }}
             >
               <div
-                className={`w-full rounded-full bg-gradient-to-b from-[#9B7843] to-[#C4A26B] ${
-                  hoverStep !== null ? 'transition-[height] duration-300 ease-out' : 'transition-none'
-                }`}
-                style={{ height: `${Math.min(geometry.trackSpan, Math.max(0, displayFillPx))}px` }}
+                className="h-full w-full origin-top rounded-full bg-gradient-to-b from-[#9B7843] to-[#C4A26B] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+                style={{ transform: `scaleY(${activeRatio.toFixed(4)})` }}
               />
             </div>
 
             {PROCESS_STEPS.map((step, idx) => {
               const isCurrent = idx === activeStep;
-              const dotPassed =
-                geometry.dotOffsets[idx] !== undefined
-                  ? displayFillPx >= geometry.dotOffsets[idx] - geometry.trackTop - 2
-                  : idx <= activeStep;
+              const dotPassed = idx <= activeStep;
 
               return (
                 <div
                   key={step.num}
-                  ref={(el) => {
-                    stepRowRefs.current[idx] = el;
-                  }}
                   onMouseEnter={() => setHoverStep(idx)}
-                  onPointerMove={() => setHoverStep(idx)}
                   onClick={() => setHoverStep(idx)}
                   className={`group relative py-6 sm:py-7 pr-3 sm:pr-5 pl-0 transition-colors duration-250 cursor-pointer flex items-start gap-3 sm:gap-4 ${
                     isCurrent ? 'bg-[#F3EFE6]/75' : 'hover:bg-[#F3EFE6]/45'
