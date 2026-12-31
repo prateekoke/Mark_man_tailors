@@ -90,7 +90,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
           viewBox="0 0 720 820"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="absolute inset-0 w-full h-full opacity-[0.38]"
+          className="absolute inset-0 w-full h-full opacity-[0.62]"
           preserveAspectRatio="xMidYMid slice"
         >
           {/* Architectural vertical drafting datum */}
@@ -346,20 +346,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
                   <defs>
                     <path
                       id="heroAtelierSealPath"
-                      d="M 50, 50 m -36, 0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0"
+                      d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0"
                     />
                   </defs>
-                  <circle cx="50" cy="50" r="45" stroke="#9B7843" strokeOpacity="0.28" strokeWidth="0.7" />
-                  <circle cx="50" cy="50" r="24" stroke="#9B7843" strokeOpacity="0.22" strokeWidth="0.6" strokeDasharray="2 3" />
+                  <circle cx="50" cy="50" r="45" stroke="#9B7843" strokeOpacity="0.34" strokeWidth="0.8" />
+                  <circle cx="50" cy="50" r="24" stroke="#9B7843" strokeOpacity="0.26" strokeWidth="0.7" strokeDasharray="2 3" />
                   <text
                     fill="#7B7368"
-                    fontSize="6.7"
+                    fontSize="5.8"
                     fontWeight="600"
-                    letterSpacing="2.3"
+                    letterSpacing="1.65"
                     className="font-sans-ui uppercase"
                   >
-                    <textPath href="#heroAtelierSealPath" startOffset="0%">
-                      FLOATING CANVAS · HAND FELLED · BESPOKE ·
+                    <textPath href="#heroAtelierSealPath" startOffset="2%">
+                      FLOATING CANVAS · HAND-FELLED · BESPOKE ·
                     </textPath>
                   </text>
                   {/* Tiny crossed tailor needle motif at center */}
