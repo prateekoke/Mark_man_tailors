@@ -69,7 +69,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenModal, onNavigate }) => {
         {/* Top Row: Brand Overview + Cloth Dispatch Form */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-14 border-b border-[#1A1714]/12">
           <div className="lg:col-span-5">
-            <RoyalLogo />
+            <RoyalLogo variant="footer" />
             <p className="mt-5 font-sans-ui text-[14px] leading-relaxed text-[#575048] max-w-[400px]">
               Bespoke and made-to-measure menswear crafted in Kanpur by Master Cutter{' '}
               <strong className="font-semibold text-[#1A1714]">{SHOP_INFO.owner}</strong> from

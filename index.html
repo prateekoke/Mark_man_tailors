@@ -28,6 +28,7 @@
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="icon" type="image/png" sizes="48x48" href="./favicon-48.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./site.webmanifest" />
     <link
@@ -94,7 +95,12 @@
             "name": "Mark Man Tailors",
             "alternateName": ["Markman Tailors", "Mark Man Tailors Kanpur"],
             "url": "https://markmantailors.vercel.app/",
-            "logo": "https://markmantailors.vercel.app/icon-192.png",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://markmantailors.vercel.app/icon-512.png",
+              "width": 512,
+              "height": 512
+            },
             "image": [
               "https://markmantailors.vercel.app/images/hero-bandhgala.jpg",
               "https://markmantailors.vercel.app/images/occasion-wedding.jpg",
