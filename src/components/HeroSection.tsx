@@ -10,10 +10,10 @@ interface HeroSectionProps {
 }
 
 const ATELIER_DOORWAYS = [
-  { num: '01', label: '6 Occasions', href: '#occasions' },
-  { num: '02', label: '3D Suit Studio', href: '#configurator' },
-  { num: '03', label: 'Cloth & Micro Lab', href: '#fabrics' },
-  { num: '04', label: '6-Stage Craft', href: '#process' },
+  { num: '01', label: 'Occasions', href: '#occasions' },
+  { num: '02', label: 'Suit Studio', href: '#configurator' },
+  { num: '03', label: '12× Cloth Lab', href: '#fabrics' },
+  { num: '04', label: '6-Step Craft', href: '#process' },
 ];
 
 /**
@@ -46,16 +46,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
         <div className="absolute bottom-0 left-[6%] w-[420px] h-[420px] rounded-full bg-[#EFE7D8]/50 blur-3xl" />
       </div>
 
-      {/* Whisper-Soft Embossed "MARK MAN TAILORS" Backdrop Across Right Upper Stage */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden lg:flex absolute top-[72px] right-0 w-[60%] z-0 justify-end px-8 select-none overflow-hidden"
-      >
-        <span className="font-serif-editorial font-light tracking-[0.04em] text-[clamp(3.2rem,5.2vw,5.4rem)] leading-[0.86] text-[#1A1714]/[0.055] blur-[1.1px] whitespace-nowrap">
-          MARK MAN TAILORS
-        </span>
-      </div>
-
       <div className="relative z-10 w-full mx-auto max-w-[1380px] px-4 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 xl:gap-10 items-center">
           {/* Left Column: High-Contrast Atelier Narrative, Booking & Direct Call Funnel */}
@@ -71,10 +61,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
               </span>
             </div>
 
-            {/* Sculpted Editorial Display Headline */}
-            <h1 className="hero-fade-up font-serif-editorial text-[2.9rem] sm:text-[3.75rem] lg:text-[3.55rem] xl:text-[4.15rem] 2xl:text-[4.65rem] font-normal leading-[0.95] tracking-[-0.028em] text-[#1A1714]">
-              Cut for the{' '}
-              <span className="italic font-light text-[#9B7843]">moment.</span>
+            {/* Sculpted 3-Line Editorial Display Headline */}
+            <h1 className="hero-fade-up font-serif-editorial text-[2.85rem] sm:text-[3.75rem] lg:text-[3.5rem] xl:text-[4.05rem] 2xl:text-[4.3rem] font-normal leading-[0.95] tracking-[-0.028em] text-[#1A1714]">
+              <span className="sm:whitespace-nowrap">
+                Cut for the <span className="italic font-light text-[#9B7843]">moment.</span>
+              </span>
               <br />
               Stitched to{' '}
               <span className="italic font-light">outlast</span>
@@ -176,11 +167,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
           </div>
 
           {/* Right Column: Asymmetric Bespoke Atelier Triptych (Echoes site's parchment matte gallery) */}
-          <div className="lg:col-span-7 relative z-20 lg:h-[calc(100svh-162px)] lg:min-h-[530px] lg:max-h-[660px]">
+          <div className="lg:col-span-7 relative z-20 lg:h-[calc(100svh-162px)] lg:min-h-[540px] lg:max-h-[660px]">
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 sm:gap-4 h-full">
               {/* Primary Tall Lookbook Frame — Sunlit Royal Navy Bandhgala */}
-              <div className="sm:col-span-7 rounded-[2rem] bg-[#F3EFE6] border border-[#1A1714]/10 p-2.5 sm:p-3 shadow-[0_24px_60px_-24px_rgba(26,23,20,0.12)] flex flex-col">
-                <div className="relative flex-1 aspect-[3/3.6] sm:aspect-auto rounded-[1.5rem] overflow-hidden bg-[#EAE3D5]">
+              <div className="sm:col-span-7 h-full min-h-0 rounded-[2rem] bg-[#F3EFE6] border border-[#1A1714]/10 p-2.5 sm:p-3 shadow-[0_24px_60px_-24px_rgba(26,23,20,0.12)] flex flex-col">
+                <div className="relative flex-1 min-h-0 aspect-[3/3.6] sm:aspect-auto rounded-[1.5rem] overflow-hidden bg-[#EAE3D5]">
                   <PictureImage
                     src={assetUrl('images/hero-bandhgala.jpg')}
                     alt="Gentleman standing in warm atelier sunlight wearing a bespoke midnight navy royal bandhgala crafted by Mark Man Tailors"
@@ -198,13 +189,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
                   </div>
 
                   {/* Bottom Frosted Portfolio Caption Bar */}
-                  <div className="absolute inset-x-3 bottom-3 z-10 rounded-2xl bg-[#FAF8F3]/94 backdrop-blur-md border border-[#1A1714]/12 p-3.5 sm:p-4 flex items-end justify-between gap-3">
+                  <div className="absolute inset-x-3 bottom-3 z-10 rounded-2xl bg-[#FAF8F3]/94 backdrop-blur-md border border-[#1A1714]/12 p-3.5 sm:p-4 flex items-end justify-between gap-2.5">
                     <div className="min-w-0">
-                      <p className="font-sans-ui text-[9px] font-semibold uppercase tracking-[0.18em] text-[#9B7843]">
-                        Huddersfield Worsted &amp; Antique Brass
+                      <p className="font-sans-ui text-[8.5px] sm:text-[9px] font-semibold uppercase tracking-[0.16em] text-[#9B7843] whitespace-nowrap">
+                        Huddersfield Worsted
                       </p>
-                      <h2 className="mt-0.5 font-serif-editorial text-[1.25rem] sm:text-[1.42rem] font-medium leading-tight text-[#1A1714] truncate">
-                        Royal Midnight Bandhgala
+                      <h2 className="mt-0.5 font-serif-editorial text-[1.15rem] xl:text-[1.35rem] font-medium leading-tight text-[#1A1714] whitespace-nowrap">
+                        Midnight Bandhgala
                       </h2>
                     </div>
 
@@ -213,10 +204,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
                       onClick={() =>
                         onOpenModal(
                           'custom',
-                          'Interested in commissioning the Royal Midnight Bandhgala featured in the atelier lookbook.'
+                          'Interested in commissioning the Midnight Bandhgala featured in the atelier lookbook.'
                         )
                       }
-                      className="shrink-0 inline-flex items-center gap-1 font-sans-ui text-[10px] font-semibold uppercase tracking-[0.14em] text-[#1A1714] hover:text-[#9B7843] transition-colors cursor-pointer"
+                      className="shrink-0 inline-flex items-center gap-1 font-sans-ui text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] text-[#1A1714] hover:text-[#9B7843] transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <span className="border-b border-[#1A1714]/30 pb-0.5">Book Cut</span>
                       <ArrowUpRight className="w-3.5 h-3.5 text-[#9B7843]" />
@@ -226,10 +217,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
               </div>
 
               {/* Companion Vertical Stack — Tailored Suit Study + Champagne Atelier Explorer Card */}
-              <div className="sm:col-span-5 flex flex-col gap-3.5 sm:gap-4 h-full">
-                {/* Top Companion Portrait Frame — Warm Sunlit Double-Breasted Worsted */}
-                <div className="flex-1 rounded-[1.85rem] bg-[#F3EFE6] border border-[#1A1714]/10 p-2 sm:p-2.5 shadow-[0_20px_50px_-24px_rgba(26,23,20,0.1)] flex flex-col">
-                  <div className="relative flex-1 aspect-[4/3.6] sm:aspect-auto rounded-[1.35rem] overflow-hidden bg-gradient-to-br from-[#EDE4D3] via-[#F5EFE4] to-[#E2D6C1]">
+              <div className="sm:col-span-5 h-full min-h-0 flex flex-col gap-3.5 sm:gap-4">
+                {/* Top Companion Portrait Frame — Warm Sunlit Double-Breasted Worsted + Blurred Studio Backdrop */}
+                <div className="flex-1 min-h-0 rounded-[1.85rem] bg-[#F3EFE6] border border-[#1A1714]/10 p-2 sm:p-2.5 shadow-[0_20px_50px_-24px_rgba(26,23,20,0.1)] flex flex-col">
+                  <div className="relative flex-1 min-h-[260px] sm:min-h-0 aspect-[4/3.8] sm:aspect-auto rounded-[1.35rem] overflow-hidden bg-gradient-to-br from-[#EDE4D3] via-[#F5EFE4] to-[#E2D6C1]">
                     {/* Soft Diagonal Window Light Accent Behind Suit Cutout */}
                     <div
                       aria-hidden="true"
@@ -240,12 +231,25 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
                       }}
                     />
 
+                    {/* Softly Blurred Architectural "MARK MAN / TAILORS" Studio Wall Behind Subject */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-6 z-[5] flex flex-col items-center select-none"
+                    >
+                      <span className="font-serif-editorial font-light tracking-[-0.02em] text-[2.35rem] sm:text-[2.1rem] xl:text-[2.55rem] leading-[0.85] text-[#1A1714]/[0.11] blur-[1.1px] whitespace-nowrap">
+                        MARK MAN
+                      </span>
+                      <span className="mt-1 font-serif-editorial italic font-light tracking-[0.26em] text-[1.15rem] sm:text-[1rem] xl:text-[1.25rem] leading-none text-[#9B7843]/[0.24] blur-[0.9px] whitespace-nowrap">
+                        TAILORS
+                      </span>
+                    </div>
+
                     <PictureImage
                       src={assetUrl('images/hero-model-cutout.png')}
                       alt="Model wearing a bespoke double-breasted charcoal Biella Super 150s wool suit crafted by Mark Man Tailors"
                       fetchPriority="high"
                       decoding="async"
-                      className="relative z-10 w-full h-full object-cover object-[50%_10%]"
+                      className="relative z-10 w-full h-full object-contain object-bottom pt-6"
                     />
 
                     <div className="absolute top-3 left-3 z-20">
@@ -254,14 +258,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
                       </span>
                     </div>
 
-                    <div className="absolute inset-x-2.5 bottom-2.5 z-20 rounded-xl bg-[#FAF8F3]/92 backdrop-blur-md border border-[#1A1714]/12 px-3 py-2.5 flex items-center justify-between gap-2">
-                      <span className="font-serif-editorial text-[1.1rem] font-medium text-[#1A1714] leading-tight truncate">
-                        Double-Breasted Suit
+                    <div className="absolute inset-x-2.5 bottom-2.5 z-20 rounded-xl bg-[#FAF8F3]/92 backdrop-blur-md border border-[#1A1714]/12 px-3 py-2 flex items-center justify-between gap-2">
+                      <span className="font-serif-editorial text-[1.02rem] xl:text-[1.12rem] font-medium text-[#1A1714] leading-tight whitespace-nowrap">
+                        Double-Breasted
                       </span>
                       <button
                         type="button"
                         onClick={() => scrollToHref('#configurator')}
-                        className="shrink-0 inline-flex items-center gap-1 font-sans-ui text-[9px] font-semibold uppercase tracking-[0.14em] text-[#9B7843] hover:text-[#1A1714] transition-colors cursor-pointer"
+                        className="shrink-0 inline-flex items-center gap-1 font-sans-ui text-[9px] font-semibold uppercase tracking-[0.14em] text-[#9B7843] hover:text-[#1A1714] transition-colors cursor-pointer whitespace-nowrap"
                       >
                         <span>3D Studio</span>
                         <ArrowUpRight className="w-3 h-3" />
@@ -271,8 +275,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
                 </div>
 
                 {/* Bottom Champagne-Sand Featured Card — Matches Swatch Desk & Client-Demanded Card Style */}
-                <div className="shrink-0 rounded-[1.85rem] bg-gradient-to-br from-[#FBF7EE] to-[#EFE5D1] border border-[#9B7843]/45 p-4 sm:p-5 shadow-[0_20px_50px_-24px_rgba(155,120,67,0.22)]">
-                  <div className="flex items-center justify-between gap-2 mb-3">
+                <div className="shrink-0 rounded-[1.85rem] bg-gradient-to-br from-[#FBF7EE] to-[#EFE5D1] border border-[#9B7843]/45 p-3.5 sm:p-4 xl:p-5 shadow-[0_20px_50px_-24px_rgba(155,120,67,0.22)]">
+                  <div className="flex items-center justify-between gap-2 mb-2">
                     <div className="flex items-center gap-2">
                       <span className="w-7 h-7 rounded-full bg-[#9B7843] text-[#FAF8F3] flex items-center justify-center shrink-0">
                         <Compass className="w-3.5 h-3.5" />
@@ -284,28 +288,28 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal, onNavigat
                     <Scissors className="w-3.5 h-3.5 text-[#9B7843]/75" aria-hidden="true" />
                   </div>
 
-                  <p className="font-serif-editorial text-[1.22rem] leading-snug text-[#1A1714]">
-                    Explore silhouettes, configure shades &amp; zoom 12× mill cloth weaves below.
+                  <p className="font-serif-editorial text-[1.12rem] xl:text-[1.22rem] leading-snug text-[#1A1714]">
+                    Explore silhouettes, configure shades &amp; inspect 12× cloth weaves below.
                   </p>
 
                   {/* Static Direct-Scroll Interactive Doorway Grid */}
-                  <div className="mt-3.5 grid grid-cols-2 gap-1.5">
+                  <div className="mt-3 grid grid-cols-2 gap-1.5">
                     {ATELIER_DOORWAYS.map((item) => (
                       <button
                         key={item.href}
                         type="button"
                         onClick={() => scrollToHref(item.href)}
-                        className="flex items-center justify-between gap-1 rounded-xl bg-[#FAF8F3]/85 border border-[#1A1714]/10 px-2.5 py-2 text-left hover:border-[#9B7843] transition-colors cursor-pointer"
+                        className="flex items-center justify-between gap-1 rounded-xl bg-[#FAF8F3]/85 border border-[#1A1714]/10 px-2.5 py-1.5 text-left hover:border-[#9B7843] transition-colors cursor-pointer"
                       >
-                        <span className="flex items-baseline gap-1.5 min-w-0">
+                        <span className="flex items-baseline gap-1 min-w-0">
                           <span className="font-serif-editorial italic text-[11px] text-[#9B7843] shrink-0">
                             {item.num}
                           </span>
-                          <span className="font-sans-ui text-[9.5px] font-semibold text-[#1A1714] truncate">
+                          <span className="font-sans-ui text-[9px] xl:text-[9.5px] font-semibold text-[#1A1714] whitespace-nowrap">
                             {item.label}
                           </span>
                         </span>
-                        <ArrowDown className="w-3 h-3 text-[#9B7843] shrink-0" />
+                        <ArrowDown className="w-2.5 h-2.5 text-[#9B7843] shrink-0" />
                       </button>
                     ))}
                   </div>
